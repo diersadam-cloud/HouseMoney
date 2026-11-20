@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireStaffPage } from "@/modules/staff/session";
 import { AdminTitle } from "@/components/admin/shell";
 import { Alert } from "@/components/ui/alert";
+import { isoDateFromNow } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 
@@ -9,7 +10,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const ctx = await requireStaffPage("content.view");
   const { denied } = await searchParams;
   const db = ctx.supabase;
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const soon = isoDateFromNow(30);
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const [drafts, submitted, reviewed, published, due, assumptionsPending] = await Promise.all([
     count(db.from("content_items").select("id", { count: "exact", head: true }).eq("status", "draft")),

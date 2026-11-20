@@ -1,5 +1,8 @@
 "use client";
-import { useId, useState } from "react";
+import { useId } from "react";
+
+/** Money text for initial input state, e.g. 350000 -> "350,000". */
+export const money = (n: number) => formatInput(n, "money");
 import { Slider } from "radix-ui";
 import { Field, inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -39,7 +42,6 @@ type NumberInputProps = {
 
 export function NumberInput({ label, value, onChange, kind = "money", suffix, hint, error, slider, optional, className, name }: NumberInputProps) {
   const id = useId();
-  const [focused, setFocused] = useState(false);
   const numeric = parseNumber(value);
   const sliderValue = Number.isFinite(numeric) && slider ? Math.min(Math.max(numeric, slider.min), slider.max) : slider?.min ?? 0;
   return (
@@ -60,9 +62,14 @@ export function NumberInput({ label, value, onChange, kind = "money", suffix, hi
               autoComplete="off"
               spellCheck={false}
               data-calc-input
-              value={focused || kind !== "money" ? value : formatInput(numeric, "money") || value}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
+              value={value}
+              onBlur={() => {
+                // Normalize money formatting after editing (e.g. "300000" -> "300,000").
+                if (kind === "money" && Number.isFinite(numeric)) {
+                  const f = formatInput(numeric, "money");
+                  if (f !== value) onChange(f);
+                }
+              }}
               onChange={(e) => onChange(e.target.value)}
               className={cn(inputClass, "num", kind === "money" && "pl-7", (kind === "percent" || suffix) && "pr-14")}
             />
@@ -80,12 +87,11 @@ export function NumberInput({ label, value, onChange, kind = "money", suffix, hi
               step={slider.step}
               value={[sliderValue]}
               onValueChange={([v]) => onChange(String(v))}
-              aria-label={typeof label === "string" ? `${label} slider` : "Adjust value"}
             >
               <Slider.Track className="relative h-1.5 grow rounded-full bg-paper-200">
                 <Slider.Range className="absolute h-full rounded-full bg-teal" />
               </Slider.Track>
-              <Slider.Thumb className="block size-5 rounded-full border-2 border-teal bg-white shadow focus-visible:outline-3 focus-visible:outline-teal" />
+              <Slider.Thumb aria-label={typeof label === "string" ? `${label} slider` : "Adjust value"} className="block size-5 rounded-full border-2 border-teal bg-white shadow focus-visible:outline-3 focus-visible:outline-teal" />
             </Slider.Root>
           )}
         </div>

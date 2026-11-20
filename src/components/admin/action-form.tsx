@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { preservingSubmit } from "@/components/forms/use-preserving-submit";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/modules/staff/session";
@@ -25,9 +26,7 @@ export function ActionForm({
     <form
       action={formAction}
       className={className ?? "space-y-4"}
-      onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onSubmit={preservingSubmit(formAction, () => (confirm ? window.confirm(confirm) : true))}
     >
       {children}
       {state && !state.ok && <Alert tone="error" role="alert">{state.error}</Alert>}

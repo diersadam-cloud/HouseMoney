@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { NumberInput, parseNumber } from "./inputs";
+import { NumberInput, parseNumber, money } from "./inputs";
 import { TEASER_KEY } from "./affordability-calculator";
 import { calculateAffordability } from "@/modules/calculators/engine";
 import type { AssumptionValues } from "@/modules/calculators/assumptions/schema";
@@ -11,9 +11,9 @@ import { track } from "@/lib/measure";
 
 export function AffordabilityTeaser({ defaults }: { defaults: AssumptionValues["affordability"] }) {
   const router = useRouter();
-  const [income, setIncome] = useState(String(defaults.grossAnnualIncome));
-  const [debts, setDebts] = useState(String(defaults.monthlyDebts));
-  const [down, setDown] = useState(String(defaults.downPayment));
+  const [income, setIncome] = useState(money(defaults.grossAnnualIncome));
+  const [debts, setDebts] = useState(money(defaults.monthlyDebts));
+  const [down, setDown] = useState(money(defaults.downPayment));
   const [started, setStarted] = useState(false);
   const onEdit = (setter: (v: string) => void) => (v: string) => {
     setter(v);

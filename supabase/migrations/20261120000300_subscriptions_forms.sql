@@ -464,7 +464,7 @@ declare
   j public.email_outbox;
   sub public.newsletter_subscribers;
   t public.subscription_tokens;
-  reason text := null;
+  v_reason text := null;
 begin
   select * into j from public.email_outbox where id = p_id for update;
   if not found then return 'missing'; end if;
@@ -472,18 +472,18 @@ begin
   if j.kind = 'newsletter_confirmation' then
     select * into sub from public.newsletter_subscribers where id = j.subscriber_id;
     select * into t from public.subscription_tokens where id = j.token_id;
-    if sub.id is null then reason := 'subscriber_missing';
-    elsif sub.status <> 'pending' then reason := 'subscriber_not_pending';
-    elsif sub.subscription_version <> j.subscription_version then reason := 'version_superseded';
-    elsif t.id is null or t.invalidated_at is not null or t.used_at is not null or t.expires_at < now() then reason := 'token_invalid';
+    if sub.id is null then v_reason := 'subscriber_missing';
+    elsif sub.status <> 'pending' then v_reason := 'subscriber_not_pending';
+    elsif sub.subscription_version <> j.subscription_version then v_reason := 'version_superseded';
+    elsif t.id is null or t.invalidated_at is not null or t.used_at is not null or t.expires_at < now() then v_reason := 'token_invalid';
     elsif exists (select 1 from public.suppression_records where email_hash = private.email_hash(sub.email)
-                  and reason <> 'unsubscribed') then reason := 'suppressed';
+                  and suppression_records.reason <> 'unsubscribed') then v_reason := 'suppressed';
     end if;
   end if;
-  if reason is not null then
-    update public.email_outbox set status = 'cancelled', cancelled_reason = reason, payload = '{}'::jsonb,
+  if v_reason is not null then
+    update public.email_outbox set status = 'cancelled', cancelled_reason = v_reason, payload = '{}'::jsonb,
       locked_at = null, locked_by = null where id = p_id;
-    return reason;
+    return v_reason;
   end if;
   return 'ok';
 end;

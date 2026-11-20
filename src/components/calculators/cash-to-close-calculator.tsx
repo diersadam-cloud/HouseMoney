@@ -6,7 +6,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
-import { NumberInput, errorFor, parseNumber } from "./inputs";
+import { NumberInput, errorFor, parseNumber, money } from "./inputs";
 import { ErrorSummary, Stat } from "./outputs";
 import { PrintButton, PrintReport, useCalculatorMeasurement, type ReportLine } from "./report";
 import { calculateCashToClose, FLAG_MESSAGES, LIMITS } from "@/modules/calculators/engine";
@@ -15,21 +15,21 @@ import { cn, formatUsd } from "@/lib/utils";
 
 type Row = { key: number; label: string; amount: string };
 let seq = 0;
-const toRows = (items: { label: string; amount: number }[]): Row[] => items.map((i) => ({ key: ++seq, label: i.label, amount: String(i.amount) }));
+const toRows = (items: { label: string; amount: number }[]): Row[] => items.map((i) => ({ key: ++seq, label: i.label, amount: money(i.amount) }));
 
 export function CashToCloseCalculator({ defaults }: { defaults: AssumptionValues["cashToClose"] }) {
   const [edits, setEdits] = useState(0);
-  const [price, setPrice] = useState(String(defaults.purchasePrice));
-  const [down, setDown] = useState(String(defaults.downPayment));
+  const [price, setPrice] = useState(money(defaults.purchasePrice));
+  const [down, setDown] = useState(money(defaults.downPayment));
   const [fees, setFees] = useState<Row[]>(() => toRows(defaults.fees));
   const [points, setPoints] = useState(String(defaults.pointsPct));
   const [prepaids, setPrepaids] = useState<Row[]>(() => toRows(defaults.prepaids));
-  const [escrow, setEscrow] = useState(String(defaults.initialEscrow));
-  const [sellerCredits, setSellerCredits] = useState(String(defaults.sellerCredits));
-  const [lenderCredits, setLenderCredits] = useState(String(defaults.lenderCredits));
-  const [earnest, setEarnest] = useState(String(defaults.earnestMoney));
-  const [reserves, setReserves] = useState(String(defaults.reserves));
-  const [moving, setMoving] = useState(String(defaults.movingCosts));
+  const [escrow, setEscrow] = useState(money(defaults.initialEscrow));
+  const [sellerCredits, setSellerCredits] = useState(money(defaults.sellerCredits));
+  const [lenderCredits, setLenderCredits] = useState(money(defaults.lenderCredits));
+  const [earnest, setEarnest] = useState(money(defaults.earnestMoney));
+  const [reserves, setReserves] = useState(money(defaults.reserves));
+  const [moving, setMoving] = useState(money(defaults.movingCosts));
 
   const touch = <T,>(setter: (v: T) => void) => (v: T) => {
     setter(v);

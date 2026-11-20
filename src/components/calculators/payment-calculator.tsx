@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Card, CardBody } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
-import { NumberInput, SegmentedChoice, TermSelect, errorFor, parseNumber, formatInput } from "./inputs";
+import { NumberInput, SegmentedChoice, TermSelect, errorFor, parseNumber, formatInput, money } from "./inputs";
 import { AmortizationChart, AmortizationTable, Breakdown, ErrorSummary, Stat } from "./outputs";
 import { PrintButton, PrintReport, useCalculatorMeasurement, type ReportLine } from "./report";
 import {
@@ -28,16 +28,16 @@ export function PaymentCalculator({ defaults, rateLabel, miBasis, miRate }: {
 }) {
   const initialDown = downPaymentFromPercent(defaults.purchasePrice, defaults.downPaymentPct);
   const [edits, setEdits] = useState(0);
-  const [price, setPrice] = useState(String(defaults.purchasePrice));
+  const [price, setPrice] = useState(money(defaults.purchasePrice));
   const [downSource, setDownSource] = useState<"dollars" | "percent">("percent");
-  const [downDollars, setDownDollars] = useState(String(initialDown));
+  const [downDollars, setDownDollars] = useState(money(initialDown));
   const [downPct, setDownPct] = useState(String(defaults.downPaymentPct));
   const [rate, setRate] = useState(String(defaults.annualRatePct));
   const [term, setTerm] = useState(String(defaults.termMonths));
   const [taxMode, setTaxMode] = useState<TaxMode>(defaults.propertyTaxMode);
   const [tax, setTax] = useState(String(defaults.propertyTax));
-  const [insurance, setInsurance] = useState(String(defaults.annualInsurance));
-  const [hoa, setHoa] = useState(String(defaults.monthlyHoa));
+  const [insurance, setInsurance] = useState(money(defaults.annualInsurance));
+  const [hoa, setHoa] = useState(money(defaults.monthlyHoa));
   const [miMode, setMiMode] = useState<MortgageInsuranceMode>("none");
   const [mi, setMi] = useState("");
   const [maintMode, setMaintMode] = useState<MaintenanceMode>(defaults.maintenanceMode);
@@ -51,7 +51,7 @@ export function PaymentCalculator({ defaults, rateLabel, miBasis, miRate }: {
   const onPrice = touch((v: string) => {
     setPrice(v);
     const p = parseNumber(v);
-    if (downSource === "percent") setDownDollars(formatInput(downPaymentFromPercent(p, parseNumber(downPct)), "plain"));
+    if (downSource === "percent") setDownDollars(formatInput(downPaymentFromPercent(p, parseNumber(downPct)), "money"));
     else setDownPct(formatInput(downPaymentPercent(p, parseNumber(downDollars)), "plain"));
   });
   const onDownDollars = touch((v: string) => {
@@ -62,7 +62,7 @@ export function PaymentCalculator({ defaults, rateLabel, miBasis, miRate }: {
   const onDownPct = touch((v: string) => {
     setDownSource("percent");
     setDownPct(v);
-    setDownDollars(formatInput(downPaymentFromPercent(parseNumber(price), parseNumber(v)), "plain"));
+    setDownDollars(formatInput(downPaymentFromPercent(parseNumber(price), parseNumber(v)), "money"));
   });
 
   const result = useMemo(

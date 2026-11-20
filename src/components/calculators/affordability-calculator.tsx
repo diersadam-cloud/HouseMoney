@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card, CardBody } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { NumberInput, SegmentedChoice, TermSelect, errorFor, parseNumber } from "./inputs";
+import { NumberInput, SegmentedChoice, TermSelect, errorFor, parseNumber, money } from "./inputs";
 import { Breakdown, ErrorSummary, Stat } from "./outputs";
 import { PrintButton, PrintReport, useCalculatorMeasurement, type ReportLine } from "./report";
 import { COLORS } from "./payment-calculator";
@@ -34,15 +34,15 @@ export function AffordabilityCalculator({ defaults, rateLabel, miBasis, miRate }
   miRate: number;
 }) {
   const [edits, setEdits] = useState(0);
-  const [income, setIncome] = useState(String(defaults.grossAnnualIncome));
-  const [debts, setDebts] = useState(String(defaults.monthlyDebts));
-  const [down, setDown] = useState(String(defaults.downPayment));
+  const [income, setIncome] = useState(money(defaults.grossAnnualIncome));
+  const [debts, setDebts] = useState(money(defaults.monthlyDebts));
+  const [down, setDown] = useState(money(defaults.downPayment));
   const [rate, setRate] = useState(String(defaults.annualRatePct));
   const [term, setTerm] = useState(String(defaults.termMonths));
   const [taxMode, setTaxMode] = useState<TaxMode>(defaults.propertyTaxMode);
   const [tax, setTax] = useState(String(defaults.propertyTax));
-  const [insurance, setInsurance] = useState(String(defaults.annualInsurance));
-  const [hoa, setHoa] = useState(String(defaults.monthlyHoa));
+  const [insurance, setInsurance] = useState(money(defaults.annualInsurance));
+  const [hoa, setHoa] = useState(money(defaults.monthlyHoa));
   const [miMode, setMiMode] = useState<MortgageInsuranceMode>("none");
   const [mi, setMi] = useState("");
   const [hr, setHr] = useState(String(defaults.housingRatioPct));
@@ -53,12 +53,14 @@ export function AffordabilityCalculator({ defaults, rateLabel, miBasis, miRate }
   const [maint, setMaint] = useState(String(defaults.maintenance));
 
   // Values handed over from the homepage teaser stay in this browser tab only.
+  // Read once after mount (sessionStorage is unavailable during server rendering).
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(TEASER_KEY);
       if (!raw) return;
       sessionStorage.removeItem(TEASER_KEY);
       const t = JSON.parse(raw) as { income?: string; debts?: string; down?: string };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of browser-only storage
       if (t.income) setIncome(t.income);
       if (t.debts) setDebts(t.debts);
       if (t.down) setDown(t.down);

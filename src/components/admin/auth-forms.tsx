@@ -1,4 +1,5 @@
 "use client";
+import { preservingSubmit } from "@/components/forms/use-preserving-submit";
 import { useActionState, useState, useTransition } from "react";
 import { signIn, verifyMfa, startEnrollment, setPassword, requestRecovery, type AuthState } from "@/modules/staff/auth-actions";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 export function LoginForm() {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={preservingSubmit(action)} className="space-y-4">
       {state.error && <Alert tone="error" role="alert">{state.error}</Alert>}
       <Field id="email" label="Email">{(a) => <Input {...a} name="email" type="email" autoComplete="username" required />}</Field>
       <Field id="password" label="Password">{(a) => <Input {...a} name="password" type="password" autoComplete="current-password" required />}</Field>
@@ -21,7 +22,7 @@ export function RecoveryForm() {
   const [state, action, pending] = useActionState<AuthState, FormData>(requestRecovery, {});
   if (state.message) return <Alert tone="success" role="status">{state.message}</Alert>;
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={preservingSubmit(action)} className="space-y-4">
       {state.error && <Alert tone="error" role="alert">{state.error}</Alert>}
       <Field id="email" label="Staff email">{(a) => <Input {...a} name="email" type="email" autoComplete="username" required />}</Field>
       <Button type="submit" className="w-full" disabled={pending}>{pending ? "Sending…" : "Email me a reset link"}</Button>
@@ -48,7 +49,7 @@ export function MfaForm({ enrolled, next }: { enrolled: boolean; next?: string }
     );
   }
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={preservingSubmit(action)} className="space-y-4">
       {current && (
         <div className="space-y-3">
           <p className="text-[0.95rem]">Scan this code with your authenticator app, then enter the 6-digit code it shows.</p>
@@ -72,7 +73,7 @@ export function MfaForm({ enrolled, next }: { enrolled: boolean; next?: string }
 export function SetPasswordForm() {
   const [state, action, pending] = useActionState<AuthState, FormData>(setPassword, {});
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={preservingSubmit(action)} className="space-y-4">
       {state.error && <Alert tone="error" role="alert">{state.error}</Alert>}
       <Field id="password" label="New password" hint="At least 12 characters with uppercase, lowercase, and a number.">{(a) => <Input {...a} name="password" type="password" autoComplete="new-password" minLength={12} required />}</Field>
       <Field id="confirm" label="Confirm new password">{(a) => <Input {...a} name="confirm" type="password" autoComplete="new-password" required />}</Field>

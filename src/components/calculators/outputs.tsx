@@ -114,7 +114,7 @@ export function AmortizationChart({ schedule, principal }: { schedule: Amortizat
 
 export function AmortizationTable({ schedule }: { schedule: AmortizationSchedule }) {
   if (schedule.rows.length === 0) return null;
-  let cum = 0;
+  const cumulative = schedule.years.reduce<number[]>((acc, y) => [...acc, (acc.at(-1) ?? 0) + y.interest], []);
   return (
     <div className="max-h-[28rem] overflow-auto rounded-lg border border-line bg-white print:max-h-none print:overflow-visible">
       <table className="num w-full min-w-[30rem] text-sm">
@@ -129,8 +129,8 @@ export function AmortizationTable({ schedule }: { schedule: AmortizationSchedule
           </tr>
         </thead>
         <tbody>
-          {schedule.years.map((y) => {
-            cum += y.interest;
+          {schedule.years.map((y, i) => {
+            const cum = Math.round((cumulative[i] ?? 0) * 100) / 100;
             return (
               <tr key={y.year} className="border-t border-line/70">
                 <th scope="row" className="px-3 py-1.5 text-left font-normal">{y.year}</th>

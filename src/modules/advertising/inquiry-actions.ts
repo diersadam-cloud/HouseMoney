@@ -11,14 +11,8 @@ import { clientIpFrom, ipKey } from "@/lib/security/request";
 import { processOutbox } from "@/lib/email/outbox";
 import { emailAvailable } from "@/lib/email/provider";
 import type { FormState } from "@/modules/subscriptions/actions";
+import { INTEREST_OPTIONS } from "./inquiry-options";
 
-export const INTEREST_OPTIONS = [
-  ["video_sponsorship", "Video sponsorship"],
-  ["site_placement", "Website placement"],
-  ["newsletter", "Newsletter sponsorship (future)"],
-  ["series", "Sponsored series"],
-  ["other", "Something else"],
-] as const;
 
 const optionalUrl = z
   .string()

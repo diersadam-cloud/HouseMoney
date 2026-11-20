@@ -1,6 +1,8 @@
 "use client";
+import { preservingSubmit } from "@/components/forms/use-preserving-submit";
 import { useActionState, useId } from "react";
-import { submitInquiry, INTEREST_OPTIONS } from "@/modules/advertising/inquiry-actions";
+import { submitInquiry } from "@/modules/advertising/inquiry-actions";
+import { INTEREST_OPTIONS } from "@/modules/advertising/inquiry-options";
 import type { FormState } from "@/modules/subscriptions/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -18,7 +20,7 @@ export function InquiryForm({ token }: { token: string }) {
     );
   }
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form action={action} onSubmit={preservingSubmit(action)} noValidate className="space-y-5">
       <input type="hidden" name="t" value={token} />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>

@@ -1,4 +1,5 @@
 "use client";
+import { preservingSubmit } from "@/components/forms/use-preserving-submit";
 import { useActionState, useId } from "react";
 import { unsubscribeByEmail, type FormState } from "@/modules/subscriptions/actions";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ export function UnsubscribeEmailForm() {
   const id = useId();
   if (state.status === "success") return <Alert tone="success" title="Unsubscribed" role="status">{state.message}</Alert>;
   return (
-    <form action={action} noValidate className="space-y-4">
+    <form action={action} onSubmit={preservingSubmit(action)} noValidate className="space-y-4">
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Leave empty<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
       </div>

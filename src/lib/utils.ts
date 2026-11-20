@@ -16,6 +16,11 @@ export function formatPct(n: number, digits = 2) {
   return `${n.toLocaleString("en-US", { maximumFractionDigits: digits })}%`;
 }
 
+/** ISO date (YYYY-MM-DD) `days` from now. Kept outside components (impure). */
+export function isoDateFromNow(days: number) {
+  return new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+}
+
 export function formatDate(d: string | Date | null | undefined) {
   if (!d) return "";
   const date = typeof d === "string" ? new Date(d.length === 10 ? `${d}T12:00:00Z` : d) : d;

@@ -1,4 +1,5 @@
 "use client";
+import { preservingSubmit } from "@/components/forms/use-preserving-submit";
 import { useActionState, useId } from "react";
 import { Mail } from "lucide-react";
 import { requestNewsletter, type FormState } from "@/modules/subscriptions/actions";
@@ -24,7 +25,7 @@ export function NewsletterForm({ token, source, variant, turnstileSiteKey }: { t
   }
 
   return (
-    <form action={action} noValidate className="space-y-3" aria-describedby={state.status === "error" ? `${id}-status` : undefined}>
+    <form action={action} onSubmit={preservingSubmit(action)} noValidate className="space-y-3" aria-describedby={state.status === "error" ? `${id}-status` : undefined}>
       <input type="hidden" name="t" value={token} />
       <input type="hidden" name="source" value={source} />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

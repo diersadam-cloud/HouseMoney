@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { requireStaffPage } from "@/modules/staff/session";
 import { AdminTitle, Empty, StatusBadge, Table, td, th } from "@/components/admin/shell";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isoDateFromNow } from "@/lib/utils";
 
 export const metadata = { title: "Review queue" };
 
 export default async function ReviewQueue() {
   const ctx = await requireStaffPage("content.view");
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const soon = isoDateFromNow(30);
   const sel = "id, kind, slug, status, next_review_due, updated_at, current:content_revisions!content_items_current_revision_fk(title, revision_number, created_by)";
   const [{ data: submitted }, { data: due }] = await Promise.all([
     ctx.supabase.from("content_items").select(sel).eq("status", "submitted").order("updated_at"),

@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { publishRevision, reviewRevision, saveRevision, submitForReview, unpublishContent } from "@/modules/content/admin-actions";
 import { formatSources } from "@/modules/content/sources";
 import { parseChapters, formatTimestamp } from "@/modules/content/video";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isoDateFromNow } from "@/lib/utils";
 
 export const metadata = { title: "Edit content" };
 
@@ -34,8 +34,8 @@ export default async function EditContent({ params, searchParams }: { params: Pr
   const names = new Map((staff ?? []).map((s) => [s.user_id, s.display_name]));
   const p = ctx.permissions;
   const isAuthor = current.created_by === ctx.userId;
-  const nextYear = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
-  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const nextYear = isoDateFromNow(365);
+  const tomorrow = isoDateFromNow(1);
   const publicPath = `/${item.kind === "video" ? "videos" : "learn"}/${item.slug}`;
   const chaptersText = parseChapters(current.chapters).map((c) => `${formatTimestamp(c.seconds)} ${c.title}`).join("\n");
 
