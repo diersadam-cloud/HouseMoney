@@ -16,3 +16,4 @@ supabase/.temp
 supabase/signing_keys.json
 *.log
 .DS_Store
+.demo-staff.json

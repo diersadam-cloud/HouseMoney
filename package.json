@@ -21,12 +21,13 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts",
-    "db:seed:demo": "tsx scripts/seed-demo.ts",
-    "staff:bootstrap": "tsx scripts/bootstrap-owner.ts",
-    "worker:outbox": "tsx scripts/run-outbox.ts",
-    "mail:sink": "tsx scripts/mail-sink.ts",
-    "scan:secrets": "tsx scripts/scan-secrets.ts",
-    "check:contrast": "tsx scripts/check-contrast.ts"
+    "db:seed:demo": "tsx --env-file-if-exists=.env.local scripts/seed-demo.ts",
+    "staff:bootstrap": "tsx --env-file-if-exists=.env.local scripts/bootstrap-owner.ts",
+    "worker:outbox": "tsx --env-file-if-exists=.env.local scripts/run-outbox.ts",
+    "mail:sink": "tsx --env-file-if-exists=.env.local scripts/mail-sink.ts",
+    "scan:secrets": "tsx --env-file-if-exists=.env.local scripts/scan-secrets.ts",
+    "check:contrast": "tsx --env-file-if-exists=.env.local scripts/check-contrast.ts",
+    "content:import-starter": "tsx --env-file-if-exists=.env.local scripts/import-starter-content.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",
