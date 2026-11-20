@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+ * House Money design tokens.
+ * Contrast-tested combinations: see scripts/check-contrast.ts (pnpm check:contrast).
+ * - Body text: ink on paper/white. Links on paper: teal-dark. Buttons: white on teal.
+ * - Amber is an accent: fills, rules, highlights, and text on navy only.
+ * Fonts are self-hosted (Fontsource, SIL Open Font License 1.1).
+ */
+@theme {
+  --color-navy: #142638;
+  --color-navy-700: #1f3850;
+  --color-paper: #f8f5ef;
+  --color-paper-200: #efe9de;
+  --color-teal: #087f8c;
+  --color-teal-dark: #066a75;
+  --color-teal-50: #e6f3f4;
+  --color-amber: #f3b54a;
+  --color-amber-100: #fcefd4;
+  --color-ink: #1b2430;
+  --color-muted: #4a5563;
+  --color-line: #d9d3c7;
+  --color-danger: #b42318;
+  --color-danger-50: #fdecea;
+  --color-success: #1e6b3a;
+  --color-success-50: #e8f4ec;
+
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(20 38 56 / 0.06), 0 8px 24px -12px rgb(20 38 56 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-navy;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  ::selection {
+    background: var(--color-amber-100);
+    color: var(--color-navy);
+  }
+  /* Tabular numbers for any financial figure. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Long-form editorial content rendered from sanitized Markdown. */
+.prose-hm {
+  @apply text-ink text-[1.0625rem] leading-[1.75];
+  max-width: 68ch;
+}
+.prose-hm > * + * { margin-top: 1.1em; }
+.prose-hm h2 { @apply text-2xl sm:text-[1.7rem] font-semibold mt-12 mb-2 leading-tight; }
+.prose-hm h3 { @apply text-xl font-semibold mt-8 mb-1; }
+.prose-hm a { @apply text-teal-dark underline underline-offset-2 decoration-teal/40 hover:decoration-teal-dark; }
+.prose-hm ul { @apply list-disc pl-6 space-y-1.5; }
+.prose-hm ol { @apply list-decimal pl-6 space-y-1.5; }
+.prose-hm strong { @apply text-navy font-semibold; }
+.prose-hm blockquote { @apply border-l-4 border-amber bg-amber-100/50 px-5 py-3 rounded-r-lg not-italic; }
+.prose-hm table { @apply w-full text-left text-[0.95rem] border-collapse; font-variant-numeric: tabular-nums; }
+.prose-hm .table-wrap { @apply overflow-x-auto rounded-lg border border-line bg-white; }
+.prose-hm th { @apply bg-paper-200 text-navy font-semibold px-3 py-2 border-b border-line; }
+.prose-hm td { @apply px-3 py-2 border-b border-line; }
+.prose-hm code { @apply font-mono text-[0.9em] bg-paper-200 px-1 rounded; }
+.prose-hm hr { @apply border-line my-10; }
+
+/* Print: calculation reports. Hide site chrome, keep the report. */
+@media print {
+  @page { margin: 0.6in; }
+  body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+  .no-print, header[data-site-header], footer[data-site-footer], nav, [data-sponsor-unit] { display: none !important; }
+  .print-only { display: block !important; }
+  .print-break-avoid { break-inside: avoid; }
+  a { color: #000 !important; text-decoration: none !important; }
+  .shadow-card, [class*="shadow"] { box-shadow: none !important; }
+}
+.print-only { display: none; }

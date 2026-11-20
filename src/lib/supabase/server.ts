@@ -1,0 +1,32 @@
+import "server-only";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import type { Database } from "./database.types";
+
+/**
+ * Supabase client bound to the caller's session cookies. Database calls run as
+ * the caller (role `authenticated`) so RLS and SQL permission checks apply.
+ * Never authorize from getSession(); use getClaims() (JWT signature verified)
+ * and the database's current staff membership.
+ */
+export async function createUserClient() {
+  const cookieStore = await cookies();
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
+          } catch {
+            // Called from a Server Component: the proxy refreshes sessions instead.
+          }
+        },
+      },
+    },
+  );
+}
