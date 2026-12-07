@@ -11,7 +11,7 @@ import type { Member } from "@/lib/session";
 export function MemberForm({ member, kind = "person", canSetRole = true, onDone, compact }: { member?: Member; kind?: "person" | "pet"; canSetRole?: boolean; onDone?: () => void; compact?: boolean }) {
   const [state, action, pending] = useActionState(saveMember, null);
   const k = member?.kind ?? kind;
-  const [color, setColor] = useState(member?.color ?? MEMBER_COLORS[Math.floor(Math.random() * MEMBER_COLORS.length)]!);
+  const [color, setColor] = useState(() => member?.color ?? MEMBER_COLORS[Math.floor(Math.random() * MEMBER_COLORS.length)]!);
   const [name, setName] = useState(member?.display_name ?? "");
   const [emoji, setEmoji] = useState(member?.avatar_emoji ?? "");
   useEffect(() => {

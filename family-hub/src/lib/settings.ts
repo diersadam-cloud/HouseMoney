@@ -55,7 +55,6 @@ export const deviceSettingsSchema = z.object({
   sleepEnd: hhmm.nullable().default(null),
   keepAwake: z.boolean().default(true),
   burnInShift: z.boolean().default(true),
-  exitPinRequired: z.boolean().default(true),
 });
 export type DeviceSettings = z.infer<typeof deviceSettingsSchema>;
 export function parseDeviceSettings(raw: unknown): DeviceSettings {

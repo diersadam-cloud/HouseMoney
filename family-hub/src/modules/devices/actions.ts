@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createUserClient, PROFILE_COOKIE } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getContext, getUserId } from "@/lib/session";
+import { getContext, getUserId, isDeviceLogin } from "@/lib/session";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
 import { deviceSettingsSchema } from "@/lib/settings";
@@ -34,7 +34,10 @@ export async function claimPairing(_: FormState, form: FormData): Promise<FormSt
   if (!rl.ok) return { error: "Too many attempts. Wait a few minutes and try again." };
   const code = String(form.get("code") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!/^[A-Z0-9]{8}$/.test(code)) return { error: "Enter the 8-character code shown in Settings → Displays." };
-  if (await getUserId()) return { error: "This browser is signed in to an account. Sign out first, then pair." };
+  if (await getUserId()) {
+    if (!(await isDeviceLogin())) return { error: "This browser is signed in to an account. Sign out first, then pair." };
+    await (await createUserClient()).auth.signOut().catch(() => undefined); // stale revoked-display session
+  }
   const admin = createAdminClient();
   const { data: valid } = await admin.rpc("pairing_code_valid", { p_code: code });
   if (!valid) return { error: "That code is invalid or expired. Create a new one in Settings → Displays." };

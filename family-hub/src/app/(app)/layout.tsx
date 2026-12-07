@@ -5,6 +5,7 @@ import { Nav } from "@/components/shell/nav";
 import { Wordmark } from "@/components/brand/logo";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { LiveRefresh } from "@/components/shell/live-refresh";
+import { ProfileSessionKeeper } from "@/components/kiosk/profile-session-keeper";
 import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -48,6 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main id="main" className="min-w-0 flex-1">{children}</main>
       <Nav variant="bottom" allowed={allowed} unread={count ?? 0} />
       <LiveRefresh householdId={ctx.household.id} />
+      {ctx.isDevice && ctx.member && <ProfileSessionKeeper />}
     </div>
   );
 }

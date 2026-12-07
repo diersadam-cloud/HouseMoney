@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { AlertTriangle, Lock, MapPin, Repeat, Trash2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -138,7 +138,7 @@ function EventForm({ tz, calendars, members, occurrence: o, defaults, busy, defa
   const synced = o ? calendars.find((c) => c.id === o.calendarId)?.source !== "local" : false;
 
   const rrule = ruleFromState(repeat, allDay ? `${startDate}T00:00` : start, days, interval, endKind, until, count, custom);
-  const conflicts = useMemo(() => {
+  const conflicts = (() => {
     if (allDay || !start || !end || memberIds.length === 0) return [];
     try {
       const s = localInputToDate(start, tz), e = localInputToDate(end, tz);
@@ -147,7 +147,7 @@ function EventForm({ tz, calendars, members, occurrence: o, defaults, busy, defa
     } catch {
       return [];
     }
-  }, [allDay, start, end, memberIds, busy, o?.key, tz, travelBefore]);
+  })();
 
   const submit = () =>
     start_(async () => {

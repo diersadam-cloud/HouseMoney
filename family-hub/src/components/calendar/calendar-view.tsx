@@ -55,6 +55,8 @@ export function CalendarView(p: CalendarViewProps) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("fh.cal.hidden") ?? "[]");
+      // Client-only preference, read after hydration to avoid a server/client mismatch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (Array.isArray(saved)) setHiddenCals(saved.filter((x) => typeof x === "string"));
     } catch { /* ignore corrupt local preference */ }
   }, []);

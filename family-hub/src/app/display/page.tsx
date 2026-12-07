@@ -1,0 +1,50 @@
+import { requireContext } from "@/lib/session";
+import { createUserClient } from "@/lib/supabase/server";
+import { loadDashboard } from "@/lib/dashboard/data";
+import { Widget } from "@/components/dashboard/widgets";
+import { DashboardGrid } from "@/components/dashboard/grid";
+import { KioskShell } from "@/components/kiosk/kiosk-shell";
+import { parseDeviceSettings } from "@/lib/settings";
+import { fmtTime, localDateKey } from "@/lib/format";
+
+export const metadata = { title: "Display" };
+
+/**
+ * Full-screen wall-display view. On a paired device it uses the device's assigned
+ * layout and kiosk settings; any signed-in member can also open it as a preview.
+ */
+export default async function DisplayPage() {
+  const ctx = await requireContext({ allowDevice: true });
+  const supabase = await createUserClient();
+  const device = ctx.deviceId
+    ? (await supabase.from("devices").select("id,name,layout_id,settings,allow_profile_switching,max_profile_role,refresh_requested_at").eq("id", ctx.deviceId).maybeSingle()).data
+    : null;
+  const d = await loadDashboard(ctx, device?.layout_id ?? null);
+  // An assigned layout that was deleted falls back to the household default.
+  const dash = d.layout || !device?.layout_id ? d : await loadDashboard(ctx, null);
+  const rendered = Object.fromEntries(dash.widgets.map((w) => [w.id, <Widget key={w.id} w={w} d={dash} />]));
+  const { data: withPin } = ctx.isDevice ? await supabase.rpc("members_with_pin", { p_household_id: ctx.household.id }) : { data: [] };
+  const nowIso = new Date().toISOString();
+  const todays = dash.occurrences
+    .filter((o) => (o.allDay ? o.startDate! <= dash.today && dash.today < o.endDate! : localDateKey(o.start, dash.tz) === dash.today && o.end > nowIso))
+    .slice(0, 4);
+  return (
+    <KioskShell
+      householdId={ctx.household.id}
+      householdName={ctx.household.name}
+      tz={dash.tz}
+      clock24h={dash.clock24h}
+      isDevice={ctx.isDevice}
+      deviceName={device?.name ?? null}
+      settings={parseDeviceSettings(device?.settings)}
+      refreshRequestedAt={device?.refresh_requested_at ?? null}
+      profiles={ctx.isDevice && device?.allow_profile_switching
+        ? ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name, color: m.color, emoji: m.avatar_emoji, role: m.role, hasPin: (withPin ?? []).includes(m.id) }))
+        : []}
+      active={ctx.isDevice && ctx.member ? { id: ctx.member.id, name: ctx.member.display_name } : null}
+      screensaverEvents={todays.map((o) => ({ id: `${o.eventId}:${o.start}`, title: o.title, when: o.allDay ? "All day" : fmtTime(o.start, dash.tz, dash.clock24h), color: o.color }))}
+    >
+      <DashboardGrid layoutId={dash.layout?.id ?? null} widgets={dash.widgets} rendered={rendered} canEdit={false} kiosk />
+    </KioskShell>
+  );
+}

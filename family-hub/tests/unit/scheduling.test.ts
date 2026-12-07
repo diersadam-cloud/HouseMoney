@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { findConflicts, conflictsFor, findFreeSlots, type BusyItem } from "@/lib/calendar/conflicts";
 import { buildOccurrences, type EventRow } from "@/lib/calendar/occurrences";
 import { localParts } from "@/lib/calendar/recurrence";

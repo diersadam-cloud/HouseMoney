@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getContext, getUserId } from "@/lib/session";
+import { getContext, getUserId, isDeviceLogin } from "@/lib/session";
 import { parseHouseholdSettings } from "@/lib/settings";
 import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { Wordmark } from "@/components/brand/logo";
@@ -10,6 +10,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (!(await getUserId())) redirect("/login?next=/onboarding");
   const ctx = await getContext();
   if (ctx?.isDevice) redirect("/display");
+  if (!ctx && (await isDeviceLogin())) redirect("/pair?revoked=1");
   if (ctx && !ctx.can("settings", "manage")) redirect("/home");
   const { step } = await searchParams;
   const n = Math.min(4, Math.max(0, Number(step) || 0));

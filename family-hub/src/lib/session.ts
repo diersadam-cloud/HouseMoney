@@ -20,12 +20,17 @@ export interface AppContext {
   can: (module: Module, action: Action) => boolean;
 }
 
-/** Signed-in user id (JWT verified by Supabase Auth), or null. */
-export const getUserId = cache(async () => {
+const getClaims = cache(async () => {
   const supabase = await createUserClient();
   const { data } = await supabase.auth.getClaims();
-  return (data?.claims?.sub as string | undefined) ?? null;
+  return data?.claims ?? null;
 });
+
+/** Signed-in user id (JWT verified by Supabase Auth), or null. */
+export const getUserId = cache(async () => ((await getClaims())?.sub as string | undefined) ?? null);
+
+/** True when the session belongs to a paired-display account (set at pairing, server-only). */
+export const isDeviceLogin = cache(async () => (await getClaims())?.app_metadata?.kind === "device");
 
 /** Full caller context for the (single) household this login or device belongs to. */
 export const getContext = cache(async (): Promise<AppContext | null> => {
@@ -61,7 +66,8 @@ export async function requireContext(opts: { allowDevice?: boolean } = {}): Prom
   const userId = await getUserId();
   if (!userId) redirect("/login");
   const ctx = await getContext();
-  if (!ctx) redirect("/onboarding");
+  // A display whose pairing was revoked keeps a syntactically valid token until it expires.
+  if (!ctx) redirect((await isDeviceLogin()) ? "/pair?revoked=1" : "/onboarding");
   if (ctx.isDevice && !opts.allowDevice && !ctx.member) redirect("/display");
   if (!ctx.household.onboarding_completed_at && !ctx.isDevice && ctx.can("settings", "manage")) redirect("/onboarding");
   return ctx;
