@@ -99,10 +99,20 @@ Last updated: 2026-12-07.
 | Stale call cleanup (ringing > 60 s → missed; active > 2 h → ended) and 30-day retention | Tested | DB, by calling the worker handler. |
 | Export includes intercom history without SDP (network addresses) | Tested | e2e. |
 
+### Lists (to-do and grocery)
+| Feature | Status | Notes |
+|---|---|---|
+| Lists with visibility everyone / adults / only me; archive; delete with typed confirmation | Tested | DB `lists.test.ts` (visibility per role and display, rename/delete rights, private-list rules); e2e `lists.spec.ts` (create). Archive/delete have no e2e. |
+| Items: add, tick off (records who did it, can't be forged), assign to a person, quantity, aisle grouping for groceries, clear done items | Tested | DB + e2e. Children and displays can add and tick; guests can only view. |
+| Dashboard "Lists" widget with tap-to-tick | Tested | e2e. Shows the first three lists with open items; there is no per-widget list picker yet. |
+| Live updates across screens (Realtime) | Implemented | Uses the same refresh path as calendars. |
+| Phone menu: four main items + "More" | Tested | e2e `mobile.spec.ts`. |
+
 ## Phase 2 — AI assistant & family management (In progress)
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
 - Intercom: see the section above.
-- Chores/routines with rewards, meal planning, grocery lists, lists/notes, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
+- Lists: see the section above.
+- Chores/routines with rewards, meal planning, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
 ## Phase 3 — Home maintenance & inventory (Not started)
 Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.

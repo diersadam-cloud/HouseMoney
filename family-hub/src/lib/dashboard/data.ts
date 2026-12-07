@@ -28,6 +28,8 @@ export interface DashboardData {
   birthdays: Birthday[];
   weather: WeatherView;
   notifications: { id: string; title: string; body: string | null; priority: string; created_at: string }[];
+  lists: { id: string; name: string; kind: string; open: number; items: { id: string; title: string; quantity: string | null }[] }[];
+  canTick: boolean;
   layout: { id: string; name: string } | null;
   widgets: WidgetConfig[];
   canEditLayout: boolean;
@@ -64,12 +66,15 @@ export async function loadDashboard(ctx: AppContext, layoutId?: string | null): 
 
   let layoutQuery = supabase.from("dashboard_layouts").select("id,name").eq("household_id", ctx.household.id);
   layoutQuery = layoutId ? layoutQuery.eq("id", layoutId) : layoutQuery.eq("is_default", true);
-  const [{ occurrences, calendars }, layoutRes, weather, notifRes] = await Promise.all([
+  const [{ occurrences, calendars }, layoutRes, weather, notifRes, listsRes] = await Promise.all([
     loadOccurrences(supabase, ctx.household.id, from, to),
     layoutQuery.maybeSingle(),
     readWeather(supabase, ctx.household),
     ctx.can("notifications", "view")
       ? supabase.from("notifications").select("id,title,body,priority,created_at").eq("household_id", ctx.household.id).is("read_at", null).order("created_at", { ascending: false }).limit(20)
+      : Promise.resolve({ data: [] }),
+    ctx.can("lists", "view")
+      ? supabase.from("lists").select("id,name,kind, list_items(id,title,quantity,done_at,position)").eq("household_id", ctx.household.id).is("archived_at", null).order("position").order("created_at").limit(10)
       : Promise.resolve({ data: [] }),
   ]);
   const hidden = new Set(calendars.filter((c) => !c.show_on_dashboard).map((c) => c.id));
@@ -97,6 +102,11 @@ export async function loadDashboard(ctx: AppContext, layoutId?: string | null): 
     birthdays: upcomingBirthdays(ctx.members, todayKey),
     weather,
     notifications: notifRes.data ?? [],
+    lists: (listsRes.data ?? []).map((l) => {
+      const open = l.list_items.filter((i) => !i.done_at).sort((a, b) => a.position - b.position);
+      return { id: l.id, name: l.name, kind: l.kind, open: open.length, items: open.slice(0, 12).map(({ id, title, quantity }) => ({ id, title, quantity })) };
+    }),
+    canTick: ctx.can("lists", "edit"),
     layout: layoutRes.data ?? null,
     widgets,
     canEditLayout: ctx.can("dashboard", "manage") && !(ctx.isDevice && !ctx.member),

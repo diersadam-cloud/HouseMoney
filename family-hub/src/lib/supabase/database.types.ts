@@ -581,6 +581,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"list_items": {
+                  Row: {
+                    "assignee_member_id": string | null,"category": string | null,"created_at": string,"created_by_member": string | null,"done_at": string | null,"done_by_member": string | null,"due_date": string | null,"household_id": string,"id": string,"list_id": string,"notes": string | null,"position": number,"quantity": string | null,"source": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_member_id"?: string | null,"category"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"done_at"?: string | null,"done_by_member"?: string | null,"due_date"?: string | null,"household_id": string,"id"?: string,"list_id": string,"notes"?: string | null,"position"?: number,"quantity"?: string | null,"source"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignee_member_id"?: string | null,"category"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"done_at"?: string | null,"done_by_member"?: string | null,"due_date"?: string | null,"household_id"?: string,"id"?: string,"list_id"?: string,"notes"?: string | null,"position"?: number,"quantity"?: string | null,"source"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "list_items_assignee_member_id_fkey"
+      columns: ["assignee_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_done_by_member_fkey"
+      columns: ["done_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "lists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lists": {
+                  Row: {
+                    "archived_at": string | null,"color": string | null,"created_at": string,"created_by_member": string | null,"household_id": string,"id": string,"kind": string,"name": string,"owner_member_id": string | null,"position": number,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"color"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"household_id": string,"id"?: string,"kind"?: string,"name": string,"owner_member_id"?: string | null,"position"?: number,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"color"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"household_id"?: string,"id"?: string,"kind"?: string,"name"?: string,"owner_member_id"?: string | null,"position"?: number,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lists_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lists_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lists_owner_member_id_fkey"
+      columns: ["owner_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"member_permissions": {
                   Row: {
                     "action": string,"allowed": boolean,"household_id": string,"member_id": string,"module": string,"updated_at": string

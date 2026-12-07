@@ -26,6 +26,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `src/modules/*/actions.ts` — server actions (validate with zod, then call the DB as the user).
 - `src/app/display` + `src/components/kiosk` — wall display; `src/app/(auth)/pair` — pairing.
 - `src/components/intercom` + `src/lib/intercom` — intercom provider (receiver), call hook (WebRTC), panel; `src/app/(app)/intercom`.
+- `src/modules/lists` + `src/components/lists`; `src/lib/nav.ts` decides which menu items a person sees.
 - `scripts/run-worker.ts` — worker loop; `scripts/dev-fixtures.ts` — local demo household.
 
 ## Gotchas

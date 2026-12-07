@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
+import { Bell, ListChecks, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
 import { Card, CardHeader, EmptyState } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import type { DisplayOccurrence } from "@/lib/calendar/occurrences";
 import type { WidgetConfig } from "@/lib/dashboard/registry";
 import { ClockFace } from "./clock";
 import { MarkReadButton } from "./mark-read";
+import { TickButton } from "@/components/lists/tick-button";
 
 const ICONS: Record<WeatherIcon, React.ComponentType<{ className?: string }>> = { sun: Sun, moon: Moon, partly: CloudSun, cloud: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
 
@@ -27,6 +28,7 @@ export function Widget({ w, d }: { w: WidgetConfig; d: DashboardData }) {
     case "birthdays": return <BirthdaysWidget d={d} />;
     case "countdowns": return <CountdownsWidget d={d} />;
     case "notifications": return <NotificationsWidget d={d} />;
+    case "lists": return <ListsWidget d={d} />;
   }
 }
 
@@ -287,6 +289,36 @@ function NotificationsWidget({ d }: { d: DashboardData }) {
             </li>
           ))}
         </ul>
+      )}
+    </Shell>
+  );
+}
+
+function ListsWidget({ d }: { d: DashboardData }) {
+  const lists = d.lists.filter((l) => l.open > 0).slice(0, 3);
+  return (
+    <Shell>
+      <CardHeader title="Lists" icon={<ListChecks className="h-4 w-4" />} action={<Link href="/lists" className="text-sm font-semibold text-accent">Open</Link>} />
+      {lists.length === 0 ? (
+        <EmptyState title={d.lists.length ? "Everything's ticked off" : "No lists yet"} />
+      ) : (
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 no-scrollbar">
+          {lists.map((l) => (
+            <section key={l.id} aria-label={l.name}>
+              <Link href={`/lists/${l.id}`} className="mb-1 flex items-baseline justify-between gap-2 font-semibold">
+                <span className="truncate">{l.name}</span><span className="shrink-0 text-xs text-muted">{l.open} to go</span>
+              </Link>
+              <ul className="space-y-1">
+                {l.items.map((i) => (
+                  <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-ink/[0.03] p-2">
+                    <TickButton id={i.id} title={i.title} disabled={!d.canTick} />
+                    <span className="min-w-0 flex-1 truncate">{i.title}{i.quantity && <span className="text-muted"> · {i.quantity}</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </Shell>
   );

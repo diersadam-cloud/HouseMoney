@@ -18,7 +18,9 @@ test("phone layout: bottom navigation, calendar agenda and settings are usable",
   // No horizontal overflow on a phone.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  await nav.getByRole("link", { name: /Settings/ }).click();
+  await nav.getByRole("link", { name: /More/ }).click();
+  await page.waitForURL(/\/more/);
+  await page.getByRole("main").getByRole("link", { name: /Settings/ }).click();
   await page.waitForURL(/\/settings/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(consoleErrors).toEqual([]);

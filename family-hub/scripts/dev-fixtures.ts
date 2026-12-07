@@ -61,6 +61,13 @@ async function main() {
     { event_id: eid("Piano lesson"), member_id: id("Maya"), household_id: hh! },
     { event_id: eid("Vet checkup"), member_id: id("Biscuit"), household_id: hh! },
   ]);
+  const { data: groceries, error: e3 } = await owner.from("lists").insert({ household_id: hh!, name: "[DEV] Groceries", kind: "grocery" }).select("id").single();
+  if (e3) throw e3;
+  await owner.from("list_items").insert([
+    { list_id: groceries.id, household_id: hh!, title: "[DEV] Milk", quantity: "2 L", category: "Dairy" },
+    { list_id: groceries.id, household_id: hh!, title: "[DEV] Apples", quantity: "6", category: "Produce" },
+    { list_id: groceries.id, household_id: hh!, title: "[DEV] Bread", category: "Bakery" },
+  ], { defaultToNull: false });
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
   console.log(`  password: ${password}`);

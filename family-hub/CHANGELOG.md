@@ -3,8 +3,10 @@
 ## Unreleased
 ### Added
 - Intercom: paired displays act as rooms. Send announcements (everyone, rooms or people; urgent; chime; read aloud on displays) with quick replies; make live peer-to-peer audio calls to a room; optional adults-only drop in per display. Intercom page, kiosk Intercom button, app-wide receiver, per-display intercom settings, worker expiry of stale calls and 30-day retention, intercom data in the export.
+- Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
+- Phone navigation shows four main items plus a "More" menu page.
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).
-- Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). Totals: 53 unit, 49 database, 5 end-to-end.
+- Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Totals: 53 unit, 52 database, 6 end-to-end.
 ### Fixed
 - Realtime subscriptions could join before the browser session's token was applied, authenticating with the publishable key. Realtime then rejected column filters and live updates silently stopped. Clients now set the session token first (`realtimeReady()`).
 - Turbopack is pinned to `family-hub/` so the repository's other lockfile doesn't change the workspace root.

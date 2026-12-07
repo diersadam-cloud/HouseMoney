@@ -28,6 +28,8 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | intercom_messages | Announcements: body (≤500), priority, speak, `target_all` / `target_device_ids` / `target_member_ids`, sender member/device | select only, via `app.intercom_can_see` (sender, targets, or `intercom:manage`); writes via RPC |
 | intercom_replies | Quick replies to a message | visible with the message; writes via RPC |
 | intercom_calls | Call state and WebRTC signalling (offer/answer SDP), caller, callee display, mode `call`/`dropin`, status | participants only (`caller_user_id` or the callee display's login) or `intercom:manage`; writes via RPC |
+| lists | To-do or grocery list: name, kind, visibility household/adults/private, owner, archived | `app.list_visible`; create needs `lists:create` and a person; rename/archive/delete by the owner or `lists:delete` (`app.can_manage_list`) |
+| list_items | Title, quantity, aisle (`category`), notes, assignee, due date, `done_at` + `done_by_member` (set by trigger), `source` | follow the list; add/tick/remove need `lists:edit` |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -51,4 +53,4 @@ Intercom RPCs: `send_intercom_message`, `reply_intercom_message`, `start_interco
 - Audit triggers on members, roles, permissions, devices.
 
 ## Realtime publication
-calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.
+calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.

@@ -21,6 +21,9 @@ See everyone's profile, birthdays and allergies. You can edit your own profile a
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 
+## Lists
+Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
+
 ## Intercom
 Open **Intercom** (in the menu, or the **Intercom** button on a wall display).
 - **Announce:** type a message, choose *Everyone* or specific rooms and people, and press *Send announcement*. Displays chime and, if *Read aloud* is on, speak it using the display's built-in voice. Anyone who sees it can tap a quick reply such as *On my way*; replies appear under the message on the Intercom page.

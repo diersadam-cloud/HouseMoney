@@ -10,15 +10,11 @@ import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import { createUserClient } from "@/lib/supabase/server";
 import { IntercomProvider } from "@/components/intercom/intercom-provider";
 import { loadIntercom } from "@/lib/intercom/directory";
+import { allowedNav } from "@/lib/nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireContext();
-  const allowed = ["home"];
-  if (ctx.can("calendar", "view")) allowed.push("calendar");
-  if (ctx.can("intercom", "view")) allowed.push("intercom");
-  if (ctx.can("members", "view")) allowed.push("family");
-  if (ctx.can("notifications", "view")) allowed.push("notifications");
-  if (!ctx.isDevice || ctx.member) allowed.push("settings");
+  const allowed = allowedNav(ctx);
   const supabase = await createUserClient();
   const { count } = ctx.can("notifications", "view")
     ? await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("household_id", ctx.household.id).is("read_at", null)

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { realtimeReady } from "@/lib/supabase/browser";
 
-const TABLES = ["calendar_events", "event_exceptions", "event_members", "calendars", "members", "dashboard_widgets", "dashboard_layouts", "notifications", "households", "weather_cache", "devices"] as const;
+const TABLES = ["calendar_events", "event_exceptions", "event_members", "calendars", "members", "dashboard_widgets", "dashboard_layouts", "notifications", "households", "weather_cache", "devices", "lists", "list_items"] as const;
 
 /**
  * Keeps a long-running screen current: Supabase Realtime change notifications (RLS-
