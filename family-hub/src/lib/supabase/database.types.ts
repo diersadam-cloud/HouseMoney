@@ -1,0 +1,928 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "audit_logs": {
+                  Row: {
+                    "action": string,"actor_device_id": string | null,"actor_member_id": string | null,"actor_user_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity_id": string | null,"entity_type": string,"household_id": string | null,"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_device_id"?: string | null,"actor_member_id"?: string | null,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity_id"?: string | null,"entity_type": string,"household_id"?: string | null,"id"?: never
+                  }
+                  Update: {
+                    "action"?: string,"actor_device_id"?: string | null,"actor_member_id"?: string | null,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity_id"?: string | null,"entity_type"?: string,"household_id"?: string | null,"id"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_logs_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_events": {
+                  Row: {
+                    "all_day": boolean,"calendar_id": string,"category": string | null,"color": string | null,"created_at": string,"created_by_member": string | null,"deleted_at": string | null,"description": string | null,"end_date": string | null,"ends_at": string,"external_etag": string | null,"external_id": string | null,"external_updated_at": string | null,"household_id": string,"id": string,"location": string | null,"recurrence_end": string | null,"rrule": string | null,"start_date": string | null,"starts_at": string,"sync_state": string,"timezone": string,"title": string,"travel_minutes_after": number,"travel_minutes_before": number,"updated_at": string,"version": number,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_day"?: boolean,"calendar_id": string,"category"?: string | null,"color"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"end_date"?: string | null,"ends_at": string,"external_etag"?: string | null,"external_id"?: string | null,"external_updated_at"?: string | null,"household_id": string,"id"?: string,"location"?: string | null,"recurrence_end"?: string | null,"rrule"?: string | null,"start_date"?: string | null,"starts_at": string,"sync_state"?: string,"timezone": string,"title": string,"travel_minutes_after"?: number,"travel_minutes_before"?: number,"updated_at"?: string,"version"?: number,"visibility"?: string
+                  }
+                  Update: {
+                    "all_day"?: boolean,"calendar_id"?: string,"category"?: string | null,"color"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"end_date"?: string | null,"ends_at"?: string,"external_etag"?: string | null,"external_id"?: string | null,"external_updated_at"?: string | null,"household_id"?: string,"id"?: string,"location"?: string | null,"recurrence_end"?: string | null,"rrule"?: string | null,"start_date"?: string | null,"starts_at"?: string,"sync_state"?: string,"timezone"?: string,"title"?: string,"travel_minutes_after"?: number,"travel_minutes_before"?: number,"updated_at"?: string,"version"?: number,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_events_calendar_id_fkey"
+      columns: ["calendar_id"]
+isOneToOne: false
+      referencedRelation: "calendars"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_sync_runs": {
+                  Row: {
+                    "calendar_id": string | null,"created_count": number,"deleted_count": number,"direction": string,"error": string | null,"finished_at": string | null,"household_id": string,"id": number,"integration_id": string,"skipped_count": number,"started_at": string,"status": string,"updated_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calendar_id"?: string | null,"created_count"?: number,"deleted_count"?: number,"direction": string,"error"?: string | null,"finished_at"?: string | null,"household_id": string,"id"?: never,"integration_id": string,"skipped_count"?: number,"started_at"?: string,"status": string,"updated_count"?: number
+                  }
+                  Update: {
+                    "calendar_id"?: string | null,"created_count"?: number,"deleted_count"?: number,"direction"?: string,"error"?: string | null,"finished_at"?: string | null,"household_id"?: string,"id"?: never,"integration_id"?: string,"skipped_count"?: number,"started_at"?: string,"status"?: string,"updated_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_sync_runs_calendar_id_fkey"
+      columns: ["calendar_id"]
+isOneToOne: false
+      referencedRelation: "calendars"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_sync_runs_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_sync_runs_integration_id_fkey"
+      columns: ["integration_id"]
+isOneToOne: false
+      referencedRelation: "integrations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendars": {
+                  Row: {
+                    "color": string,"created_at": string,"external_id": string | null,"household_id": string,"id": string,"integration_id": string | null,"kind": string,"last_synced_at": string | null,"name": string,"owner_member_id": string | null,"read_only": boolean,"show_on_dashboard": boolean,"source": string,"sync_token": string | null,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"external_id"?: string | null,"household_id": string,"id"?: string,"integration_id"?: string | null,"kind"?: string,"last_synced_at"?: string | null,"name": string,"owner_member_id"?: string | null,"read_only"?: boolean,"show_on_dashboard"?: boolean,"source"?: string,"sync_token"?: string | null,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"external_id"?: string | null,"household_id"?: string,"id"?: string,"integration_id"?: string | null,"kind"?: string,"last_synced_at"?: string | null,"name"?: string,"owner_member_id"?: string | null,"read_only"?: boolean,"show_on_dashboard"?: boolean,"source"?: string,"sync_token"?: string | null,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendars_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendars_integration_id_fkey"
+      columns: ["integration_id"]
+isOneToOne: false
+      referencedRelation: "integrations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendars_owner_member_id_fkey"
+      columns: ["owner_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dashboard_layouts": {
+                  Row: {
+                    "columns": number,"created_at": string,"household_id": string,"id": string,"is_default": boolean,"name": string,"orientation": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "columns"?: number,"created_at"?: string,"household_id": string,"id"?: string,"is_default"?: boolean,"name": string,"orientation"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "columns"?: number,"created_at"?: string,"household_id"?: string,"id"?: string,"is_default"?: boolean,"name"?: string,"orientation"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dashboard_layouts_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dashboard_widgets": {
+                  Row: {
+                    "col_span": number,"created_at": string,"household_id": string,"id": string,"layout_id": string,"position": number,"row_span": number,"settings": NonNullable<Json>,"updated_at": string,"widget_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "col_span"?: number,"created_at"?: string,"household_id": string,"id"?: string,"layout_id": string,"position"?: number,"row_span"?: number,"settings"?: NonNullable<Json>,"updated_at"?: string,"widget_type": string
+                  }
+                  Update: {
+                    "col_span"?: number,"created_at"?: string,"household_id"?: string,"id"?: string,"layout_id"?: string,"position"?: number,"row_span"?: number,"settings"?: NonNullable<Json>,"updated_at"?: string,"widget_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dashboard_widgets_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dashboard_widgets_layout_id_fkey"
+      columns: ["layout_id"]
+isOneToOne: false
+      referencedRelation: "dashboard_layouts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"device_pairings": {
+                  Row: {
+                    "claimed_at": string | null,"code_hash": string,"created_at": string,"created_by": string | null,"device_id": string | null,"device_name": string,"expires_at": string,"household_id": string,"id": string,"layout_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "claimed_at"?: string | null,"code_hash": string,"created_at"?: string,"created_by"?: string | null,"device_id"?: string | null,"device_name": string,"expires_at": string,"household_id": string,"id"?: string,"layout_id"?: string | null
+                  }
+                  Update: {
+                    "claimed_at"?: string | null,"code_hash"?: string,"created_at"?: string,"created_by"?: string | null,"device_id"?: string | null,"device_name"?: string,"expires_at"?: string,"household_id"?: string,"id"?: string,"layout_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_pairings_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_pairings_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_pairings_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_pairings_layout_id_fkey"
+      columns: ["layout_id"]
+isOneToOne: false
+      referencedRelation: "dashboard_layouts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"devices": {
+                  Row: {
+                    "allow_profile_switching": boolean,"app_version": string | null,"auth_user_id": string | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"last_seen_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at": string | null,"revoked_at": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name"?: string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "devices_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devices_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devices_layout_id_fkey"
+      columns: ["layout_id"]
+isOneToOne: false
+      referencedRelation: "dashboard_layouts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_exceptions": {
+                  Row: {
+                    "cancelled": boolean,"created_at": string,"description": string | null,"ends_at": string | null,"event_id": string,"external_id": string | null,"household_id": string,"id": string,"location": string | null,"original_start": string,"starts_at": string | null,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled"?: boolean,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"event_id": string,"external_id"?: string | null,"household_id": string,"id"?: string,"location"?: string | null,"original_start": string,"starts_at"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancelled"?: boolean,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"event_id"?: string,"external_id"?: string | null,"household_id"?: string,"id"?: string,"location"?: string | null,"original_start"?: string,"starts_at"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_exceptions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_exceptions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_members": {
+                  Row: {
+                    "event_id": string,"household_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"household_id": string,"member_id": string
+                  }
+                  Update: {
+                    "event_id"?: string,"household_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_members_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_members_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_reminders": {
+                  Row: {
+                    "event_id": string,"household_id": string,"id": string,"minutes_before": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"household_id": string,"id"?: string,"minutes_before": number
+                  }
+                  Update: {
+                    "event_id"?: string,"household_id"?: string,"id"?: string,"minutes_before"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_reminders_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_reminders_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"household_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"email": string | null,"expires_at": string,"household_id": string,"id": string,"member_id": string | null,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"expires_at": string,"household_id": string,"id"?: string,"member_id"?: string | null,"revoked_at"?: string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"expires_at"?: string,"household_id"?: string,"id"?: string,"member_id"?: string | null,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "household_invitations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "household_invitations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "household_invitations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"households": {
+                  Row: {
+                    "address_line": string | null,"city": string | null,"country": string | null,"created_at": string,"id": string,"latitude": number | null,"locale": string,"longitude": number | null,"name": string,"onboarding_completed_at": string | null,"postal_code": string | null,"region": string | null,"settings": NonNullable<Json>,"timezone": string,"units": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_line"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"latitude"?: number | null,"locale"?: string,"longitude"?: number | null,"name": string,"onboarding_completed_at"?: string | null,"postal_code"?: string | null,"region"?: string | null,"settings"?: NonNullable<Json>,"timezone"?: string,"units"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address_line"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"latitude"?: number | null,"locale"?: string,"longitude"?: number | null,"name"?: string,"onboarding_completed_at"?: string | null,"postal_code"?: string | null,"region"?: string | null,"settings"?: NonNullable<Json>,"timezone"?: string,"units"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"integration_health": {
+                  Row: {
+                    "check_key": string,"checked_at": string,"corrective_action": string | null,"detail": string | null,"household_id": string | null,"id": number,"latency_ms": number | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_key": string,"checked_at"?: string,"corrective_action"?: string | null,"detail"?: string | null,"household_id"?: string | null,"id"?: never,"latency_ms"?: number | null,"status": string
+                  }
+                  Update: {
+                    "check_key"?: string,"checked_at"?: string,"corrective_action"?: string | null,"detail"?: string | null,"household_id"?: string | null,"id"?: never,"latency_ms"?: number | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integration_health_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integration_secrets": {
+                  Row: {
+                    "ciphertext": string,"integration_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ciphertext": string,"integration_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ciphertext"?: string,"integration_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integration_secrets_integration_id_fkey"
+      columns: ["integration_id"]
+isOneToOne: true
+      referencedRelation: "integrations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integrations": {
+                  Row: {
+                    "account_label": string | null,"config": NonNullable<Json>,"created_at": string,"display_name": string,"household_id": string,"id": string,"last_error": string | null,"last_error_at": string | null,"last_success_at": string | null,"member_id": string | null,"provider": string,"scopes": (string)[],"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_label"?: string | null,"config"?: NonNullable<Json>,"created_at"?: string,"display_name": string,"household_id": string,"id"?: string,"last_error"?: string | null,"last_error_at"?: string | null,"last_success_at"?: string | null,"member_id"?: string | null,"provider": string,"scopes"?: (string)[],"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_label"?: string | null,"config"?: NonNullable<Json>,"created_at"?: string,"display_name"?: string,"household_id"?: string,"id"?: string,"last_error"?: string | null,"last_error_at"?: string | null,"last_success_at"?: string | null,"member_id"?: string | null,"provider"?: string,"scopes"?: (string)[],"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integrations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "integrations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_schedules": {
+                  Row: {
+                    "created_at": string,"enabled": boolean,"household_id": string | null,"id": string,"interval_seconds": number,"kind": string,"last_enqueued_at": string | null,"next_run_at": string,"payload": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"enabled"?: boolean,"household_id"?: string | null,"id"?: string,"interval_seconds": number,"kind": string,"last_enqueued_at"?: string | null,"next_run_at"?: string,"payload"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"enabled"?: boolean,"household_id"?: string | null,"id"?: string,"interval_seconds"?: number,"kind"?: string,"last_enqueued_at"?: string | null,"next_run_at"?: string,"payload"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_schedules_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "attempts": number,"created_at": string,"finished_at": string | null,"household_id": string | null,"id": number,"idempotency_key": string | null,"kind": string,"last_error": string | null,"locked_by": string | null,"locked_until": string | null,"max_attempts": number,"payload": NonNullable<Json>,"run_at": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"finished_at"?: string | null,"household_id"?: string | null,"id"?: never,"idempotency_key"?: string | null,"kind": string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"max_attempts"?: number,"payload"?: NonNullable<Json>,"run_at"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"finished_at"?: string | null,"household_id"?: string | null,"id"?: never,"idempotency_key"?: string | null,"kind"?: string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"max_attempts"?: number,"payload"?: NonNullable<Json>,"run_at"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_permissions": {
+                  Row: {
+                    "action": string,"allowed": boolean,"household_id": string,"member_id": string,"module": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"allowed": boolean,"household_id": string,"member_id": string,"module": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"allowed"?: boolean,"household_id"?: string,"member_id"?: string,"module"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_permissions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_permissions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_pins": {
+                  Row: {
+                    "failed_attempts": number,"locked_until": string | null,"member_id": string,"pin_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "failed_attempts"?: number,"locked_until"?: string | null,"member_id": string,"pin_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "failed_attempts"?: number,"locked_until"?: string | null,"member_id"?: string,"pin_hash"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_pins_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: true
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"members": {
+                  Row: {
+                    "accessibility": NonNullable<Json>,"allergies": (string)[],"avatar_emoji": string | null,"birthday": string | null,"color": string,"created_at": string,"dietary_preferences": (string)[],"display_name": string,"household_id": string,"id": string,"interests": (string)[],"is_active": boolean,"kind": Database["public"]['Enums']["member_kind"],"notes": string | null,"notification_prefs": NonNullable<Json>,"photo_path": string | null,"role": Database["public"]['Enums']["member_role"],"sort_order": number,"species": string | null,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accessibility"?: NonNullable<Json>,"allergies"?: (string)[],"avatar_emoji"?: string | null,"birthday"?: string | null,"color"?: string,"created_at"?: string,"dietary_preferences"?: (string)[],"display_name": string,"household_id": string,"id"?: string,"interests"?: (string)[],"is_active"?: boolean,"kind"?: Database["public"]['Enums']["member_kind"],"notes"?: string | null,"notification_prefs"?: NonNullable<Json>,"photo_path"?: string | null,"role": Database["public"]['Enums']["member_role"],"sort_order"?: number,"species"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "accessibility"?: NonNullable<Json>,"allergies"?: (string)[],"avatar_emoji"?: string | null,"birthday"?: string | null,"color"?: string,"created_at"?: string,"dietary_preferences"?: (string)[],"display_name"?: string,"household_id"?: string,"id"?: string,"interests"?: (string)[],"is_active"?: boolean,"kind"?: Database["public"]['Enums']["member_kind"],"notes"?: string | null,"notification_prefs"?: NonNullable<Json>,"photo_path"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"sort_order"?: number,"species"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "members_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_deliveries": {
+                  Row: {
+                    "attempts": number,"channel": string,"created_at": string,"delivered_at": string | null,"household_id": string,"id": string,"last_error": string | null,"notification_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"channel": string,"created_at"?: string,"delivered_at"?: string | null,"household_id": string,"id"?: string,"last_error"?: string | null,"notification_id": string,"status"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"channel"?: string,"created_at"?: string,"delivered_at"?: string | null,"household_id"?: string,"id"?: string,"last_error"?: string | null,"notification_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_deliveries_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_deliveries_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"category": string,"created_at": string,"dedupe_key": string | null,"expires_at": string | null,"household_id": string,"id": string,"link": string | null,"member_id": string | null,"priority": string,"read_at": string | null,"sensitive": boolean,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"category": string,"created_at"?: string,"dedupe_key"?: string | null,"expires_at"?: string | null,"household_id": string,"id"?: string,"link"?: string | null,"member_id"?: string | null,"priority"?: string,"read_at"?: string | null,"sensitive"?: boolean,"title": string
+                  }
+                  Update: {
+                    "body"?: string | null,"category"?: string,"created_at"?: string,"dedupe_key"?: string | null,"expires_at"?: string | null,"household_id"?: string,"id"?: string,"link"?: string | null,"member_id"?: string | null,"priority"?: string,"read_at"?: string | null,"sensitive"?: boolean,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"oauth_states": {
+                  Row: {
+                    "code_verifier_ciphertext": string,"created_at": string,"expires_at": string,"household_id": string,"member_id": string,"provider": string,"state_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_verifier_ciphertext": string,"created_at"?: string,"expires_at": string,"household_id": string,"member_id": string,"provider": string,"state_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "code_verifier_ciphertext"?: string,"created_at"?: string,"expires_at"?: string,"household_id"?: string,"member_id"?: string,"provider"?: string,"state_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "oauth_states_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "oauth_states_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profile_sessions": {
+                  Row: {
+                    "created_at": string,"device_id": string,"ended_at": string | null,"expires_at": string,"id": string,"member_id": string,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"device_id": string,"ended_at"?: string | null,"expires_at": string,"id"?: string,"member_id": string,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"device_id"?: string,"ended_at"?: string | null,"expires_at"?: string,"id"?: string,"member_id"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_sessions_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_sessions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"role_permissions": {
+                  Row: {
+                    "action": string,"allowed": boolean,"household_id": string,"module": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"allowed": boolean,"household_id": string,"module": string,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"allowed"?: boolean,"household_id"?: string,"module"?: string,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_permissions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"weather_cache": {
+                  Row: {
+                    "fetched_at": string,"household_id": string,"latitude": number,"longitude": number,"payload": NonNullable<Json>,"provider": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fetched_at"?: string,"household_id": string,"latitude": number,"longitude": number,"payload": NonNullable<Json>,"provider": string
+                  }
+                  Update: {
+                    "fetched_at"?: string,"household_id"?: string,"latitude"?: number,"longitude"?: number,"payload"?: NonNullable<Json>,"provider"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weather_cache_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: true
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "accept_invitation":
+{ Args: { "p_display_name"?: string,"p_token": string }; Returns: string
+                           },
+"busy_blocks":
+{ Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
+              "all_day": boolean,"cancelled_starts": (string)[],"end_date": string,"ends_at": string,"event_id": string,"member_ids": (string)[],"rrule": string,"start_date": string,"starts_at": string,"timezone": string
+            }[]
+                           },
+"claim_device_pairing":
+{ Args: { "p_auth_user_id": string,"p_code": string,"p_user_agent"?: string }; Returns: string
+                           },
+"claim_jobs":
+{ Args: { "p_kinds"?: (string)[],"p_lease_seconds"?: number,"p_limit"?: number,"p_worker": string }; Returns: {
+              "attempts": number,
+"created_at": string,
+"finished_at": string | null,
+"household_id": string | null,
+"id": number,
+"idempotency_key": string | null,
+"kind": string,
+"last_error": string | null,
+"locked_by": string | null,
+"locked_until": string | null,
+"max_attempts": number,
+"payload": NonNullable<Json>,
+"run_at": string,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"complete_job":
+{ Args: { "p_job_id": number,"p_worker": string }; Returns: boolean
+                           },
+"complete_onboarding":
+{ Args: { "p_household_id": string }; Returns: undefined
+                           },
+"create_device_pairing":
+{ Args: { "p_device_name": string,"p_household_id": string,"p_layout_id"?: string }; Returns: {
+              "code": string,"expires_at": string
+            }[]
+                           },
+"create_household":
+{ Args: { "p_name": string,"p_owner_color"?: string,"p_owner_name": string,"p_timezone": string }; Returns: string
+                           },
+"create_invitation":
+{ Args: { "p_email"?: string,"p_household_id": string,"p_member_id"?: string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: {
+              "expires_at": string,"token": string
+            }[]
+                           },
+"device_heartbeat":
+{ Args: { "p_app_version": string,"p_user_agent": string }; Returns: {
+              "device_id": string,"refresh_requested_at": string,"revoked": boolean
+            }[]
+                           },
+"end_profile_session":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"enqueue_due_schedules":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"fail_job":
+{ Args: { "p_error": string,"p_job_id": number,"p_retryable"?: boolean,"p_worker": string }; Returns: string
+                           },
+"invitation_preview":
+{ Args: { "p_token": string }; Returns: {
+              "expires_at": string,"household_name": string,"profile_name": string,"role": Database["public"]['Enums']["member_role"]
+            }[]
+                           },
+"members_with_pin":
+{ Args: { "p_household_id": string }; Returns: string[]
+                           },
+"my_context":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "device_id": string,"household_id": string,"household_name": string,"member_id": string,"onboarding_completed": boolean,"role": Database["public"]['Enums']["member_role"]
+            }[]
+                           },
+"my_permissions":
+{ Args: { "p_household_id": string }; Returns: {
+              "action": string,"allowed": boolean,"module": string
+            }[]
+                           },
+"pairing_code_valid":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
+"requeue_dead_job":
+{ Args: { "p_job_id": number }; Returns: undefined
+                           },
+"revoke_device":
+{ Args: { "p_device_id": string }; Returns: string
+                           },
+"revoke_invitation":
+{ Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"set_event_members":
+{ Args: { "p_event_id": string,"p_member_ids": (string)[] }; Returns: undefined
+                           },
+"set_member_pin":
+{ Args: { "p_member_id": string,"p_pin": string }; Returns: undefined
+                           },
+"start_profile_session":
+{ Args: { "p_member_id": string,"p_pin"?: string }; Returns: {
+              "expires_at": string,"member_role": Database["public"]['Enums']["member_role"],"token": string
+            }[]
+                           },
+"touch_profile_session":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"transfer_ownership":
+{ Args: { "p_household_id": string,"p_new_owner_member_id": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "member_kind": "person"|"pet","member_role": "owner"|"admin"|"adult"|"teen"|"child"|"guest"|"display"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "member_kind": ["person", "pet"],"member_role": ["owner", "admin", "adult", "teen", "child", "guest", "display"]
+          }
+        }
+} as const
