@@ -1,0 +1,25 @@
+# Self-hosted Family Hub: web app + background worker. Supabase (Postgres, Auth,
+# Realtime, Storage) runs separately — Supabase Cloud or self-hosted Supabase.
+# See DEPLOYMENT.md. Values come from .env (copy .env.example).
+services:
+  app:
+    build:
+      context: .
+      target: app
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+    env_file: .env
+    ports:
+      - "127.0.0.1:3000:3000"   # put a TLS reverse proxy in front; don't expose plain HTTP publicly
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      target: worker
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      - app

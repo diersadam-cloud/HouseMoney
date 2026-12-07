@@ -3,7 +3,7 @@
  * replaced by in-process fake `fetch` implementations (no network); live verification
  * against real Google/ICS endpoints is tracked separately in FEATURE_CHECKLIST.md.
  */
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { admin, newHousehold, addLogin, type DB } from "./helpers";
 import { applyExternalEvents } from "@/lib/integrations/apply";
@@ -17,10 +17,15 @@ import { runTick } from "@/lib/jobs/runner";
 
 const createEvent = async (c: DB, householdId: string, memberId: string, input: Record<string, unknown>) => ({ id: await create(c, householdId, memberId, eventInputSchema.parse(input)) });
 const fixture = readFileSync(new URL("../fixtures/school.ics", import.meta.url), "utf8");
+// Fixture integrations are disconnected afterwards so a local dev worker never
+// tries them against the real provider.
+const fixtureIntegrations: string[] = [];
+afterAll(async () => { if (fixtureIntegrations.length) await admin.from("integrations").update({ status: "disconnected" }).in("id", fixtureIntegrations); });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 async function icsCalendar(householdId: string, memberId: string) {
   const { data: integ } = await admin.from("integrations").insert({ household_id: householdId, provider: "ics", member_id: memberId, display_name: "School", status: "connected", config: { host: "fixture.test" } }).select("id").single();
+  fixtureIntegrations.push(integ!.id);
   const { data: cal } = await admin.from("calendars").insert({ household_id: householdId, name: "School", source: "ics", integration_id: integ!.id, external_id: "fixture.test", read_only: true }).select("id,household_id").single();
   return { integrationId: integ!.id, cal: cal! };
 }
@@ -114,6 +119,7 @@ describe("Google Calendar sync (fake Google API)", () => {
     h = await newHousehold("google");
     const { data: integ } = await admin.from("integrations").insert({ household_id: h.householdId, provider: "google_calendar", member_id: h.ownerMemberId, display_name: "Google Calendar", status: "connected" }).select("id").single();
     integrationId = integ!.id;
+    fixtureIntegrations.push(integrationId);
     await saveTokens(admin, integrationId, { access_token: "fake-access", refresh_token: "fake-refresh", expires_at: Date.now() + 3600_000 });
     const { data: cal } = await admin.from("calendars").insert({ household_id: h.householdId, name: "Mom (Google)", source: "google", integration_id: integrationId, external_id: "primary", read_only: false }).select("id").single();
     calendarId = cal!.id;

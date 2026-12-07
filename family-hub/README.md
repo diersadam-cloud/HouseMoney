@@ -1,0 +1,40 @@
+# Family Hub
+
+A household operating system: shared family calendar, wall-display dashboard, profiles with PINs, reminders, Google Calendar and ICS sync. It runs on any screen: wall tablet, laptop or phone (PWA).
+
+**Status:** Phase 1 (foundation) is implemented and tested. See [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md) for exactly what works, what's only tested against fakes, and what's blocked.
+
+## What's here
+- **Calendar:** day/week/month/agenda, recurring events (DST-safe), this/following/all edits, conflicts, find-a-time, private and adults-only calendars, reminders.
+- **Dashboard:** configurable widgets (clock, weather, today, week, month, family, birthdays, countdowns, reminders) with a drag-and-drop editor and multiple layouts.
+- **Displays:** pair a wall tablet with a one-time code. Kiosk mode includes a screensaver, night dimming, burn-in protection and a wake lock. Family members switch to their own profile with a PIN.
+- **Family:** people and pets, roles (owner → guest), invitations, PINs, a permission matrix and an audit log.
+- **Integrations:** Google Calendar (OAuth + two-way sync), ICS feeds, Open-Meteo weather, health monitoring.
+- **Background worker:** a Postgres-backed job queue with retries, dead-lettering and schedules.
+- **Your data:** one-click JSON export of the household.
+
+## Quick start (local)
+Requires Node 22, pnpm 10 and Docker.
+```bash
+pnpm install
+pnpm db:start                 # local Supabase (Postgres, Auth, Realtime) on ports 553xx
+cp .env.example .env.local    # paste keys from `npx supabase status`, generate secrets as noted
+pnpm dev                      # http://127.0.0.1:3000
+pnpm worker:run               # in another terminal: reminders, syncs, weather
+pnpm db:fixtures              # optional: a labelled demo household (local only)
+```
+
+## Docs
+| | |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How it fits together |
+| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Tables, RLS, RPCs |
+| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | HTTP routes, server actions, RPCs |
+| [SECURITY.md](SECURITY.md) | Threat model and controls |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Google, ICS, weather setup |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Docker / Vercel / Supabase Cloud |
+| [KIOSK_SETUP.md](KIOSK_SETUP.md) · [HARDWARE_SETUP.md](HARDWARE_SETUP.md) | Wall displays |
+| [BACKUP_RECOVERY.md](BACKUP_RECOVERY.md) | Backups, restore, export |
+| [TESTING.md](TESTING.md) | Test suites |
+| [USER_GUIDE.md](USER_GUIDE.md) · [ADMIN_GUIDE.md](ADMIN_GUIDE.md) | Using and running it |
+| [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) · [CHANGELOG.md](CHANGELOG.md) | Roadmap and history |

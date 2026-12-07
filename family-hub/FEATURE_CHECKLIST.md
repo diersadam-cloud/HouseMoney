@@ -1,0 +1,108 @@
+# Feature checklist
+
+Statuses: **Not started** · **In progress** · **Implemented** (code exists, not fully tested) · **Tested** (automated tests pass against real Postgres / a real browser) · **Live integration verified** (exercised against the real external service) · **Blocked** (reason given) · **Deferred** (later phase).
+
+"Tested" with an external provider means it was tested against an in-process fake of that provider's API. It does not mean live verification. Live verification needs real credentials or network access, and the Blocked column says why that hasn't happened.
+
+Last updated: 2026-12-07.
+
+## Phase 1 — Foundation
+
+### Platform & architecture
+| Feature | Status | Notes / evidence |
+|---|---|---|
+| Next.js 16 app (App Router, TS, Tailwind 4), PWA manifest + service worker | Tested | `pnpm build`; e2e suites. SW caches only static assets + offline page (no private data). |
+| Supabase schema via migrations (`supabase/migrations`) | Tested | 6 migrations; CI regenerates types and diffs them. |
+| RLS as authorization boundary | Tested | `tests/db/permissions.test.ts` (cross-household, roles, devices, profile sessions). |
+| Security headers, CSP with nonce, no-store | Implemented | `src/proxy.ts`. |
+| Docker (app + worker targets), docker-compose | Tested (build) | `docker build --target app/worker`, see DEPLOYMENT.md. Not deployed anywhere (needs owner approval). |
+| CI workflow | Implemented | `.github/workflows/family-hub.yml`. It hasn't run on GitHub yet; the same steps pass locally. |
+| Data export (owner/admin JSON) | Tested (manual) | `GET /api/export`; verified it excludes secrets. No automated test yet. |
+
+### Accounts, households, profiles, permissions
+| Feature | Status | Notes |
+|---|---|---|
+| Email/password sign-up & sign-in (Supabase Auth) | Tested | e2e onboarding. Email confirmation depends on the Supabase project's settings. |
+| Household creation + onboarding wizard (5 steps) | Tested | e2e `onboarding.spec.ts`. |
+| Members: people and pets, colors, emoji, birthdays, allergies | Tested | DB + e2e. |
+| Roles: owner, admin, adult, teen, child, guest, display | Tested | DB tests. |
+| Invitations (link, 7-day expiry, role-limited) | Tested | DB tests. Invitation email delivery is **Not started**: the link is copied manually. |
+| Ownership transfer | Tested (DB) | RPC only; there's no UI yet. |
+| Role permission overrides (matrix UI) | Tested (DB) / Implemented (UI) | Settings → Permissions. Owner/admin can't be restricted, to prevent lockout. |
+| Per-member permission overrides | Implemented (DB) | Table, policies and resolution exist; there's no UI yet. |
+| Member PINs (hashed, 5 failures → 5-min lock) | Tested | DB + e2e. |
+| Audit log (members, roles, permissions, devices, integrations) | Tested (DB) | Settings → Audit log. |
+
+### Dashboard
+| Feature | Status | Notes |
+|---|---|---|
+| Widgets: clock, weather, today, week, month, coming up, family, birthdays, countdowns, reminders | Tested | e2e onboarding lands on the real dashboard. |
+| Layout editor (drag/touch/keyboard reorder, resize, add/remove) | Tested (manual + e2e load) | `DashboardGrid`. |
+| Multiple layouts, copy, default, per-display assignment | Implemented | Settings → Dashboards / Displays. |
+| Live updates (Realtime + periodic refresh) | Implemented | `LiveRefresh`. Realtime tested manually only. |
+
+### Calendar
+| Feature | Status | Notes |
+|---|---|---|
+| Day / week / month / agenda views, search, member & calendar filters | Tested | e2e `calendar.spec.ts`. |
+| Create/edit/delete, all-day, multi-day, location, notes, attendees, travel buffers | Tested | DB + e2e. |
+| Recurrence (daily/weekly/monthly/yearly, BYDAY incl. nth, BYMONTHDAY, COUNT/UNTIL), DST-safe | Tested | 18 unit tests. |
+| Edit scopes: this / following / all; optimistic concurrency | Tested | DB tests. |
+| Drag-and-drop rescheduling | Implemented | Manual test only. |
+| Conflict warnings, find-a-free-time | Tested | Unit + e2e. |
+| Private events / adults-only / private calendars | Tested | DB tests. |
+| Reminders → in-app notifications (persistent schedule, deduped, privacy-aware) | Tested | `tests/unit/reminders.test.ts`, `tests/db/sync-worker.test.ts`. |
+| Push / email / SMS delivery of reminders | Not started | Only in-app notifications for now (Phase 2). |
+
+### External calendars
+| Feature | Status | Notes |
+|---|---|---|
+| ICS feed subscription (read-only; URL encrypted; SSRF guard) | Tested | Parser unit tests plus DB import/tombstone tests with a fixture feed. **Live verification Blocked:** this sandbox has no general internet access. |
+| Google Calendar OAuth (code + PKCE, single-use state, encrypted tokens, revoke on disconnect) | Implemented | **Blocked:** needs a Google Cloud OAuth client (`GOOGLE_CLIENT_ID/SECRET`) from the owner. |
+| Google two-way sync (incremental sync tokens, 410 resync, recurring overrides, tombstones, push create/update/delete, loop prevention, version bump on remote change) | Tested (fake API) | `tests/db/sync-worker.test.ts`. **Live verification Blocked** (same reason). |
+| Microsoft 365 / Outlook, CalDAV | Not started | Phase 5. Providers are already allowed in the schema. |
+| Unsupported RRULEs from feeds (e.g. BYSETPOS) | Implemented (partial) | Stored as the first occurrence and reported in the sync run/health. They're never silently dropped. |
+
+### Background jobs
+| Feature | Status | Notes |
+|---|---|---|
+| Postgres job queue: leases, SKIP LOCKED, backoff, dead-letter, idempotency, schedules | Tested | DB tests. |
+| Worker loop (`pnpm worker:run`) and HTTP tick (`/api/worker/tick`, bearer secret) | Tested | DB test + manual 401/200 check. |
+| Jobs: calendar.sync_all, calendar.sync, calendar.push_event, calendar.reminders, weather.refresh_all, health.check_all, maintenance.cleanup | Tested | Except weather (live network). |
+| Jobs monitor + retry of dead jobs | Implemented | Settings → Background jobs. |
+
+### Devices & kiosk
+| Feature | Status | Notes |
+|---|---|---|
+| Pairing codes (8 chars, 15 min, single use, rate-limited) | Tested | e2e `display.spec.ts`. |
+| Device accounts (own auth user, revocable, can't become members) | Tested | e2e + DB trigger. |
+| Kiosk display: assigned layout, offline banner, screensaver (clock + optional events), dim/sleep windows, burn-in drift, wake lock, full screen, remote reload, heartbeat | Implemented / partly Tested | Pairing → display → revoke is tested end-to-end. Dim/sleep/screensaver timing has been checked manually only. |
+| Profile switching on shared displays (PIN for adults, role cap per display, auto-return after idle) | Tested | e2e. |
+| Photo-frame screensaver (photos) | Deferred | Needs the photos module (Phase 3). |
+
+### Weather
+| Feature | Status | Notes |
+|---|---|---|
+| Open-Meteo forecast + geocoding, cache, stale/unavailable states, health records | Implemented | **Live verification Blocked:** sandbox network. The UI shows honest "unavailable" states. |
+
+## Phase 2 — AI assistant & family management (Not started)
+- Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
+- Chores/routines with rewards, meal planning, grocery lists, lists/notes, push notifications (Web Push): **Not started**.
+
+## Phase 3 — Home maintenance & inventory (Not started)
+Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.
+
+## Phase 4 — Home Assistant & devices (Not started)
+Home Assistant integration (long-lived token, entity cards, scenes), Gmail parsing (school/appointments).
+
+## Phase 5 — Advanced integrations (Not started)
+Microsoft Graph, CalDAV, two-way ICS export feeds, SMS/email notifications.
+
+## Phase 6 — Hardening (In progress continuously)
+Penetration-test checklist, rate limiting with a shared store (the current limiter is in-memory and per instance), backups automation, observability.
+
+## Known gaps / follow-ups
+- Invitation and notification emails are not sent (invite links are copied manually).
+- Rate limiting is per-process memory. Use a shared store when running more than one app instance.
+- Per-member permission overrides have no UI.
+- The weather location shows "unavailable" until the server can reach `api.open-meteo.com`.

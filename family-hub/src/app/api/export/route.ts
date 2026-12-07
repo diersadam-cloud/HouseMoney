@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import { getContext } from "@/lib/session";
+import { createUserClient } from "@/lib/supabase/server";
+
+/**
+ * Full household export (JSON) for owners/administrators — portability and
+ * migration to another host. Runs as the caller (RLS applies). Secrets (OAuth
+ * tokens, feed URLs, PIN hashes, pairing codes, session tokens) are never included.
+ * Private calendars/events of other members are excluded by RLS by design.
+ */
+export async function GET() {
+  const ctx = await getContext();
+  if (!ctx?.member || ctx.isDevice || !ctx.can("settings", "manage")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const supabase = await createUserClient();
+  const hh = ctx.household.id;
+  const q = async (table: string, select = "*") => {
+    const { data, error } = await supabase.from(table as never).select(select).eq("household_id", hh).limit(100_000);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    return data ?? [];
+  };
+  try {
+    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications] = await Promise.all([
+      q("members"), q("calendars", "id,name,color,kind,visibility,owner_member_id,source,read_only,show_on_dashboard,created_at"), q("calendar_events"), q("event_exceptions"),
+      q("event_members"), q("event_reminders"), q("dashboard_layouts"), q("dashboard_widgets"),
+      q("devices", "id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,last_seen_at,revoked_at,created_at"),
+      q("integrations", "id,provider,display_name,account_label,status,member_id,created_at"), q("role_permissions"), q("member_permissions"), q("notifications"),
+    ]);
+    const body = {
+      format: "family-hub-export", version: 1, exported_at: new Date().toISOString(),
+      note: "Secrets (OAuth tokens, feed URLs, PINs) are not exported; reconnect integrations after importing.",
+      household: ctx.household, members, calendars, calendar_events: events, event_exceptions: exceptions, event_members: eventMembers, event_reminders: reminders,
+      dashboard_layouts: layouts, dashboard_widgets: widgets, devices, integrations, role_permissions: rolePermissions, member_permissions: memberPermissions, notifications,
+    };
+    const name = `family-hub-export-${new Date().toISOString().slice(0, 10)}.json`;
+    return new NextResponse(JSON.stringify(body, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "no-store" } });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
+}

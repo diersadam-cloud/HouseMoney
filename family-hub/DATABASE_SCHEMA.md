@@ -1,0 +1,49 @@
+# Database schema
+
+Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase/database.types.ts` (`pnpm db:types`). Helper functions live in the non-exposed schema `app`.
+
+## Tables
+| Table | Purpose | Access (summary) |
+|---|---|---|
+| households | Name, timezone, units, location (lat/lon, address), `settings` jsonb (appearance, calendar, quiet hours), onboarding state | members read; `settings:manage` updates allowed columns |
+| members | People and pets (`kind`), `role` (enum), color, emoji, birthday, allergies, optional `user_id` login. One owner per household | members read; edits guarded by triggers (role changes need manage, no self-escalation) |
+| member_pins | Hashed PINs, failure counter, lockout | **no API access**; via `set_member_pin`, `start_profile_session` |
+| household_invitations | Hashed token, role, expiry, accepted/revoked | `members:manage` read; RPCs create/accept/revoke |
+| role_permissions / member_permissions | Overrides of the built-in permission defaults | read by members; write `settings:manage` |
+| dashboard_layouts / dashboard_widgets | Layouts (one default), widgets (type, position, spans, settings) | read all; write `dashboard:manage` |
+| devices | Paired displays: own `auth_user_id`, layout, kiosk `settings`, `max_profile_role`, heartbeat, `revoked_at` | `devices:view` or the device itself; update `devices:manage` |
+| device_pairings | Hashed 8-char codes, 15-min expiry, single use | `devices:manage` read; RPCs |
+| profile_sessions | PIN-verified acting-member sessions on displays (hashed token, TTL) | **no API access** |
+| audit_logs | Security-relevant actions with actor member/device | `audit:view` |
+| calendars | Local or synced (`source`, `integration_id`, `external_id`, `read_only`, `sync_token`), `visibility` household/adults/private, `owner_member_id`, `show_on_dashboard` | `app.calendar_visible` |
+| calendar_events | Instants + timezone, all-day dates, `rrule`, `recurrence_end`, visibility, travel buffers, external ids/etag, `sync_state`, `version`, `deleted_at` tombstone | `app.can_view_event` / `can_write_calendar` |
+| event_members / event_exceptions / event_reminders | Attendees; per-occurrence overrides & cancellations (keyed by `original_start`); reminder offsets | follow the parent event |
+| calendar_sync_runs | Per-run pull/push stats and errors | integrations view |
+| integrations | Provider, owner member, status (`connected`/`degraded`/`error`/`auth_expired`/…), account label, last success/error | read by `integrations:view`; writes via server (service role) |
+| integration_secrets | AES-GCM encrypted tokens / feed URLs | **no API access** |
+| oauth_states | Hashed single-use OAuth state + encrypted PKCE verifier (10 min) | **no API access** |
+| integration_health | Result of every real check: status, detail, corrective action, latency | read by integrations view |
+| weather_cache | Last forecast per household | members read |
+| jobs / job_schedules | Durable queue and recurring schedules | `settings:manage` reads household jobs; RPCs service-role only |
+| notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
+
+## Key RPCs (public schema)
+Households/onboarding: `create_household`, `complete_onboarding`, `my_context`, `my_permissions`, `transfer_ownership`.
+Members/PINs: `set_member_pin`, `members_with_pin`.
+Invitations: `create_invitation`, `invitation_preview`, `accept_invitation`, `revoke_invitation`.
+Devices: `create_device_pairing`, `pairing_code_valid`*, `claim_device_pairing`*, `revoke_device`, `device_heartbeat`.
+Profile sessions: `start_profile_session`, `touch_profile_session`, `end_profile_session`.
+Calendar: `busy_blocks` (free/busy only, no details), `set_event_members`.
+Jobs: `enqueue_due_schedules`*, `claim_jobs`*, `complete_job`*, `fail_job`*, `requeue_dead_job`.
+(* service role only)
+
+## Important triggers
+- `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.
+- `calendar_event_guard`: household consistency; bumps `version` on user edits; resets `sync_state`; prevents moving synced events between calendars.
+- `calendar_event_enqueue_push`: user edits on writable Google calendars enqueue `calendar.push_event` (idempotent per version).
+- `child_row_household_guard`: attendees/exceptions/reminders must belong to the event's household.
+- `block_device_member_login`: display accounts can never become member logins.
+- Audit triggers on members, roles, permissions, devices.
+
+## Realtime publication
+calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache. RLS applies to Realtime too.
