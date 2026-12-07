@@ -1,0 +1,132 @@
+"use server";
+import { z } from "zod";
+import { randomBytes, randomUUID } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createUserClient, PROFILE_COOKIE } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getContext, getUserId } from "@/lib/session";
+import { rateLimit } from "@/lib/security/rate-limit";
+import { clientIp } from "@/lib/security/request";
+import { deviceSettingsSchema } from "@/lib/settings";
+import type { FormState } from "@/modules/auth/actions";
+
+export async function createPairing(name: string, layoutId: string | null): Promise<{ error?: string; code?: string; expiresAt?: string }> {
+  const ctx = await getContext();
+  if (!ctx?.can("devices", "manage")) return { error: "Only administrators can pair displays." };
+  const n = z.string().trim().min(1).max(60).safeParse(name);
+  if (!n.success) return { error: "Name the display, e.g. “Kitchen”." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("create_device_pairing", { p_household_id: ctx.household.id, p_device_name: n.data, p_layout_id: layoutId as string });
+  if (error || !data?.[0]) return { error: error?.message ?? "Could not create a pairing code." };
+  return { code: data[0].code, expiresAt: data[0].expires_at };
+}
+
+/**
+ * Runs on the display being paired. Creates a dedicated auth user for the device
+ * (random credentials that are never stored or shown), claims the code atomically,
+ * and signs this browser in as the device.
+ */
+export async function claimPairing(_: FormState, form: FormData): Promise<FormState> {
+  const ip = await clientIp();
+  const rl = rateLimit(`pair:${ip}`, 10, 15 * 60_000);
+  if (!rl.ok) return { error: "Too many attempts. Wait a few minutes and try again." };
+  const code = String(form.get("code") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^[A-Z0-9]{8}$/.test(code)) return { error: "Enter the 8-character code shown in Settings → Displays." };
+  if (await getUserId()) return { error: "This browser is signed in to an account. Sign out first, then pair." };
+  const admin = createAdminClient();
+  const { data: valid } = await admin.rpc("pairing_code_valid", { p_code: code });
+  if (!valid) return { error: "That code is invalid or expired. Create a new one in Settings → Displays." };
+  const email = `device-${randomUUID()}@devices.familyhub.invalid`;
+  const password = randomBytes(36).toString("base64url");
+  const { data: created, error: e1 } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { kind: "device" } });
+  if (e1 || !created.user) return { error: "Could not register this display. Try again." };
+  const ua = (await headers()).get("user-agent") ?? "";
+  const { error: e2 } = await admin.rpc("claim_device_pairing", { p_code: code, p_auth_user_id: created.user.id, p_user_agent: ua.slice(0, 400) });
+  if (e2) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    return { error: "That code is invalid or expired. Create a new one in Settings → Displays." };
+  }
+  const supabase = await createUserClient();
+  const { error: e3 } = await supabase.auth.signInWithPassword({ email, password });
+  if (e3) return { error: "Paired, but signing this display in failed. Try pairing again." };
+  redirect("/display");
+}
+
+const deviceUpdate = z.object({
+  name: z.string().trim().min(1).max(60),
+  layoutId: z.uuid().nullable(),
+  allowProfileSwitching: z.boolean(),
+  maxProfileRole: z.enum(["admin", "adult", "teen", "child", "guest"]),
+  settings: deviceSettingsSchema,
+});
+
+export async function updateDevice(id: string, input: unknown): Promise<{ error?: string }> {
+  const ctx = await getContext();
+  if (!ctx?.can("devices", "manage")) return { error: "Not allowed" };
+  const v = deviceUpdate.safeParse(input);
+  if (!v.success) return { error: "Check the display settings." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.from("devices").update({ name: v.data.name, layout_id: v.data.layoutId, allow_profile_switching: v.data.allowProfileSwitching, max_profile_role: v.data.maxProfileRole, settings: v.data.settings as never }).eq("id", id).eq("household_id", ctx.household.id).select("id");
+  revalidatePath("/settings/devices");
+  if (error) return { error: error.message };
+  return data?.length ? {} : { error: "Display not found." };
+}
+
+export async function requestRefresh(id: string): Promise<{ error?: string }> {
+  const ctx = await getContext();
+  if (!ctx?.can("devices", "manage")) return { error: "Not allowed" };
+  const supabase = await createUserClient();
+  const { error } = await supabase.from("devices").update({ refresh_requested_at: new Date().toISOString() }).eq("id", id).eq("household_id", ctx.household.id);
+  revalidatePath("/settings/devices");
+  return error ? { error: error.message } : {};
+}
+
+export async function revokeDevice(id: string): Promise<{ error?: string }> {
+  const ctx = await getContext();
+  if (!ctx?.can("devices", "manage")) return { error: "Not allowed" };
+  const supabase = await createUserClient();
+  const { data: authUserId, error } = await supabase.rpc("revoke_device", { p_device_id: id });
+  if (error) return { error: error.message };
+  // Deleting the device's auth user invalidates its refresh tokens immediately.
+  if (authUserId) await createAdminClient().auth.admin.deleteUser(authUserId as string).catch(() => undefined);
+  revalidatePath("/settings/devices");
+  return {};
+}
+
+// ---------------------------------------------------------------------------
+// Profile sessions on a shared display
+// ---------------------------------------------------------------------------
+export async function startProfileSession(memberId: string, pin: string | null): Promise<{ error?: string; needsPin?: boolean }> {
+  const ctx = await getContext();
+  if (!ctx?.isDevice) return { error: "Profile switching is only for paired displays." };
+  const rl = rateLimit(`pin:${ctx.deviceId}`, 20, 5 * 60_000);
+  if (!rl.ok) return { error: "Too many attempts. Wait a few minutes." };
+  if (pin !== null && !/^\d{4,8}$/.test(pin)) return { error: "Wrong PIN." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("start_profile_session", { p_member_id: memberId, p_pin: pin as string });
+  if (error) return { error: error.message };
+  if (!data?.length) return pin === null ? { needsPin: true } : { error: "Wrong PIN." };
+  const s = data[0]!;
+  (await cookies()).set(PROFILE_COOKIE, s.token, {
+    httpOnly: true, sameSite: "strict", secure: process.env.APP_ENV === "production", path: "/", expires: new Date(s.expires_at),
+  });
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function endProfileSession(): Promise<void> {
+  const supabase = await createUserClient();
+  await supabase.rpc("end_profile_session");
+  (await cookies()).delete(PROFILE_COOKIE);
+  revalidatePath("/", "layout");
+}
+
+/** Keeps an active profile session alive while someone is using the screen. */
+export async function touchProfileSession(): Promise<{ expiresAt: string | null }> {
+  const supabase = await createUserClient();
+  const { data } = await supabase.rpc("touch_profile_session");
+  if (data) (await cookies()).set(PROFILE_COOKIE, (await cookies()).get(PROFILE_COOKIE)?.value ?? "", { httpOnly: true, sameSite: "strict", secure: process.env.APP_ENV === "production", path: "/", expires: new Date(data) });
+  return { expiresAt: data ?? null };
+}
