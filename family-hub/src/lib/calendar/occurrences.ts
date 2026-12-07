@@ -73,6 +73,7 @@ export interface DisplayOccurrence {
   travelAfter: number;
   timezone: string;
   category: string | null;
+  reminders: number[];
 }
 
 export function buildOccurrences(
@@ -82,6 +83,7 @@ export function buildOccurrences(
   membersByEvent: Map<string, string[]>,
   from: Date,
   to: Date,
+  remindersByEvent: Map<string, number[]> = new Map(),
 ): DisplayOccurrence[] {
   const calById = new Map(calendars.map((c) => [c.id, c]));
   const exByEvent = new Map<string, ExceptionRow[]>();
@@ -137,6 +139,7 @@ export function buildOccurrences(
         travelAfter: ev.travel_minutes_after,
         timezone: ev.timezone,
         category: ev.category,
+        reminders: remindersByEvent.get(ev.id) ?? [],
       });
     }
   }

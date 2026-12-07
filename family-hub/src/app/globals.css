@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+ * Family Hub design tokens. Values are CSS variables so each household's appearance
+ * settings (accent, background, mode, font scale) apply at runtime — see
+ * src/lib/settings.ts → appearanceStyle(). Fonts are self-hosted (SIL OFL 1.1).
+ * Contrast: ink/muted on bg and card meet WCAG AA; on-accent text is white on the
+ * default accents (checked in tests/unit/contrast.test.ts).
+ */
+:root {
+  --bg: #f7f3ea;
+  --bg-elevated: #fffdf8;
+  --card: #fffdf8;
+  --ink: #2a2723;
+  --muted: #6b645a;
+  --line: #e6dfd1;
+  --accent: #5f7254;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7ecdf;
+  --warm: #b5674a;
+  --warm-soft: #f6e5dc;
+  --danger: #b03a2e;
+  --danger-soft: #f8e1dd;
+  --warning: #a35f00;
+  --warning-soft: #fbecd2;
+  --ok: #3e6b46;
+  --ok-soft: #e2efe2;
+  --info: #3a5f86;
+  --info-soft: #e1eaf4;
+  --shadow: 0 1px 2px rgb(60 48 30 / 0.05), 0 10px 30px -14px rgb(60 48 30 / 0.22);
+  --font-scale: 1;
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  --bg: #191816;
+  --bg-elevated: #23211e;
+  --card: #23211e;
+  --ink: #f1ece3;
+  --muted: #b3ab9e;
+  --line: #3a3631;
+  --accent: #9db38f;
+  --accent-ink: #191816;
+  --accent-soft: #2e3529;
+  --warm-soft: #3a2a23;
+  --danger: #f08a7e;
+  --danger-soft: #3d2422;
+  --warning: #f0b45a;
+  --warning-soft: #3a2d18;
+  --ok: #9fcfa5;
+  --ok-soft: #233326;
+  --info: #9fbfe0;
+  --info-soft: #1f2a36;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: var(--shadow);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    font-size: calc(100% * var(--font-scale));
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button, [role="button"], a, input, select, textarea, label {
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Kiosk burn-in mitigation: the whole display drifts a few pixels over time. */
+@keyframes fh-drift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(3px, 2px); }
+  50% { transform: translate(0, 4px); }
+  75% { transform: translate(-3px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+.fh-drift { animation: fh-drift 1200s linear infinite; }
+
+@keyframes fh-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fh-fade-in { animation: fh-fade-in 0.25s ease-out both; }

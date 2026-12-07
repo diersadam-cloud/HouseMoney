@@ -41,7 +41,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     supabase.from("members").select("*").eq("household_id", ctx.household_id!).eq("is_active", true).order("sort_order").order("created_at"),
   ]);
   if (!household) return null;
-  const permissions: PermissionSet = new Set((perms ?? []).filter((p) => p.allowed).map((p) => `${p.module}:${p.action}` as const));
+  const permissions: PermissionSet = new Set((perms ?? []).filter((p) => p.allowed).map((p) => `${p.module}:${p.action}` as `${string}:${Action}`));
   const all = members ?? [];
   return {
     userId,

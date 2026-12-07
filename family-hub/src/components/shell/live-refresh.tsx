@@ -1,0 +1,51 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getBrowserClient } from "@/lib/supabase/browser";
+
+const TABLES = ["calendar_events", "event_exceptions", "event_members", "calendars", "members", "dashboard_widgets", "dashboard_layouts", "notifications", "households", "weather_cache", "devices"] as const;
+
+/**
+ * Keeps a long-running screen current: Supabase Realtime change notifications (RLS-
+ * filtered) trigger a debounced server refresh; a periodic refresh and a refresh on
+ * reconnect/visibility cover missed messages. Data always comes from the server.
+ */
+export function LiveRefresh({ householdId, intervalMs = 5 * 60_000, onStatus }: { householdId: string; intervalMs?: number; onStatus?: (s: "live" | "connecting" | "offline") => void }) {
+  const router = useRouter();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [, setStatus] = useState<"live" | "connecting" | "offline">("connecting");
+
+  useEffect(() => {
+    const report = (s: "live" | "connecting" | "offline") => { setStatus(s); onStatus?.(s); };
+    const refresh = () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => router.refresh(), 400);
+    };
+    const supabase = getBrowserClient();
+    let channel = supabase.channel(`household:${householdId}`);
+    for (const t of TABLES) {
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t, filter: t === "households" ? `id=eq.${householdId}` : `household_id=eq.${householdId}` }, refresh);
+    }
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") report("live");
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") report("connecting");
+    });
+    const periodic = setInterval(() => navigator.onLine && router.refresh(), intervalMs);
+    const onOnline = () => { report("connecting"); router.refresh(); };
+    const onOffline = () => report("offline");
+    const onVisible = () => document.visibilityState === "visible" && router.refresh();
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisible);
+    if (!navigator.onLine) report("offline");
+    return () => {
+      clearInterval(periodic);
+      if (timer.current) clearTimeout(timer.current);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      document.removeEventListener("visibilitychange", onVisible);
+      supabase.removeChannel(channel);
+    };
+  }, [householdId, intervalMs, router, onStatus]);
+  return null;
+}

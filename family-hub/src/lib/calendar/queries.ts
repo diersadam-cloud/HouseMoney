@@ -39,15 +39,18 @@ export async function loadOccurrences(supabase: DB, householdId: string, from: D
   const events = [...(s.data ?? []), ...(r.data ?? [])] as EventRow[];
   const ids = events.map((e) => e.id);
 
-  const [exRes, memRes] = ids.length
+  const [exRes, memRes, remRes] = ids.length
     ? await Promise.all([
         supabase.from("event_exceptions").select("event_id,original_start,cancelled,title,description,location,starts_at,ends_at").in("event_id", ids),
         supabase.from("event_members").select("event_id,member_id").in("event_id", ids),
+        supabase.from("event_reminders").select("event_id,minutes_before").in("event_id", ids),
       ])
-    : [{ data: [] as ExceptionRow[] }, { data: [] as { event_id: string; member_id: string }[] }];
+    : [{ data: [] as ExceptionRow[] }, { data: [] as { event_id: string; member_id: string }[] }, { data: [] as { event_id: string; minutes_before: number }[] }];
+  const remindersByEvent = new Map<string, number[]>();
+  for (const r of remRes.data ?? []) remindersByEvent.set(r.event_id, [...(remindersByEvent.get(r.event_id) ?? []), r.minutes_before]);
   const membersByEvent = new Map<string, string[]>();
   for (const m of memRes.data ?? []) membersByEvent.set(m.event_id, [...(membersByEvent.get(m.event_id) ?? []), m.member_id]);
-  return { occurrences: buildOccurrences(events, (exRes.data ?? []) as ExceptionRow[], calendars, membersByEvent, from, to), calendars };
+  return { occurrences: buildOccurrences(events, (exRes.data ?? []) as ExceptionRow[], calendars, membersByEvent, from, to, remindersByEvent), calendars };
 }
 
 /** Busy-only blocks (no titles) from events the caller cannot see, for conflict checks. */

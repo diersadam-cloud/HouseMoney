@@ -63,7 +63,8 @@ describe("cross-household isolation", () => {
 
   it("household B sees none of A's rows", async () => {
     for (const table of ["households", "members", "calendars", "calendar_events", "dashboard_layouts", "dashboard_widgets", "audit_logs"] as const) {
-      const { data } = await b.owner.client.from(table).select("*").eq(table === "households" ? "id" : "household_id", a.householdId);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (b.owner.client.from(table).select("*") as any).eq(table === "households" ? "id" : "household_id", a.householdId);
       expect(data ?? [], table).toHaveLength(0);
     }
   });

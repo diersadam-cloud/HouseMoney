@@ -1,0 +1,31 @@
+import { requireContext } from "@/lib/session";
+import { loadDashboard } from "@/lib/dashboard/data";
+import { DashboardGrid } from "@/components/dashboard/grid";
+import { Widget } from "@/components/dashboard/widgets";
+import { Alert } from "@/components/ui/badge";
+import { fmtDay } from "@/lib/format";
+
+export const metadata = { title: "Home" };
+
+function greeting(hour: number) {
+  return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ welcome?: string; denied?: string }> }) {
+  const ctx = await requireContext();
+  const { welcome, denied } = await searchParams;
+  const d = await loadDashboard(ctx);
+  const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: d.tz }));
+  const rendered = Object.fromEntries(d.widgets.map((w) => [w.id, <Widget key={w.id} w={w} d={d} />]));
+  return (
+    <>
+      <header className="mb-6">
+        <p className="text-muted">{fmtDay(d.now, d.tz)}</p>
+        <h1 className="text-4xl sm:text-5xl">{greeting(hour)}{ctx.member ? `, ${ctx.member.display_name}` : ""}</h1>
+      </header>
+      {welcome && <Alert tone="ok" title="Welcome to Family Hub" className="mb-5">Add events from the Calendar, connect Google Calendar and pair a wall display from Settings.</Alert>}
+      {denied && <Alert tone="warning" className="mb-5">You don&apos;t have access to that page.</Alert>}
+      <DashboardGrid layoutId={d.layout?.id ?? null} widgets={d.widgets} rendered={rendered} canEdit={d.canEditLayout} />
+    </>
+  );
+}
