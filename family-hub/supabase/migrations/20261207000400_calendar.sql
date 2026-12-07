@@ -43,7 +43,7 @@ create table public.calendar_events (
   start_date date,
   end_date date,
   timezone text not null,
-  rrule text check (rrule ~ '^[A-Z0-9=;,:+-]{1,500}$'),
+  rrule text check (char_length(rrule) <= 500 and rrule ~ '^[A-Z0-9=;,:+-]+$'),
   -- Last instant any occurrence can end; null = no end (infinite recurrence).
   recurrence_end timestamptz,
   visibility text not null default 'default' check (visibility in ('default', 'private')),
@@ -286,8 +286,10 @@ begin
   if hh is distinct from new.household_id then
     raise exception 'Event belongs to another household' using errcode = '42501';
   end if;
-  if tg_table_name = 'event_members' and not exists (select 1 from public.members where id = new.member_id and household_id = new.household_id) then
-    raise exception 'Member belongs to another household' using errcode = '42501';
+  if tg_table_name = 'event_members' then
+    if not exists (select 1 from public.members where id = (to_jsonb(new) ->> 'member_id')::uuid and household_id = new.household_id) then
+      raise exception 'Member belongs to another household' using errcode = '42501';
+    end if;
   end if;
   return new;
 end;
