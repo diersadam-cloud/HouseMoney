@@ -11,7 +11,7 @@ export default async function DevicesPage() {
   const ctx = await requirePermission("devices", "view");
   const supabase = await createUserClient();
   const [{ data: devices }, { data: layouts }] = await Promise.all([
-    supabase.from("devices").select("id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,last_seen_at,app_version,user_agent,refresh_requested_at,revoked_at,created_at").eq("household_id", ctx.household.id).order("created_at"),
+    supabase.from("devices").select("id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,intercom_enabled,allow_dropin,last_seen_at,app_version,user_agent,refresh_requested_at,revoked_at,created_at").eq("household_id", ctx.household.id).order("created_at"),
     supabase.from("dashboard_layouts").select("id,name,is_default").eq("household_id", ctx.household.id).order("created_at"),
   ]);
   return (

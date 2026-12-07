@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getBrowserClient } from "@/lib/supabase/browser";
+import { realtimeReady } from "@/lib/supabase/browser";
 
 const TABLES = ["calendar_events", "event_exceptions", "event_members", "calendars", "members", "dashboard_widgets", "dashboard_layouts", "notifications", "households", "weather_cache", "devices"] as const;
 
@@ -21,14 +21,19 @@ export function LiveRefresh({ householdId, intervalMs = 5 * 60_000, onStatus }: 
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => router.refresh(), 400);
     };
-    const supabase = getBrowserClient();
-    let channel = supabase.channel(`household:${householdId}`);
-    for (const t of TABLES) {
-      channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t, filter: t === "households" ? `id=eq.${householdId}` : `household_id=eq.${householdId}` }, refresh);
-    }
-    channel.subscribe((status) => {
-      if (status === "SUBSCRIBED") report("live");
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") report("connecting");
+    let stop = false;
+    let removeChannel = () => {};
+    void realtimeReady().then((supabase) => {
+      if (stop) return;
+      let channel = supabase.channel(`household:${householdId}:${Math.random().toString(36).slice(2)}`);
+      for (const t of TABLES) {
+        channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t, filter: t === "households" ? `id=eq.${householdId}` : `household_id=eq.${householdId}` }, refresh);
+      }
+      channel.subscribe((status) => {
+        if (status === "SUBSCRIBED") report("live");
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") report("connecting");
+      });
+      removeChannel = () => void supabase.removeChannel(channel);
     });
     const periodic = setInterval(() => navigator.onLine && router.refresh(), intervalMs);
     const onOnline = () => { report("connecting"); router.refresh(); };
@@ -44,7 +49,8 @@ export function LiveRefresh({ householdId, intervalMs = 5 * 60_000, onStatus }: 
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVisible);
-      supabase.removeChannel(channel);
+      stop = true;
+      removeChannel();
     };
   }, [householdId, intervalMs, router, onStatus]);
   return null;

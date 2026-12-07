@@ -6,6 +6,8 @@ import { DashboardGrid } from "@/components/dashboard/grid";
 import { KioskShell } from "@/components/kiosk/kiosk-shell";
 import { parseDeviceSettings } from "@/lib/settings";
 import { fmtTime, localDateKey } from "@/lib/format";
+import { IntercomProvider } from "@/components/intercom/intercom-provider";
+import { loadIntercom } from "@/lib/intercom/directory";
 
 export const metadata = { title: "Display" };
 
@@ -28,7 +30,8 @@ export default async function DisplayPage() {
   const todays = dash.occurrences
     .filter((o) => (o.allDay ? o.startDate! <= dash.today && dash.today < o.endDate! : localDateKey(o.start, dash.tz) === dash.today && o.end > nowIso))
     .slice(0, 4);
-  return (
+  const intercom = ctx.can("intercom", "view") ? await loadIntercom(ctx) : null;
+  const shell = (
     <KioskShell
       householdId={ctx.household.id}
       householdName={ctx.household.name}
@@ -42,9 +45,13 @@ export default async function DisplayPage() {
         ? ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name, color: m.color, emoji: m.avatar_emoji, role: m.role, hasPin: (withPin ?? []).includes(m.id) }))
         : []}
       active={ctx.isDevice && ctx.member ? { id: ctx.member.id, name: ctx.member.display_name } : null}
+      intercom={intercom ? { rooms: intercom.rooms.filter((r) => r.id !== ctx.deviceId), canSend: ctx.can("intercom", "create"), people: ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name })) } : null}
       screensaverEvents={todays.map((o) => ({ id: `${o.eventId}:${o.start}`, title: o.title, when: o.allDay ? "All day" : fmtTime(o.start, dash.tz, dash.clock24h), color: o.color }))}
     >
       <DashboardGrid layoutId={dash.layout?.id ?? null} widgets={dash.widgets} rendered={rendered} canEdit={false} kiosk />
     </KioskShell>
   );
+  return intercom ? (
+    <IntercomProvider householdId={ctx.household.id} deviceId={ctx.deviceId} memberId={ctx.member?.id ?? null} directory={intercom.directory} kiosk>{shell}</IntercomProvider>
+  ) : shell;
 }

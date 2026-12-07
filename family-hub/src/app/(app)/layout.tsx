@@ -8,11 +8,14 @@ import { LiveRefresh } from "@/components/shell/live-refresh";
 import { ProfileSessionKeeper } from "@/components/kiosk/profile-session-keeper";
 import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import { createUserClient } from "@/lib/supabase/server";
+import { IntercomProvider } from "@/components/intercom/intercom-provider";
+import { loadIntercom } from "@/lib/intercom/directory";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireContext();
   const allowed = ["home"];
   if (ctx.can("calendar", "view")) allowed.push("calendar");
+  if (ctx.can("intercom", "view")) allowed.push("intercom");
   if (ctx.can("members", "view")) allowed.push("family");
   if (ctx.can("notifications", "view")) allowed.push("notifications");
   if (!ctx.isDevice || ctx.member) allowed.push("settings");
@@ -21,7 +24,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ? await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("household_id", ctx.household.id).is("read_at", null)
     : { count: 0 };
   const me = ctx.member;
-  return (
+  const intercom = ctx.can("intercom", "view") ? await loadIntercom(ctx) : null;
+  const page = (
     <div className="mx-auto flex min-h-dvh max-w-[1800px] gap-6 px-4 pb-24 pt-4 sm:px-6 lg:pb-6">
       <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-64 shrink-0 flex-col lg:flex">
         <Link href="/home" className="mb-8 px-2 pt-2"><Wordmark /></Link>
@@ -52,4 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {ctx.isDevice && ctx.member && <ProfileSessionKeeper />}
     </div>
   );
+  return intercom ? (
+    <IntercomProvider householdId={ctx.household.id} deviceId={ctx.deviceId} memberId={me?.id ?? null} directory={intercom.directory} kiosk={false}>{page}</IntercomProvider>
+  ) : page;
 }

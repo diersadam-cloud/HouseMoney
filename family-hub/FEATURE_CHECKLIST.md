@@ -85,9 +85,24 @@ Last updated: 2026-12-07.
 |---|---|---|
 | Open-Meteo forecast + geocoding, cache, stale/unavailable states, health records | Implemented | **Live verification Blocked:** sandbox network. The UI shows honest "unavailable" states. |
 
-## Phase 2 — AI assistant & family management (Not started)
+### Intercom (rooms = paired displays; no external services)
+| Feature | Status | Notes |
+|---|---|---|
+| Announcements to everyone, chosen rooms and/or people; urgent flag; chime; read aloud on displays (on-device speech) | Tested | DB `intercom.test.ts` (visibility, targets, guests can't send); e2e `intercom.spec.ts` (send → display shows it). Speech uses the browser's built-in voice, so availability depends on the display's browser. |
+| Quick replies ("On my way", "OK", …) shown in history | Tested | DB + e2e. |
+| Person-addressed announcements create an in-app notification | Tested | DB. |
+| Live audio calls to a room (WebRTC, peer-to-peer, signalling via Postgres + Realtime) with answer/decline/mute/hang up | Tested | e2e with Chromium's fake microphone: both ends reach *Connected* with a live remote audio track. Works on the same network out of the box. |
+| Calls across networks (STUN/TURN) | Implemented, **live verification Blocked** | Set `NEXT_PUBLIC_ICE_SERVERS`; needs a relay the owner chooses (see INTEGRATIONS.md). |
+| Drop in (opt-in per display, adults with a verified profile only, audited) | Tested | DB: refused unless the room allows it, refused for teens and profile-less displays; audit row written. Auto-answer is covered by the same code path as Answer but has no separate e2e. |
+| Room directory without exposing device settings (`intercom_rooms`) | Tested | DB. |
+| Per-display settings: intercom on/off, allow drop-in | Implemented | Settings → Displays → Settings. The DB behaviour is tested; the form itself has no e2e. |
+| Stale call cleanup (ringing > 60 s → missed; active > 2 h → ended) and 30-day retention | Tested | DB, by calling the worker handler. |
+| Export includes intercom history without SDP (network addresses) | Tested | e2e. |
+
+## Phase 2 — AI assistant & family management (In progress)
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
-- Chores/routines with rewards, meal planning, grocery lists, lists/notes, push notifications (Web Push): **Not started**.
+- Intercom: see the section above.
+- Chores/routines with rewards, meal planning, grocery lists, lists/notes, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
 ## Phase 3 — Home maintenance & inventory (Not started)
 Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.
@@ -105,4 +120,6 @@ Penetration-test checklist, rate limiting with a shared store (the current limit
 - Invitation and notification emails are not sent (invite links are copied manually).
 - Rate limiting is per-process memory. Use a shared store when running more than one app instance.
 - Per-member permission overrides have no UI.
+- Intercom calls ring only on displays (rooms), not on phones; phones can place calls and receive announcements.
+- An announcement shows on screens open at the time it is sent; screens opened later see it on the Intercom page, and addressed people also get a notification.
 - The weather location shows "unavailable" until the server can reach `api.open-meteo.com`.

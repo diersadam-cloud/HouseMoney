@@ -61,6 +61,8 @@ const deviceUpdate = z.object({
   name: z.string().trim().min(1).max(60),
   layoutId: z.uuid().nullable(),
   allowProfileSwitching: z.boolean(),
+  intercomEnabled: z.boolean().default(true),
+  allowDropin: z.boolean().default(false),
   maxProfileRole: z.enum(["admin", "adult", "teen", "child", "guest"]),
   settings: deviceSettingsSchema,
 });
@@ -71,7 +73,7 @@ export async function updateDevice(id: string, input: unknown): Promise<{ error?
   const v = deviceUpdate.safeParse(input);
   if (!v.success) return { error: "Check the display settings." };
   const supabase = await createUserClient();
-  const { data, error } = await supabase.from("devices").update({ name: v.data.name, layout_id: v.data.layoutId, allow_profile_switching: v.data.allowProfileSwitching, max_profile_role: v.data.maxProfileRole, settings: v.data.settings as never }).eq("id", id).eq("household_id", ctx.household.id).select("id");
+  const { data, error } = await supabase.from("devices").update({ name: v.data.name, layout_id: v.data.layoutId, allow_profile_switching: v.data.allowProfileSwitching, intercom_enabled: v.data.intercomEnabled, allow_dropin: v.data.intercomEnabled && v.data.allowDropin, max_profile_role: v.data.maxProfileRole, settings: v.data.settings as never }).eq("id", id).eq("household_id", ctx.household.id).select("id");
   revalidatePath("/settings/devices");
   if (error) return { error: error.message };
   return data?.length ? {} : { error: "Display not found." };

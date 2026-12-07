@@ -20,8 +20,9 @@ Family Hub has no public REST API. People interact through server components and
 - `modules/members`: `saveMember`, `removeMember` (deactivates; never deletes), `setPin`, `createInvite`, `revokeInvite`, `acceptInvite`
 - `modules/calendar`: `saveEventAction` (scope this/following/all + expected version), `deleteEventAction`, `moveOccurrenceAction`, `findTimeAction`, `saveCalendarAction`, `toggleCalendarOnDashboard`, `deleteCalendarAction`
 - `modules/dashboard`: `saveLayout`, `createLayout`, `updateLayout`, `setDefaultLayout`, `deleteLayout`
-- `modules/devices`: `createPairing`, `claimPairing` (rate-limited per IP), `updateDevice`, `requestRefresh`, `revokeDevice`, `startProfileSession` (rate-limited per display), `touchProfileSession`, `endProfileSession`
+- `modules/devices`: `createPairing`, `claimPairing` (rate-limited per IP), `updateDevice` (incl. `intercomEnabled`, `allowDropin`), `requestRefresh`, `revokeDevice`, `startProfileSession` (rate-limited per display), `touchProfileSession`, `endProfileSession`
 - `modules/integrations`: `addIcsSubscription` (fetches and parses live before saving), `listGoogleCalendars`, `saveGoogleSelection`, `syncNow`, `disconnectIntegration` (requires typed confirmation)
+- `modules/intercom`: `sendAnnouncement` (20/min per login), `replyToMessage` (fixed quick replies only), `startCall` (10/min), `answerCall`, `endCall`
 - `modules/admin`: `setRolePermission`, `requeueJob`
 - `modules/notifications`: `markNotificationRead`
 
@@ -39,4 +40,5 @@ See DATABASE_SCHEMA.md → Key RPCs. All are `security definer` with `search_pat
 | `calendar.reminders` | – | every minute |
 | `weather.refresh_all` | – | every 30 min |
 | `health.check_all` | – | every 15 min |
-| `maintenance.cleanup` | – | daily (operational data only) |
+| `intercom.expire_calls` | – | every 2 min; ringing > 60 s → missed, active > 2 h → ended |
+| `maintenance.cleanup` | – | daily (operational data; intercom history after 30 days) |

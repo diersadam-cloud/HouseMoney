@@ -207,14 +207,14 @@ isOneToOne: false
                   ]
                 },"devices": {
                   Row: {
-                    "allow_profile_switching": boolean,"app_version": string | null,"auth_user_id": string | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"last_seen_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at": string | null,"revoked_at": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null
+                    "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"auth_user_id": string | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at": string | null,"revoked_at": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
                   }
                   Update: {
-                    "allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name"?: string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name"?: string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
                   }
                   Relationships: [
                     {
@@ -430,6 +430,114 @@ isOneToOne: false
       columns: ["member_id"]
 isOneToOne: false
       referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"intercom_calls": {
+                  Row: {
+                    "answer": string | null,"answered_at": string | null,"callee_device_id": string,"caller_device_id": string | null,"caller_member_id": string | null,"caller_user_id": string,"created_at": string,"ended_at": string | null,"household_id": string,"id": string,"mode": string,"offer": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string | null,"answered_at"?: string | null,"callee_device_id": string,"caller_device_id"?: string | null,"caller_member_id"?: string | null,"caller_user_id": string,"created_at"?: string,"ended_at"?: string | null,"household_id": string,"id"?: string,"mode"?: string,"offer"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "answer"?: string | null,"answered_at"?: string | null,"callee_device_id"?: string,"caller_device_id"?: string | null,"caller_member_id"?: string | null,"caller_user_id"?: string,"created_at"?: string,"ended_at"?: string | null,"household_id"?: string,"id"?: string,"mode"?: string,"offer"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intercom_calls_callee_device_id_fkey"
+      columns: ["callee_device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_calls_caller_device_id_fkey"
+      columns: ["caller_device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_calls_caller_member_id_fkey"
+      columns: ["caller_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_calls_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"intercom_messages": {
+                  Row: {
+                    "body": string,"created_at": string,"expires_at": string,"household_id": string,"id": string,"priority": string,"sender_device_id": string | null,"sender_member_id": string | null,"speak": boolean,"target_all": boolean,"target_device_ids": (string)[],"target_member_ids": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"expires_at"?: string,"household_id": string,"id"?: string,"priority"?: string,"sender_device_id"?: string | null,"sender_member_id"?: string | null,"speak"?: boolean,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_member_ids"?: (string)[]
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"expires_at"?: string,"household_id"?: string,"id"?: string,"priority"?: string,"sender_device_id"?: string | null,"sender_member_id"?: string | null,"speak"?: boolean,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_member_ids"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intercom_messages_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_messages_sender_device_id_fkey"
+      columns: ["sender_device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_messages_sender_member_id_fkey"
+      columns: ["sender_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"intercom_replies": {
+                  Row: {
+                    "created_at": string,"device_id": string | null,"household_id": string,"id": string,"member_id": string | null,"message_id": string,"reply": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"device_id"?: string | null,"household_id": string,"id"?: string,"member_id"?: string | null,"message_id": string,"reply": string
+                  }
+                  Update: {
+                    "created_at"?: string,"device_id"?: string | null,"household_id"?: string,"id"?: string,"member_id"?: string | null,"message_id"?: string,"reply"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intercom_replies_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_replies_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_replies_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intercom_replies_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "intercom_messages"
       referencedColumns: ["id"]
     }
                   ]
@@ -692,6 +800,9 @@ isOneToOne: true
             "accept_invitation":
 { Args: { "p_display_name"?: string,"p_token": string }; Returns: string
                            },
+"answer_intercom_call":
+{ Args: { "p_answer": string,"p_call_id": string }; Returns: undefined
+                           },
 "busy_blocks":
 { Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
               "all_day": boolean,"cancelled_starts": (string)[],"end_date": string,"ends_at": string,"event_id": string,"member_ids": (string)[],"rrule": string,"start_date": string,"starts_at": string,"timezone": string
@@ -748,6 +859,9 @@ isOneToOne: true
               "device_id": string,"refresh_requested_at": string,"revoked": boolean
             }[]
                            },
+"end_intercom_call":
+{ Args: { "p_call_id": string,"p_status"?: string }; Returns: undefined
+                           },
 "end_profile_session":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -756,6 +870,11 @@ isOneToOne: true
                            },
 "fail_job":
 { Args: { "p_error": string,"p_job_id": number,"p_retryable"?: boolean,"p_worker": string }; Returns: string
+                           },
+"intercom_rooms":
+{ Args: { "p_household_id": string }; Returns: {
+              "allow_dropin": boolean,"id": string,"last_seen_at": string,"name": string,"online": boolean
+            }[]
                            },
 "invitation_preview":
 { Args: { "p_token": string }; Returns: {
@@ -778,6 +897,9 @@ isOneToOne: true
 "pairing_code_valid":
 { Args: { "p_code": string }; Returns: boolean
                            },
+"reply_intercom_message":
+{ Args: { "p_message_id": string,"p_reply": string }; Returns: undefined
+                           },
 "requeue_dead_job":
 { Args: { "p_job_id": number }; Returns: undefined
                            },
@@ -787,11 +909,17 @@ isOneToOne: true
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
+"send_intercom_message":
+{ Args: { "p_body": string,"p_device_ids": (string)[],"p_household_id": string,"p_member_ids": (string)[],"p_priority"?: string,"p_speak"?: boolean,"p_target_all": boolean }; Returns: string
+                           },
 "set_event_members":
 { Args: { "p_event_id": string,"p_member_ids": (string)[] }; Returns: undefined
                            },
 "set_member_pin":
 { Args: { "p_member_id": string,"p_pin": string }; Returns: undefined
+                           },
+"start_intercom_call":
+{ Args: { "p_device_id": string,"p_mode": string,"p_offer": string }; Returns: string
                            },
 "start_profile_session":
 { Args: { "p_member_id": string,"p_pin"?: string }; Returns: {

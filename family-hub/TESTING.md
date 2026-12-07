@@ -3,10 +3,10 @@
 | Suite | Command | What it covers | Needs |
 |---|---|---|---|
 | Unit | `pnpm test:unit` | Recurrence/DST, conflicts and free time, crypto, event input validation, ICS parser, Google mapping, reminder planning, feed URL SSRF guard | nothing |
-| Database | `pnpm test:db` | RLS and permissions (cross-household, roles, displays, profile sessions, PIN lockout), job queue semantics, calendar mutations (edit scopes, concurrency), ICS import, Google pull/push against a fake API, reminders privacy and dedupe, worker tick | local Supabase (`pnpm db:start`) |
-| End-to-end | `pnpm test:e2e` | Sign-up → onboarding → dashboard; recurring event with exception and conflict warning; display pairing → PIN profile switch → revoke; phone layout | local Supabase + dev server (started automatically) |
+| Database | `pnpm test:db` | RLS and permissions (cross-household, roles, displays, profile sessions, PIN lockout), job queue semantics, calendar mutations (edit scopes, concurrency), ICS import, Google pull/push against a fake API, reminders privacy and dedupe, worker tick, intercom (visibility, targets, call participants, drop-in rules, room directory, stale-call expiry) | local Supabase (`pnpm db:start`) |
+| End-to-end | `pnpm test:e2e` | Sign-up → onboarding → dashboard; recurring event with exception and conflict warning; display pairing → PIN profile switch → revoke; intercom announcement → quick reply → live WebRTC call between two browser contexts (Chromium fake microphone flags are set in the spec) → export; phone layout | local Supabase + dev server (started automatically) |
 
-Current results (2026-12-07): unit **53/53**, database **39/39**, e2e **4/4**, plus `pnpm lint`, `pnpm typecheck` and `pnpm build`.
+Current results (2026-12-07): unit **53/53**, database **49/49**, e2e **5/5**, plus `pnpm lint`, `pnpm typecheck` and `pnpm build`.
 
 ## Test data
 - Every test creates its own users and households (`test-…@example.test`, `e2e-…@example.test`) through the local Supabase admin API. Fixtures refuse to run against a non-local URL.

@@ -12,7 +12,7 @@ import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import type { DeviceSettings } from "@/lib/settings";
 
 interface Device {
-  id: string; name: string; device_type: string; layout_id: string | null; settings: DeviceSettings; allow_profile_switching: boolean; max_profile_role: string;
+  id: string; name: string; device_type: string; layout_id: string | null; settings: DeviceSettings; allow_profile_switching: boolean; max_profile_role: string; intercom_enabled: boolean; allow_dropin: boolean;
   last_seen_at: string | null; app_version: string | null; user_agent: string | null; refresh_requested_at: string | null; revoked_at: string | null; created_at: string;
 }
 interface Layout { id: string; name: string; is_default: boolean }
@@ -50,6 +50,7 @@ export function DeviceManager({ devices, layouts, canManage, pairUrl, now }: { d
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         <Badge tone={online ? "ok" : "warning"}>{online ? "Online" : d.last_seen_at ? "Offline" : "Never connected"}</Badge>
                         <Badge>{layoutName(d.layout_id)}</Badge>
+                        {d.allow_dropin && <Badge tone="warning">Drop in allowed</Badge>}
                         {d.allow_profile_switching ? <Badge tone="info">Profiles up to {ROLE_LABELS[d.max_profile_role as keyof typeof ROLE_LABELS]}</Badge> : <Badge>No profile switching</Badge>}
                       </div>
                       <p className="mt-2 text-xs text-muted">{d.last_seen_at ? `Last seen ${new Date(d.last_seen_at).toLocaleString()}` : `Paired ${new Date(d.created_at).toLocaleString()}`}{d.app_version && ` · v${d.app_version}`}</p>
@@ -125,6 +126,8 @@ function DeviceDialog({ device, layouts, onDone }: { device: Device; layouts: La
   const [layoutId, setLayoutId] = useState(device.layout_id ?? "");
   const [allow, setAllow] = useState(device.allow_profile_switching);
   const [maxRole, setMaxRole] = useState(device.max_profile_role);
+  const [intercomOn, setIntercomOn] = useState(device.intercom_enabled);
+  const [dropin, setDropin] = useState(device.allow_dropin);
   const [s, setS] = useState<DeviceSettings>(device.settings);
   const [err, setErr] = useState<string>();
   const [pending, start] = useTransition();
@@ -134,7 +137,7 @@ function DeviceDialog({ device, layouts, onDone }: { device: Device; layouts: La
   );
   return (
     <DialogContent title={`${device.name} settings`} wide>
-      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await updateDevice(device.id, { name, layoutId: layoutId || null, allowProfileSwitching: allow, maxProfileRole: maxRole, settings: s }); if (r.error) setErr(r.error); else onDone(); }); }}>
+      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await updateDevice(device.id, { name, layoutId: layoutId || null, allowProfileSwitching: allow, intercomEnabled: intercomOn, allowDropin: dropin, maxProfileRole: maxRole, settings: s }); if (r.error) setErr(r.error); else onDone(); }); }}>
         {err && <Alert tone="danger">{err}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="d-name" label="Name">{(a) => <Input {...a} value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} />}</Field>
@@ -143,6 +146,10 @@ function DeviceDialog({ device, layouts, onDone }: { device: Device; layouts: La
         <fieldset className="space-y-3"><legend className="mb-1 text-sm font-semibold">Profiles</legend>
           <Checkbox label="Let family members switch to their profile on this display (PIN required for adults)" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
           {allow && <Field id="d-maxrole" label="Highest role allowed on this display" hint="A shared display can't be used to reach roles above this, even with a PIN.">{(a) => <Select {...a} value={maxRole} onChange={(e) => setMaxRole(e.target.value)}>{(["admin", "adult", "teen", "child", "guest"] as const).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</Select>}</Field>}
+        </fieldset>
+        <fieldset className="space-y-3"><legend className="mb-1 text-sm font-semibold">Intercom</legend>
+          <Checkbox label="Use this display as an intercom room (announcements and calls)" checked={intercomOn} onChange={(e) => setIntercomOn(e.target.checked)} />
+          {intercomOn && <Checkbox label="Allow adults to drop in (the microphone opens without anyone answering)" checked={dropin} onChange={(e) => setDropin(e.target.checked)} />}
         </fieldset>
         <fieldset className="space-y-3"><legend className="mb-1 text-sm font-semibold">Screen</legend>
           <div className="grid gap-4 sm:grid-cols-3">

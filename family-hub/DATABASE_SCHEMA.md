@@ -25,6 +25,9 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | integration_health | Result of every real check: status, detail, corrective action, latency | read by integrations view |
 | weather_cache | Last forecast per household | members read |
 | jobs / job_schedules | Durable queue and recurring schedules | `settings:manage` reads household jobs; RPCs service-role only |
+| intercom_messages | Announcements: body (≤500), priority, speak, `target_all` / `target_device_ids` / `target_member_ids`, sender member/device | select only, via `app.intercom_can_see` (sender, targets, or `intercom:manage`); writes via RPC |
+| intercom_replies | Quick replies to a message | visible with the message; writes via RPC |
+| intercom_calls | Call state and WebRTC signalling (offer/answer SDP), caller, callee display, mode `call`/`dropin`, status | participants only (`caller_user_id` or the callee display's login) or `intercom:manage`; writes via RPC |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -37,6 +40,8 @@ Calendar: `busy_blocks` (free/busy only, no details), `set_event_members`.
 Jobs: `enqueue_due_schedules`*, `claim_jobs`*, `complete_job`*, `fail_job`*, `requeue_dead_job`.
 (* service role only)
 
+Intercom RPCs: `send_intercom_message`, `reply_intercom_message`, `start_intercom_call` (no self-calls or busy rooms; drop in needs `allow_dropin` + an adult acting member; audited), `answer_intercom_call` (callee display only), `end_intercom_call`, `intercom_rooms` (names, online state and drop-in flag of displays with the intercom on, for anyone with `intercom:view`). `devices` gained `intercom_enabled` (default true) and `allow_dropin` (default false).
+
 ## Important triggers
 - `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.
 - `calendar_event_guard`: household consistency; bumps `version` on user edits; resets `sync_state`; prevents moving synced events between calendars.
@@ -46,4 +51,4 @@ Jobs: `enqueue_due_schedules`*, `claim_jobs`*, `complete_job`*, `fail_job`*, `re
 - Audit triggers on members, roles, permissions, devices.
 
 ## Realtime publication
-calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache. RLS applies to Realtime too.
+calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.

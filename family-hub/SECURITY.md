@@ -33,6 +33,12 @@ Assets: family schedules (including children's), locations, contact details, con
 - Cleanup jobs delete operational data only: old job rows, expired states and pairings, health and sync-run history, expired notifications.
 - Owners can export all household data at any time (`/api/export`).
 
+## Intercom
+- Rooms are only the household's own paired, unrevoked displays; targets are validated in SQL.
+- Drop in is off by default per display. It needs an adult acting member (a display without an adult PIN profile can't drop in) and is audited.
+- Call signalling rows are readable only by the two participants (and `intercom:manage`). Exports omit SDP because it contains network addresses.
+- Media is peer-to-peer (DTLS-SRTP), and nothing is recorded. The microphone is used only during a call, and the browser shows its usual indicator.
+
 ## Known limitations
 - Rate limits live in process memory. Use a shared store when running several app instances.
 - Pairing and PIN brute-force protection relies on rate limits plus short expiry, not CAPTCHA.

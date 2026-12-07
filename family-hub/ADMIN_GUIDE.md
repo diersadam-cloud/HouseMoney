@@ -9,7 +9,7 @@ The onboarding wizard walks through the household name and time zone, location (
 | Household & look | Name, time zone, units, location, accent/background colors, dark mode schedule, 24-hour clock, week start, font size, quiet hours |
 | Calendars | Create shared/personal calendars, set visibility, show/hide on dashboards, delete |
 | Dashboards | Create, copy and rename layouts; set the default; *Edit widgets* opens the drag-and-drop editor |
-| Displays & devices | Pair displays, assign layouts, kiosk settings, remote reload, revoke |
+| Displays & devices | Pair displays, assign layouts, kiosk settings, intercom on/off and *allow drop in* per display, remote reload, revoke |
 | Permissions | Change what Adults/Teens/Children/Guests/Displays can do per area (owner and admins always have full access) |
 | Integrations & health | Connect Google, add ICS feeds, sync now, disconnect; see the last real health check for each service |
 | Background jobs | Recent worker jobs, failures and errors; retry dead jobs |
@@ -21,6 +21,9 @@ The onboarding wizard walks through the household name and time zone, location (
 - **Invite** someone to log in with a link (valid 7 days). Only the owner can invite administrators.
 - **PINs:** every adult should set one, because shared displays require it. After 5 wrong attempts, the profile is locked for 5 minutes.
 - **Removing** a member deactivates their profile. Their history stays.
+
+## Intercom
+Every paired display is an intercom room unless you turn it off (Displays → Settings → Intercom). *Allow adults to drop in* is off by default. Turn it on only for rooms where everyone in the home is comfortable with it. Each call and drop in is recorded in the audit log. Calls are peer-to-peer audio and never pass through a third-party service. Outside the home network you need a STUN/TURN relay; see INTEGRATIONS.md.
 
 ## Running the worker
 Reminders, syncs and weather need the worker (`pnpm worker:run`, the Docker `worker` service, or a cron calling `/api/worker/tick`). If reminders stop arriving, check Background jobs. An empty list means the worker isn't running.

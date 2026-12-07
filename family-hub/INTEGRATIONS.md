@@ -7,6 +7,7 @@ Each integration reports honestly. Its status becomes `connected` only after a r
 | ICS / webcal feeds (read-only) | Tested with fixtures; live verification pending | Nothing — the server needs outbound HTTPS |
 | Google Calendar (two-way) | Tested against a fake API; live verification **blocked** | A Google Cloud OAuth client (owner action) |
 | Open-Meteo weather + geocoding | Implemented; live verification pending | Outbound HTTPS to `api.open-meteo.com`, `geocoding-api.open-meteo.com`. No key. |
+| Intercom relay (STUN/TURN) | Optional; not configured. Same-network calls are tested | `NEXT_PUBLIC_ICE_SERVERS` (see below) |
 | Microsoft 365, CalDAV, Home Assistant, Gmail | Not started | — |
 
 ## Google Calendar setup (owner)
@@ -31,3 +32,13 @@ Settings → Integrations → **Add a feed**. Paste an `https://` or `webcal://`
 
 ## Weather
 Set the household location (Settings → Household). Geocoding and forecasts come from Open-Meteo (no key, non-commercial terms; review their terms for your use). The forecast is cached and refreshed every 30 minutes. When the provider is unreachable, the dashboard shows "unavailable" or the age of the last forecast. It never invents data.
+
+## Intercom relay (optional)
+Intercom calls are WebRTC audio sent directly between devices. Signalling (the SDP offer and answer) goes through the `intercom_calls` table and Supabase Realtime, so no extra service is needed on one network. To call across networks (a phone on mobile data, a second home), set `NEXT_PUBLIC_ICE_SERVERS` to a JSON array of RTCIceServer entries and rebuild the app (it is a public build-time variable):
+
+```
+NEXT_PUBLIC_ICE_SERVERS=[{"urls":"stun:stun.example.org:3478"},{"urls":"turn:turn.example.org:3478","username":"family","credential":"..."}]
+```
+
+Self-hosting `coturn` next to the app costs nothing extra. Hosted TURN services may charge. Choose one and approve it before it is added. A TURN credential placed here is visible to signed-in browsers, so use a credential limited to TURN, never a password used anywhere else. Live verification across networks is **blocked** until a relay is configured.
+

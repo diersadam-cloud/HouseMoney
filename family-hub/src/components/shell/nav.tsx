@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, House, Settings, Users, Bell } from "lucide-react";
+import { CalendarDays, House, Settings, Users, Bell, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/home", label: "Home", icon: House, key: "home" },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, key: "calendar" },
+  { href: "/intercom", label: "Intercom", icon: Radio, key: "intercom" },
   { href: "/family", label: "Family", icon: Users, key: "family" },
   { href: "/notifications", label: "Reminders", icon: Bell, key: "notifications" },
   { href: "/settings", label: "Settings", icon: Settings, key: "settings" },

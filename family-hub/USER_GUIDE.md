@@ -21,5 +21,13 @@ See everyone's profile, birthdays and allergies. You can edit your own profile a
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 
+## Intercom
+Open **Intercom** (in the menu, or the **Intercom** button on a wall display).
+- **Announce:** type a message, choose *Everyone* or specific rooms and people, and press *Send announcement*. Displays chime and, if *Read aloud* is on, speak it using the display's built-in voice. Anyone who sees it can tap a quick reply such as *On my way*; replies appear under the message on the Intercom page.
+- **Call a room:** press *Call* next to an online room. The display rings; someone there taps *Answer*. Use *Mute* and *Hang up* during the call. Your browser asks for microphone permission the first time.
+- **Drop in:** only adults signed in to their own profile can drop in, and only on displays where an administrator has allowed it. The display's microphone opens without anyone answering, and the display shows that someone has dropped in.
+- Calls work between devices on your home network. Calling from outside the house needs a relay server (see the administrator guide).
+- Announcements and call records are kept for 30 days, then removed automatically.
+
 ## Your privacy
 Children and guests can't see adults-only calendars, private events or sensitive reminders. Displays never show private details unless you've switched to your profile with your PIN.

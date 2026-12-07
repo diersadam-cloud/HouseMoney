@@ -108,7 +108,19 @@ export const handlers: Record<string, Handler> = {
     return `${degraded} integration(s) marked degraded`;
   },
 
-  /** Retention for operational data only. Household content is never deleted here. */
+  /** Closes calls left ringing/active by a closed tab or lost connection. */
+  "intercom.expire_calls": async (_p, { admin, now }) => {
+    const t = now().getTime();
+    const { data: missed } = await admin.from("intercom_calls").update({ status: "missed", ended_at: new Date(t).toISOString() }).eq("status", "ringing").lt("created_at", new Date(t - 60_000).toISOString()).select("id");
+    const { data: stale } = await admin.from("intercom_calls").update({ status: "ended", ended_at: new Date(t).toISOString() }).eq("status", "active").lt("answered_at", new Date(t - 2 * 3600_000).toISOString()).select("id");
+    return `${missed?.length ?? 0} missed, ${stale?.length ?? 0} stale closed`;
+  },
+
+  /**
+   * Retention for operational data only. Household content (events, lists, members…) is
+   * never deleted here. Intercom announcements and call records are transient by design
+   * and kept 30 days (documented in USER_GUIDE and BACKUP_RECOVERY).
+   */
   "maintenance.cleanup": async (_p, { admin, now }) => {
     const t = now().getTime();
     const iso = (days: number) => new Date(t - days * 86400_000).toISOString();
@@ -119,6 +131,8 @@ export const handlers: Record<string, Handler> = {
     await admin.from("calendar_sync_runs").delete().lt("started_at", iso(30));
     await admin.from("notifications").delete().not("expires_at", "is", null).lt("expires_at", iso(7));
     await admin.from("profile_sessions").delete().lt("expires_at", iso(1));
+    await admin.from("intercom_messages").delete().lt("expires_at", iso(30));
+    await admin.from("intercom_calls").delete().lt("created_at", iso(30));
     return "ok";
   },
 };

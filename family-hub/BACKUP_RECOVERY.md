@@ -24,4 +24,4 @@
 The app is plain Next.js and Postgres. Dump, restore, redeploy and update `NEXT_PUBLIC_APP_URL` and the Google redirect URI. Displays keep working if the URL stays the same. Otherwise pair them again.
 
 ## What is never deleted automatically
-Household content (events, members, calendars, layouts) is never deleted by background jobs. Cleanup removes only operational records: finished jobs older than 14 days, health and sync history older than 30 days, expired notifications, OAuth states and pairing codes.
+Household content (events, members, calendars, layouts) is never deleted by background jobs. Cleanup removes only operational records: finished jobs older than 14 days, health and sync history older than 30 days, expired notifications, OAuth states and pairing codes. Intercom announcements, replies and call records are transient by design and are removed after 30 days. They are included in the JSON export until then.

@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Delete, Expand, LogOut, Shrink, UserRound, WifiOff } from "lucide-react";
+import { Delete, Expand, LogOut, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
+import { IntercomPanel, type PanelPerson, type PanelRoom } from "@/components/intercom/intercom-panel";
 import { LiveRefresh } from "@/components/shell/live-refresh";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -19,6 +20,7 @@ export function KioskShell(props: {
   householdId: string; householdName: string; tz: string; clock24h: boolean; isDevice: boolean; deviceName: string | null;
   settings: DeviceSettings; refreshRequestedAt: string | null; profiles: Profile[]; active: { id: string; name: string } | null;
   screensaverEvents: { id: string; title: string; when: string; color: string }[]; children: React.ReactNode;
+  intercom: { rooms: PanelRoom[]; people: PanelPerson[]; canSend: boolean } | null;
 }) {
   const { settings: s, tz } = props;
   const router = useRouter();
@@ -28,6 +30,7 @@ export function KioskShell(props: {
   const [shift, setShift] = useState({ x: 0, y: 0 });
   const [picker, setPicker] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [intercomOpen, setIntercomOpen] = useState(false);
   const lastActivity = useRef(0);
   const refreshSeen = useRef(props.refreshRequestedAt);
 
@@ -101,6 +104,9 @@ export function KioskShell(props: {
           <p className="font-display text-2xl">{props.householdName}</p>
           {status === "offline" && <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning"><WifiOff className="h-4 w-4" />Offline — showing last update</span>}
           <span className="flex-1" />
+          {props.intercom && (
+            <Button variant="secondary" onClick={() => setIntercomOpen(true)}><Radio className="h-5 w-5" />Intercom</Button>
+          )}
           {props.active ? (
             <>
               <Button variant="secondary" onClick={() => router.push("/home")}><UserRound className="h-5 w-5" />{props.active.name}</Button>
@@ -117,6 +123,15 @@ export function KioskShell(props: {
         </header>
         {props.children}
       </div>
+
+      {props.intercom && (
+        <Dialog open={intercomOpen} onOpenChange={setIntercomOpen}>
+          <DialogContent title="Intercom" description="Call another room or make an announcement." wide>
+            <IntercomPanel rooms={props.intercom.rooms} people={props.intercom.people} canSend={props.intercom.canSend}
+              canDropIn={Boolean(props.active && props.profiles.some((p) => p.id === props.active?.id && ADULT.has(p.role)))} kiosk onDone={() => setIntercomOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      )}
 
       {dimmed && !asleep && <div aria-hidden className="pointer-events-none fixed inset-0 z-40 bg-black transition-opacity" style={{ opacity: s.dimLevel }} />}
 

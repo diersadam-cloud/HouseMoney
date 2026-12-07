@@ -8,7 +8,7 @@ import { setRolePermission } from "@/modules/admin/actions";
 import { cn } from "@/lib/utils";
 
 const ROLES = ["adult", "teen", "child", "guest", "display"] as const;
-const MODULE_LABELS: Record<string, string> = { dashboard: "Dashboard", calendar: "Calendar", members: "Family members", devices: "Displays", settings: "Household settings", integrations: "Integrations", notifications: "Reminders", weather: "Weather", audit: "Audit log" };
+const MODULE_LABELS: Record<string, string> = { dashboard: "Dashboard", calendar: "Calendar", members: "Family members", devices: "Displays", settings: "Household settings", integrations: "Integrations", notifications: "Reminders", weather: "Weather", audit: "Audit log", intercom: "Intercom", lists: "Lists", chores: "Chores & rewards", meals: "Meals" };
 
 export function PermissionMatrix({ overrides }: { overrides: { role: string; module: string; action: string; allowed: boolean }[] }) {
   const router = useRouter();

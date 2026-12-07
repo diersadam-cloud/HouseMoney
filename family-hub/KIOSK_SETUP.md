@@ -13,6 +13,9 @@
 - **Reload screen:** forces the display to reload within a minute (via heartbeat).
 - **Revoke:** signs the display out immediately. It must be paired again.
 
+## Intercom on a display
+Each display is an intercom room. For calls it needs a microphone and speaker, and the browser must allow microphone access for the Family Hub site. In Fully Kiosk Browser, enable *Web Content Settings → Enable Microphone Access* and *Autoplay Audio*. In Chrome kiosk mode, start with `--autoplay-policy=no-user-gesture-required` and grant the microphone once. Read-aloud uses the device's own text-to-speech voices.
+
 ## 3. Lock the device to Family Hub
 - **Android:** install the PWA ("Add to Home screen"). Then use screen pinning (Settings → Security → App pinning) or a kiosk launcher. Disable sleep or set it to "never" while charging.
 - **iPad:** Settings → Accessibility → Guided Access → On. Open Family Hub and triple-click to start. Set Auto-Lock to Never.
