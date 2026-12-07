@@ -74,6 +74,7 @@ export interface DisplayOccurrence {
   timezone: string;
   category: string | null;
   reminders: number[];
+  createdBy: string | null;
 }
 
 export function buildOccurrences(
@@ -140,6 +141,7 @@ export function buildOccurrences(
         timezone: ev.timezone,
         category: ev.category,
         reminders: remindersByEvent.get(ev.id) ?? [],
+        createdBy: ev.created_by_member,
       });
     }
   }

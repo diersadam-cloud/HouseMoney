@@ -372,5 +372,6 @@ describe("job queue", () => {
     const { data: jobs } = await admin.from("jobs").select("id").like("idempotency_key", `sched:${s!.id}:%`);
     expect(jobs).toHaveLength(1);
     await admin.from("job_schedules").delete().eq("id", s!.id);
+    await admin.from("jobs").delete().like("kind", "test.%"); // leave no fixture jobs for a dev worker
   });
 });

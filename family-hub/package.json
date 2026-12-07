@@ -19,8 +19,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts",
-    "db:fixtures": "tsx --env-file-if-exists=.env.local scripts/dev-fixtures.ts",
-    "worker:run": "tsx --env-file-if-exists=.env.local scripts/run-worker.ts"
+    "db:fixtures": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/dev-fixtures.ts",
+    "worker:run": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/run-worker.ts"
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",

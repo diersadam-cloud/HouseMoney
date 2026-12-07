@@ -1,0 +1,124 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+import { loadOccurrences } from "@/lib/calendar/queries";
+import { refreshWeather } from "@/lib/weather/service";
+import { parseHouseholdSettings } from "@/lib/settings";
+import { planReminders } from "./reminders";
+import { PermanentSyncError, pushEvent, syncIntegration } from "@/lib/integrations/sync";
+
+type DB = SupabaseClient<Database>;
+export interface JobContext { admin: DB; fetcher: typeof fetch; now: () => Date }
+export type Handler = (payload: Record<string, unknown>, ctx: JobContext, job: { household_id: string | null; id: number }) => Promise<string | void>;
+
+/** Thrown for failures that retrying cannot fix; the job goes straight to "dead". */
+export class PermanentJobError extends Error {}
+
+const REMINDER_LOOKBACK_MS = 15 * 60_000;
+
+export const handlers: Record<string, Handler> = {
+  /** Fan out a sync job per active calendar integration. */
+  "calendar.sync_all": async (_p, { admin }) => {
+    const { data } = await admin.from("integrations").select("id,household_id").in("provider", ["google_calendar", "ics"]).in("status", ["connected", "degraded", "error", "config_required"]);
+    const slot = Math.floor(Date.now() / 600_000); // one sync per integration per 10-minute slot
+    for (const i of data ?? []) {
+      await admin.from("jobs").upsert({ household_id: i.household_id, kind: "calendar.sync", payload: { integration_id: i.id }, idempotency_key: `calendar.sync:${i.id}:${slot}` }, { onConflict: "idempotency_key", ignoreDuplicates: true });
+    }
+    return `${data?.length ?? 0} integration(s) scheduled`;
+  },
+
+  "calendar.sync": async (p, { admin, fetcher }) => {
+    try {
+      const r = await syncIntegration(admin, String(p.integration_id), fetcher);
+      return `${r.stats.length} calendar(s) synced`;
+    } catch (e) {
+      if (e instanceof PermanentSyncError) throw new PermanentJobError(e.message);
+      throw e;
+    }
+  },
+
+  "calendar.push_event": async (p, { admin, fetcher }) => {
+    try {
+      return await pushEvent(admin, String(p.event_id), fetcher);
+    } catch (e) {
+      if (e instanceof PermanentSyncError) throw new PermanentJobError(e.message);
+      throw e;
+    }
+  },
+
+  /** Creates due reminder notifications (deduplicated) for every household with reminders. */
+  "calendar.reminders": async (_p, { admin, now }) => {
+    const t = now();
+    const { data: rows } = await admin.from("event_reminders").select("household_id,minutes_before");
+    const maxByHousehold = new Map<string, number>();
+    for (const r of rows ?? []) maxByHousehold.set(r.household_id, Math.max(maxByHousehold.get(r.household_id) ?? 0, r.minutes_before));
+    let created = 0;
+    for (const [householdId, maxMinutes] of maxByHousehold) {
+      const { data: h } = await admin.from("households").select("timezone,settings").eq("id", householdId).single();
+      if (!h) continue;
+      const from = new Date(t.getTime() - REMINDER_LOOKBACK_MS - 60 * 60_000);
+      const to = new Date(t.getTime() + (maxMinutes + 1) * 60_000);
+      const [{ occurrences, calendars }, { data: members }] = await Promise.all([
+        loadOccurrences(admin, householdId, from, to),
+        admin.from("members").select("id,role,kind").eq("household_id", householdId).eq("is_active", true),
+      ]);
+      const settings = parseHouseholdSettings(h.settings);
+      const due = planReminders(occurrences, calendars, members ?? [], t, REMINDER_LOOKBACK_MS, h.timezone, settings.appearance.clock24h);
+      if (!due.length) continue;
+      const { data: inserted, error } = await admin.from("notifications").upsert(
+        due.map((d) => ({ household_id: householdId, member_id: d.memberId, category: "reminder", priority: "normal", title: d.title.slice(0, 200), body: d.body.slice(0, 2000), link: d.link, sensitive: d.sensitive, dedupe_key: d.dedupeKey, expires_at: new Date(t.getTime() + 2 * 86400_000).toISOString() })),
+        { onConflict: "dedupe_key", ignoreDuplicates: true },
+      ).select("id");
+      if (error) throw error;
+      created += inserted?.length ?? 0;
+    }
+    return `${created} reminder(s) created`;
+  },
+
+  "weather.refresh_all": async (_p, { admin, fetcher }) => {
+    const { data: hs } = await admin.from("households").select("id,latitude,longitude,units").not("latitude", "is", null);
+    let ok = 0, failed = 0;
+    for (const h of hs ?? []) {
+      if ((await refreshWeather(admin, h, fetcher)).ok) ok++;
+      else failed++;
+    }
+    if (failed && !ok) throw new Error(`Weather refresh failed for all ${failed} household(s)`);
+    return `${ok} refreshed, ${failed} failed`;
+  },
+
+  /** Marks integrations stale when they haven't succeeded recently; records weather freshness. */
+  "health.check_all": async (_p, { admin, now }) => {
+    const t = now().getTime();
+    const { data: integs } = await admin.from("integrations").select("id,household_id,provider,status,last_success_at").in("status", ["connected", "degraded"]);
+    let degraded = 0;
+    for (const i of integs ?? []) {
+      const age = i.last_success_at ? t - new Date(i.last_success_at).getTime() : Infinity;
+      if (age > 2 * 3600_000 && i.status === "connected") {
+        await admin.from("integrations").update({ status: "degraded" }).eq("id", i.id);
+        await admin.from("integration_health").insert({ household_id: i.household_id, check_key: `integration:${i.id}`, status: "degraded", detail: "No successful sync in over 2 hours", corrective_action: "Check Background jobs for errors" });
+        degraded++;
+      }
+    }
+    const { data: weather } = await admin.from("weather_cache").select("household_id,fetched_at");
+    for (const w of weather ?? []) {
+      if (t - new Date(w.fetched_at).getTime() > 3 * 3600_000) {
+        await admin.from("integration_health").insert({ household_id: w.household_id, check_key: "weather", status: "degraded", detail: "Forecast older than 3 hours", corrective_action: "Check the server's internet access to api.open-meteo.com" });
+      }
+    }
+    return `${degraded} integration(s) marked degraded`;
+  },
+
+  /** Retention for operational data only. Household content is never deleted here. */
+  "maintenance.cleanup": async (_p, { admin, now }) => {
+    const t = now().getTime();
+    const iso = (days: number) => new Date(t - days * 86400_000).toISOString();
+    await admin.from("jobs").delete().eq("status", "succeeded").lt("finished_at", iso(14));
+    await admin.from("oauth_states").delete().lt("expires_at", new Date(t).toISOString());
+    await admin.from("device_pairings").delete().is("claimed_at", null).lt("expires_at", iso(1));
+    await admin.from("integration_health").delete().lt("checked_at", iso(30));
+    await admin.from("calendar_sync_runs").delete().lt("started_at", iso(30));
+    await admin.from("notifications").delete().not("expires_at", "is", null).lt("expires_at", iso(7));
+    await admin.from("profile_sessions").delete().lt("expires_at", iso(1));
+    return "ok";
+  },
+};

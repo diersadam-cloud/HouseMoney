@@ -52,7 +52,7 @@ export function CalendarSettings({ calendars, members, canCreate, canManage, myM
                     <Checkbox label="Show on dashboard" checked={c.show_on_dashboard} disabled={!editable && !canManage} onChange={(e) => run(() => toggleCalendarOnDashboard(c.id, e.target.checked))} />
                     <span className="flex-1" />
                     {editable && <Button size="sm" variant="secondary" onClick={() => setEditing(c)}><Pencil className="h-4 w-4" />Edit</Button>}
-                    {(canManage || mine) && c.source === "local" && <Button size="sm" variant="ghost" className="text-danger" onClick={() => { if (confirm(`Delete “${c.name}” and all of its events? This cannot be undone.`)) run(() => deleteCalendarAction(c.id)); }}><Trash2 className="h-4 w-4" />Delete</Button>}
+                    {(canManage || (mine && c.source !== "ics")) && c.source !== "ics" && <Button size="sm" variant="ghost" className="text-danger" onClick={() => { if (confirm(c.source === "local" ? `Delete “${c.name}” and all of its events? This cannot be undone.` : `Stop showing “${c.name}”? Family Hub's synced copy is removed; the calendar in ${SOURCE[c.source]} is not changed.`)) run(() => deleteCalendarAction(c.id)); }}><Trash2 className="h-4 w-4" />{c.source === "local" ? "Delete" : "Remove"}</Button>}
                   </div>
                 </Card>
               </li>

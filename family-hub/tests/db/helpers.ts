@@ -63,7 +63,7 @@ export async function pairDevice(owner: DB, householdId: string, name = "Kitchen
   if (error) throw error;
   const email = `device-${randomUUID()}@devices.invalid`;
   const password = randomUUID() + randomUUID();
-  const { data: u, error: e2 } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { device: true } });
+  const { data: u, error: e2 } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { kind: "device" } });
   if (e2) throw e2;
   const { data: deviceId, error: e3 } = await admin.rpc("claim_device_pairing", { p_code: pairing![0]!.code, p_auth_user_id: u.user.id });
   if (e3) throw e3;
