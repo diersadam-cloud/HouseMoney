@@ -179,6 +179,12 @@ export const handlers: Record<string, Handler> = {
     return `${sent} announcement(s)`;
   },
 
+  "devices.audio_watch": async (_p, { admin }) => {
+    const { data, error } = await admin.rpc("run_audio_watch");
+    if (error) throw new Error(error.message);
+    return `${data ?? 0} alert(s)`;
+  },
+
   "maintenance.reminders": async (_p, { admin }) => {
     const { data, error } = await admin.rpc("run_maintenance_reminders");
     if (error) throw new Error(error.message);

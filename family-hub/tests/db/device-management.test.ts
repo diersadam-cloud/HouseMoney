@@ -59,3 +59,26 @@ describe("device management", () => {
     expect((await kitchen.client.from("device_policies").select("policy").eq("household_id", h.householdId).single()).data).toEqual({ policy: { volume: { level: 30 } } });
   });
 });
+
+describe("speaker watch", () => {
+  it("alerts device managers once a day when a tablet plays through the wrong output for 15 minutes", async () => {
+    const h = await newHousehold("audiowatch");
+    const adult = await addLogin(h.owner.client, h.householdId, "adult");
+    const d = await pairDevice(h.owner.client, h.householdId, "test-Kitchen");
+    await d.client.rpc("device_report", { p_state: { audioOutput: "Built-in speaker" } as never });
+    await d.client.rpc("device_report_audio", { p_mismatch: true });
+    const since = (await admin.from("devices").select("audio_mismatch_since").eq("id", d.deviceId).single()).data!.audio_mismatch_since;
+    expect(since).not.toBeNull();
+    await d.client.rpc("device_report_audio", { p_mismatch: true }); // still mismatched: the start time stays
+    expect((await admin.from("devices").select("audio_mismatch_since").eq("id", d.deviceId).single()).data!.audio_mismatch_since).toBe(since);
+    expect((await admin.rpc("run_audio_watch")).data).toBe(0); // not yet 15 minutes
+    await admin.from("devices").update({ audio_mismatch_since: new Date(Date.now() - 20 * 60_000).toISOString() }).eq("id", d.deviceId);
+    expect((await admin.rpc("run_audio_watch")).data).toBe(1); // the owner only (adults don't manage devices)
+    expect((await admin.rpc("run_audio_watch")).data).toBe(0); // deduped
+    const { data: n } = await admin.from("notifications").select("member_id,title").eq("household_id", h.householdId).eq("category", "devices");
+    expect(n).toEqual([{ member_id: h.ownerMemberId, title: "test-Kitchen: speaker not connected" }]);
+    expect(adult.memberId).not.toBe(h.ownerMemberId);
+    await d.client.rpc("device_report_audio", { p_mismatch: false });
+    expect((await admin.from("devices").select("audio_mismatch_since").eq("id", d.deviceId).single()).data!.audio_mismatch_since).toBeNull();
+  });
+});

@@ -425,14 +425,14 @@ isOneToOne: false
                   ]
                 },"devices": {
                   Row: {
-                    "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"audio_devices": NonNullable<Json>,"audio_output": string | null,"auth_user_id": string | null,"battery_level": number | null,"brightness": number | null,"capabilities": NonNullable<Json>,"charging": boolean | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"last_sync_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"model": string | null,"muted": boolean | null,"name": string,"os_name": string | null,"os_version": string | null,"platform": string | null,"policy": NonNullable<Json>,"refresh_requested_at": string | null,"reported_at": string | null,"revoked_at": string | null,"room": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null,"volume_level": number | null
+                    "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"audio_devices": NonNullable<Json>,"audio_mismatch_since": string | null,"audio_output": string | null,"auth_user_id": string | null,"battery_level": number | null,"brightness": number | null,"capabilities": NonNullable<Json>,"charging": boolean | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"last_sync_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"model": string | null,"muted": boolean | null,"name": string,"os_name": string | null,"os_version": string | null,"platform": string | null,"policy": NonNullable<Json>,"refresh_requested_at": string | null,"reported_at": string | null,"revoked_at": string | null,"room": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null,"volume_level": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name": string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_mismatch_since"?: string | null,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name": string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
                   }
                   Update: {
-                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name"?: string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_mismatch_since"?: string | null,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name"?: string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
                   }
                   Relationships: [
                     {
@@ -1555,6 +1555,9 @@ isOneToOne: true
               "device_id": string,"household_id": string,"policy": Json,"refresh_requested_at": string,"revoked": boolean
             }[]
                            },
+"device_report_audio":
+{ Args: { "p_mismatch": boolean }; Returns: undefined
+                           },
 "dispatch_announcement":
 { Args: { "p_id": string }; Returns: number
                            },
@@ -1616,6 +1619,9 @@ isOneToOne: true
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"run_audio_watch":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_maintenance_reminders":
 { Args: Record<PropertyKey, never>; Returns: number

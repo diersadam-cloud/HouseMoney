@@ -27,6 +27,7 @@ interface FamilyHubDevicePlugin {
   speak(o: { text: string; voice?: string | null; rate?: number; volume?: number | null; chime?: boolean }): Promise<{ played: boolean; volumeBefore: number | null; volumeRestored: boolean }>;
   getVoices(): Promise<{ voices: NativeVoice[] }>;
   exitKiosk(): Promise<void>;
+  releaseDeviceOwner(): Promise<{ deviceOwner: boolean }>;
 }
 
 export const isNativeApp = () => Capacitor.isNativePlatform();

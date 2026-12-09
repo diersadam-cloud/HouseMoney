@@ -33,6 +33,10 @@ export const devicePolicySchema = z.object({
     blockSettings: z.boolean().default(true),
     blockInstalls: z.boolean().default(true),
   }).prefault({}),
+  audio: z.object({
+    // Name (or part of it) of the speaker sound should play through, e.g. "JBL"; null = any.
+    preferredOutput: z.string().trim().max(80).nullable().default(null),
+  }).prefault({}),
   announcements: z.object({
     voice: z.string().max(120).nullable().default(null),
     rate: z.number().min(0.5).max(2).default(1),

@@ -150,7 +150,7 @@ export async function ackCommand(commandId: string, status: "delivered" | "done"
 // ---------------------------------------------------------------------------
 // Device management (administrators: devices:manage)
 // ---------------------------------------------------------------------------
-const POLICY_SECTIONS = ["volume", "screen", "kiosk", "announcements"] as const;
+const POLICY_SECTIONS = ["volume", "screen", "kiosk", "audio", "announcements"] as const;
 type Section = (typeof POLICY_SECTIONS)[number];
 
 async function manager() {
@@ -247,4 +247,24 @@ export async function ackAnnouncement(deliveryId: string, status: "delivered" | 
   const supabase = await createUserClient();
   const { error } = await supabase.rpc("ack_announcement", { p_delivery_id: deliveryId, p_status: status, p_detail: detail ?? undefined });
   return error ? { error: error.message } : {};
+}
+
+/**
+ * Lets an owner or administrator leave Android kiosk mode at the tablet. The PIN is
+ * checked by the same database function as profile switching (with its lockouts); the
+ * short profile session it opens is closed again straight away.
+ */
+export async function authorizeKioskExit(memberId: string, pin: string): Promise<{ error?: string; ok?: boolean }> {
+  const ctx = await getContext();
+  if (!ctx?.isDevice) return { error: "Only a paired display can leave kiosk mode." };
+  if (!z.uuid().safeParse(memberId).success || !/^\d{4,8}$/.test(pin)) return { error: "Wrong PIN." };
+  if (!rateLimit(`pin:${ctx.deviceId}`, 20, 5 * 60_000).ok) return { error: "Too many attempts. Wait a few minutes." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("start_profile_session", { p_member_id: memberId, p_pin: pin });
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "Wrong PIN." };
+  await supabase.rpc("end_profile_session");
+  if (!["owner", "admin"].includes(data[0]!.member_role)) return { error: "Only an owner or administrator can leave kiosk mode." };
+  await supabase.rpc("send_device_command", { p_device_ids: [ctx.deviceId!], p_kind: "apply_policy" }).then(() => undefined, () => undefined);
+  return { ok: true };
 }

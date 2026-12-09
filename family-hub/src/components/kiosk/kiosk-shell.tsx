@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Delete, Expand, LogOut, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
 import { BriefingOverlay } from "@/components/briefing/briefing-view";
 import { DeviceAgent, useDeviceAgent } from "./device-agent";
+import { KioskExit } from "./kiosk-exit";
 import { localMinutes, targetBrightness } from "@/lib/devices/policy";
 import { isNativeApp } from "@/lib/devices/native";
 import { BirthdayBanner, BirthdayTakeover, type BirthdayToday } from "@/components/celebrate/birthday";
@@ -153,6 +154,7 @@ function KioskInner(props: {
 
       {dimmed && !asleep && <div aria-hidden className="pointer-events-none fixed inset-0 z-40 bg-black transition-opacity" style={{ opacity: s.dimLevel }} />}
       {props.isDevice && <PolicyNightOverlay tz={tz} now={now} />}
+      {props.isDevice && <KioskExit admins={props.profiles.filter((p) => p.role === "owner" || p.role === "admin").map((p) => ({ id: p.id, name: p.name }))} />}
 
       {(idle || asleep) && (
         <button type="button" aria-label="Wake screen" onClick={() => { lastActivity.current = Date.now(); setIdle(false); }}

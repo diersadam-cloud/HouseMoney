@@ -31,6 +31,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `src/modules/house` + `src/components/house` — house care (maintenance).
 - `src/modules/lists` + `src/components/lists`; `src/lib/nav.ts` decides which menu items a person sees.
 - `src/lib/devices` (policy merge/schedules, native bridge, speaker) + `src/components/kiosk/device-agent.tsx` (runs on displays) + `src/components/settings/device-control.tsx` (admin).
+- `android/` — Capacitor project; native code in `android/app/src/main/java/app/familyhub/display/` (plugin, kiosk, volume guard, boot receiver). Build with `ANDROID_HOME=/opt/android-sdk pnpm android:build`; JVM tests `pnpm android:test`. `capacitor-shell/` is the offline placeholder page.
 - `scripts/run-worker.ts` — worker loop; `scripts/dev-fixtures.ts` — local demo household.
 
 ## Gotchas

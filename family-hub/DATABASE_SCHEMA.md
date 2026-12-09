@@ -73,6 +73,8 @@ Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`
 
 Announcement RPCs: `send_spoken_announcement` (targets, schedule up to 60 days, dedupe key; dispatches now or queues `announcement.dispatch`), `cancel_announcement` (sender or manager, before it plays), `ack_announcement` (forward-only), `dispatch_announcement` (service role). `intercom_rooms` now also returns each display's room.
 
+`device_report_audio(mismatch)` (device) and `run_audio_watch()` (service role) track and alert on preferred-speaker problems (`devices.audio_mismatch_since`).
+
 ## Important triggers
 - `notifications_push`: every new notification enqueues `push.deliver`. `chore_completions_notify` / `reward_redemptions_notify`: pending approvals notify adults with `chores:manage`.
 - `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.

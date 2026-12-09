@@ -130,6 +130,19 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Android app (wall tablets)
+| Feature | Status | Notes |
+|---|---|---|
+| Capacitor app loading the Family Hub server, with the native `FamilyHubDevice` plugin | Implemented, builds | `pnpm android:build`; CI job `android` builds the APK and runs JVM tests (`VolumeMathTest`). **Not yet verified on an onn. tablet.** |
+| Volume 0–100 %, mute, min/max, day/night/schedule, hold against buttons (guard), restore after restart, actual level read back | Implemented | Arithmetic unit-tested; device behaviour not yet verified. System-wide volume-key blocking isn't used because it would block remote control; keys are swallowed in Device Owner kiosk mode instead (documented). |
+| Brightness (window always; system with *Modify system settings* or Device Owner), lock (Device Owner, Android 9+), keep on, wake | Implemented | Not yet verified on hardware. |
+| Text-to-speech with voices, speed, chime, temporary volume and restore; playback reported when finished | Implemented | Not yet verified on hardware. |
+| Battery, charging, volume, brightness, audio output, Bluetooth outputs, capabilities reported | Implemented | Not yet verified on hardware. |
+| Kiosk: screen pinning without Device Owner; full lock with Device Owner (no shade/settings/installs, home app, keyguard off, stay on) | Implemented | Not yet verified on hardware. Provisioning, exit, unenroll and emergency recovery documented in KIOSK_SETUP.md. |
+| Boot launch (Device Owner), crash recovery (restart after 2 s) | Implemented | Not yet verified on hardware. |
+| Admin PIN to leave kiosk (30 min) at the tablet; remote exit; unenroll (clear Device Owner) | Implemented | Server side uses the tested profile-PIN function; the native part isn't verified yet. |
+| Preferred Bluetooth speaker watch → admin alert after 15 min | Tested | DB `device-management.test.ts` (speaker watch). Android itself reconnects paired speakers; apps can't pair or connect them. |
+
 ### Spoken announcements
 | Feature | Status | Notes |
 |---|---|---|

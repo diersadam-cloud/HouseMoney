@@ -15,3 +15,6 @@ Practical tips:
 - OLED screens: keep burn-in drift on, set a night *screen off* window and use the screensaver.
 - Use Wi-Fi with a stable signal. The display shows an offline banner and keeps the last data when the connection drops.
 - Power: avoid batteries in permanent installs; use the vendor's "battery protection" or charge-limit setting if there is one.
+
+## Android tablets (e.g. onn.)
+Install the Family Hub Android app for remote volume, brightness, wake, spoken announcements and kiosk mode (KIOSK_SETUP.md → Android app). For a dedicated wall tablet, set it up as Device Owner right after a factory reset, keep it on a charger, and pair any Bluetooth speaker in Android settings first.

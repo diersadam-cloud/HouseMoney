@@ -68,7 +68,7 @@ function Pct({ id, label, value, onChange, hint }: { id: string; label: string; 
 /** Edits one policy (household default or a device's own settings). */
 export function PolicyEditor({ initial, inherited, deviceId, onSaved }: { initial: DevicePolicy; inherited?: Partial<Record<keyof DevicePolicy, boolean>>; deviceId: string | null; onSaved: () => void }) {
   const [p, setP] = useState<DevicePolicy>(initial);
-  const [own, setOwn] = useState<Record<keyof DevicePolicy, boolean>>({ volume: !inherited?.volume, screen: !inherited?.screen, kiosk: !inherited?.kiosk, announcements: !inherited?.announcements });
+  const [own, setOwn] = useState<Record<keyof DevicePolicy, boolean>>({ volume: !inherited?.volume, screen: !inherited?.screen, kiosk: !inherited?.kiosk, audio: !inherited?.audio, announcements: !inherited?.announcements });
   const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string }>();
   const [pending, start] = useTransition();
   const v = p.volume, s = p.screen, k = p.kiosk, an = p.announcements;
@@ -82,7 +82,7 @@ export function PolicyEditor({ initial, inherited, deviceId, onSaved }: { initia
   );
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => {
-      const patch = Object.fromEntries((["volume", "screen", "kiosk", "announcements"] as const).map((key) => [key, deviceId && !own[key] ? null : p[key]]));
+      const patch = Object.fromEntries((["volume", "screen", "kiosk", "audio", "announcements"] as const).map((key) => [key, deviceId && !own[key] ? null : p[key]]));
       const r = await saveDevicePolicy(deviceId, patch);
       setMsg(r.error ? { tone: "danger", text: r.error } : { tone: "ok", text: deviceId ? "Saved. The device applies it within a few seconds." : "Saved for every device that follows the household default." });
       if (!r.error) onSaved();
@@ -140,6 +140,9 @@ export function PolicyEditor({ initial, inherited, deviceId, onSaved }: { initia
         </div>}
         <p className="text-xs text-muted">Leaving kiosk mode on the tablet needs an administrator&apos;s PIN. See KIOSK_SETUP.md for Device Owner setup and emergency recovery.</p>
       </>)}
+      {section("audio", "Speaker", <>
+        <Field id={`${deviceId}-ao`} label="Preferred speaker" optional hint="Part of the Bluetooth speaker's name, e.g. JBL. Administrators are notified if the tablet plays through something else for more than 15 minutes. Android reconnects paired speakers and falls back to the built-in speaker by itself.">{(a) => <Input {...a} value={p.audio.preferredOutput ?? ""} onChange={(e) => set("audio", { preferredOutput: e.target.value || null })} maxLength={80} />}</Field>
+      </>)}
       {section("announcements", "Announcements", <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field id={`${deviceId}-ar`} label="Speech speed">{(a) => <Select {...a} value={an.rate} onChange={(e) => set("announcements", { rate: Number(e.target.value) })}>{[0.75, 0.9, 1, 1.15, 1.3].map((r) => <option key={r} value={r}>{r === 1 ? "Normal" : r < 1 ? `Slower (${r}×)` : `Faster (${r}×)`}</option>)}</Select>}</Field>
@@ -171,7 +174,7 @@ export function RemoteControl({ d, householdPolicy, commands }: { d: ManagedDevi
     router.refresh();
   });
   const effective = resolvePolicy(householdPolicy, d.policy);
-  const inherited = { volume: !d.policy?.volume, screen: !d.policy?.screen, kiosk: !d.policy?.kiosk, announcements: !d.policy?.announcements };
+  const inherited = { volume: !d.policy?.volume, screen: !d.policy?.screen, kiosk: !d.policy?.kiosk, audio: !d.policy?.audio, announcements: !d.policy?.announcements };
   return (
     <DialogContent title={`${d.name}`} description={d.room ? `Room: ${d.room}` : undefined} wide>
       <div className="space-y-6">
