@@ -130,6 +130,13 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Simple kids' view
+| Feature | Status | Notes |
+|---|---|---|
+| Big picture home for children: their own jobs (large Done buttons), routines, points and streak, rewards, today's events, dinner | Tested | e2e `kids.spec.ts` (child profile on a display). |
+| Shorter menu (Home, Chores, Lists, Meals as permitted) | Tested | e2e. |
+| On automatically for children; a grown-up can turn it on or off per person (Family → Edit) | Tested | e2e. A child can't change their own setting in the app. |
+
 ### Themes, seasons and night mode
 | Feature | Status | Notes |
 |---|---|---|

@@ -32,6 +32,9 @@ Administrators can add **automatic announcements**: a bedtime call, what's for b
 ## Lists
 Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
 
+## Kids' view
+Children see a simpler Family Hub: big buttons for their jobs and routines, their points and rewards, what's happening today and what's for dinner, with a short menu. It turns on by itself for children. To change it for someone, go to **Family → Edit** and set *Simple kids' view* to On, Off or Automatic.
+
 ## Themes and seasons
 Administrators can change the look in **Settings → Household & look**. Pick a theme for colours in one tap, or choose the accent and background separately. *Seasonal decorations* add a few seasonal touches to Home and the wall displays, such as snowflakes in winter and flowers in spring. Choose *Automatic* to follow the seasons where you live. Wall displays also have a night display (dimmer and warmer) under Device management.
 

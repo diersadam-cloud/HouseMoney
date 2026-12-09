@@ -7,6 +7,8 @@ import { Widget } from "@/components/dashboard/widgets";
 import { Alert } from "@/components/ui/badge";
 import { fmtDay } from "@/lib/format";
 import { SeasonalDecor } from "@/components/brand/seasonal";
+import { KidHome } from "@/components/kids/kid-home";
+import { usesSimpleView } from "@/lib/kids";
 import { activeSeason } from "@/lib/theme/seasons";
 import { parseHouseholdSettings } from "@/lib/settings";
 
@@ -21,6 +23,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { welcome, denied } = await searchParams;
   const d = await loadDashboard(ctx);
   const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: d.tz }));
+  if (usesSimpleView(ctx.member)) return <KidHome ctx={ctx} d={d} />;
   const rendered = Object.fromEntries(d.widgets.map((w) => [w.id, <Widget key={w.id} w={w} d={d} />]));
   return (
     <>

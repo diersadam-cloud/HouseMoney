@@ -1,7 +1,10 @@
 import type { AppContext } from "@/lib/session";
+import { usesSimpleView } from "@/lib/kids";
 
 /** Navigation keys this person/screen may see (permission-gated). */
 export function allowedNav(ctx: AppContext): string[] {
+  // The simple kids' view keeps the menu to the few places a child needs.
+  if (usesSimpleView(ctx.member)) return ["home", ...(ctx.can("chores", "view") ? ["chores"] : []), ...(ctx.can("lists", "view") ? ["lists"] : []), ...(ctx.can("meals", "view") ? ["meals"] : [])];
   const allowed = ["home"];
   if (ctx.can("calendar", "view")) allowed.push("calendar");
   if (ctx.can("chores", "view")) allowed.push("chores");

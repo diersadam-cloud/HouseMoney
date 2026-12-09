@@ -78,11 +78,16 @@ export function MemberForm({ member, kind = "person", canSetRole = true, onDone,
           </Field>
         </div>
       )}
-      {!compact && (
+      {!compact && (<>
+        {k !== "pet" && canSetRole && (
+          <Field id="simpleView" label="Simple kids' view" hint="Big picture buttons with just their own chores, routines and rewards. Automatic turns it on for children.">
+            {(a) => <Select {...a} name="simpleView" defaultValue={member?.simple_view == null ? "auto" : member.simple_view ? "on" : "off"}><option value="auto">Automatic</option><option value="on">On</option><option value="off">Off</option></Select>}
+          </Field>
+        )}
         <Field id="notes" label="Notes" optional>
           {(a) => <Textarea {...a} name="notes" rows={2} defaultValue={member?.notes ?? ""} />}
         </Field>
-      )}
+      </>)}
       <div className="flex justify-end gap-3">
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : member ? "Save" : k === "pet" ? "Add pet" : "Add person"}</Button>
       </div>

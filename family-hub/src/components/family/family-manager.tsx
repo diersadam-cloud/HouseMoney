@@ -53,7 +53,7 @@ export function FamilyManager({ members, myId, myRole, canCreate, canEdit, canDe
             </dl>
           )}
           <div className="mt-auto flex flex-wrap gap-2">
-            {canEditThis && <Button variant="secondary" size="sm" onClick={() => setEditing(m)}><Pencil className="h-4 w-4" />Edit</Button>}
+            {canEditThis && <Button variant="secondary" size="sm" aria-label={`Edit ${m.display_name}`} onClick={() => setEditing(m)}><Pencil className="h-4 w-4" />Edit</Button>}
             {canPin && <Button variant="secondary" size="sm" onClick={() => setPinFor(m)}><KeyRound className="h-4 w-4" />{withPin.includes(m.id) ? "Change PIN" : "Set PIN"}</Button>}
             {canManage && m.kind === "person" && !m.user_id && m.role !== "child" && <Button variant="secondary" size="sm" onClick={() => setInviteFor(m)}><Mail className="h-4 w-4" />Invite to log in</Button>}
             {canDelete && !self && m.role !== "owner" && (myRole === "owner" || m.role !== "admin") && (

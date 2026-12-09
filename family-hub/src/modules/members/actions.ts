@@ -21,6 +21,7 @@ const memberSchema = z.object({
   allergies: list(20),
   interests: list(20),
   notes: z.string().trim().max(2000).optional().default(""),
+  simpleView: z.enum(["auto", "on", "off"]).optional().default("auto"),
 });
 
 export async function saveMember(_: FormState, form: FormData): Promise<FormState> {
@@ -49,7 +50,9 @@ export async function saveMember(_: FormState, form: FormData): Promise<FormStat
     const existing = ctx.members.find((m) => m.id === v.id);
     const { kind: _kind, ...rest } = row;
     void _kind;
-    const update: Partial<typeof rest> & { role?: typeof v.role } = { ...rest };
+    const update: Partial<typeof rest> & { role?: typeof v.role; simple_view?: boolean | null } = { ...rest };
+    // The kids' view is set by grown-ups, not by the person themselves.
+    if (!isSelf) update.simple_view = v.simpleView === "auto" ? null : v.simpleView === "on";
     // Role changes only for non-owner profiles, by people allowed to edit members.
     if (existing && existing.role !== "owner" && !isSelf && existing.kind === "person" && v.role !== existing.role) update.role = v.role;
     const { error } = await supabase.from("members").update(update).eq("id", v.id).eq("household_id", ctx.household.id);
@@ -57,7 +60,7 @@ export async function saveMember(_: FormState, form: FormData): Promise<FormStat
   } else {
     const nextOrder = Math.max(0, ...ctx.members.map((m) => m.sort_order)) + 1;
     const role = v.kind === "pet" ? "guest" : v.role === "admin" ? "adult" : v.role; // admins need a login → invitation
-    const { error } = await supabase.from("members").insert({ ...row, household_id: ctx.household.id, role, sort_order: nextOrder });
+    const { error } = await supabase.from("members").insert({ ...row, household_id: ctx.household.id, role, sort_order: nextOrder, simple_view: v.simpleView === "auto" ? null : v.simpleView === "on" });
     if (error) return { error: friendly(error.message) };
   }
   revalidatePath("/", "layout");
