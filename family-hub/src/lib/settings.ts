@@ -37,6 +37,7 @@ export const householdSettingsSchema = z.object({
     .object({ defaultReminderMinutes: z.number().int().min(0).max(10080).nullable().default(30), dayStartHour: z.number().int().min(0).max(12).default(7), dayEndHour: z.number().int().min(12).max(24).default(21) })
     .default({ defaultReminderMinutes: 30, dayStartHour: 7, dayEndHour: 21 }),
   quietHours: z.object({ start: hhmm.default("21:00"), end: hhmm.default("07:00") }).default({ start: "21:00", end: "07:00" }),
+  currency: z.string().regex(/^[A-Z]{3}$/).default("USD"), // ISO 4217, for costs and allowance
 });
 export type HouseholdSettings = z.infer<typeof householdSettingsSchema>;
 

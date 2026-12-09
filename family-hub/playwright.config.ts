@@ -12,6 +12,8 @@ const port = Number(process.env.E2E_PORT ?? 3000);
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
+  // Dev mode compiles each route on first visit; give assertions room for that.
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],

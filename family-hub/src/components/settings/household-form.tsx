@@ -64,6 +64,7 @@ function Appearance({ settings }: { settings: HouseholdSettings }) {
   const [a, setA] = useState(settings.appearance);
   const [q, setQ] = useState(settings.quietHours);
   const [c, setC] = useState(settings.calendar);
+  const [currency, setCurrency] = useState(settings.currency);
   const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string }>();
   const [pending, start] = useTransition();
   const preview = (k: string, v: string) => document.documentElement.style.setProperty(k, v);
@@ -90,10 +91,11 @@ function Appearance({ settings }: { settings: HouseholdSettings }) {
           <Field id="qe" label="Quiet hours end">{(p) => <Input {...p} type="time" value={q.end} onChange={(e) => setQ({ ...q, end: e.target.value })} />}</Field>
           <Field id="dsh" label="Calendar day starts">{(p) => <Select {...p} value={c.dayStartHour} onChange={(e) => setC({ ...c, dayStartHour: Number(e.target.value) })}>{Array.from({ length: 13 }, (_, i) => <option key={i} value={i}>{i}:00</option>)}</Select>}</Field>
           <Field id="deh" label="Calendar day ends">{(p) => <Select {...p} value={c.dayEndHour} onChange={(e) => setC({ ...c, dayEndHour: Number(e.target.value) })}>{Array.from({ length: 13 }, (_, i) => <option key={i} value={i + 12}>{i + 12}:00</option>)}</Select>}</Field>
+          <Field id="cur" label="Currency" hint="For house costs and allowance.">{(p) => <Select {...p} value={currency} onChange={(e) => setCurrency(e.target.value)}>{["USD", "CAD", "EUR", "GBP", "AUD", "NZD", "CHF", "SEK", "NOK", "DKK", "JPY", "INR", "MXN", "BRL", "ZAR"].map((x) => <option key={x} value={x}>{x}</option>)}</Select>}</Field>
           <Field id="dr" label="Default event reminder">{(p) => <Select {...p} value={c.defaultReminderMinutes ?? ""} onChange={(e) => setC({ ...c, defaultReminderMinutes: e.target.value === "" ? null : Number(e.target.value) })}><option value="">None</option>{[10, 15, 30, 60, 120, 1440].map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : m < 1440 ? `${m / 60} h` : "1 day"} before</option>)}</Select>}</Field>
         </div>
         <Checkbox label="24-hour clock" checked={a.clock24h} onChange={(e) => setA({ ...a, clock24h: e.target.checked })} />
-        <div className="flex justify-end"><Button disabled={pending} onClick={() => start(async () => { const r = await saveSettings({ appearance: a, quietHours: q, calendar: c }); setMsg(r.error ? { tone: "danger", text: r.error } : { tone: "ok", text: "Saved." }); })}>Save look</Button></div>
+        <div className="flex justify-end"><Button disabled={pending} onClick={() => start(async () => { const r = await saveSettings({ appearance: a, quietHours: q, calendar: c, currency }); setMsg(r.error ? { tone: "danger", text: r.error } : { tone: "ok", text: "Saved." }); })}>Save look</Button></div>
       </div>
     </Card>
   );

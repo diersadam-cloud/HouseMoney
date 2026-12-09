@@ -39,6 +39,7 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | routines / routine_steps | Per-person checklists (time of day, weekdays, bonus) and their ordered steps | read `chores:view`; write `chores:create`; delete `chores:delete` |
 | routine_step_checks / routine_completions | Today's ticked steps; one completion (bonus snapshot) per routine per day | read `chores:view`; writes only via `check_routine_step` |
 | push_subscriptions | A person's browser push endpoint and keys, per-device categories, success/failure tracking | own rows only (`user_id = auth.uid()`); endpoint and keys are never readable through the API; writes via `save_push_subscription` |
+| maintenance_tasks / maintenance_logs | House jobs (interval, next due, reminder lead time, assignee) and their done history with cost | read `home:view`; create/edit/delete with `home:*`; done via `complete_maintenance` |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -62,6 +63,8 @@ Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`
 `save_push_subscription` (moves an endpoint to whoever signs in on that browser), `send_test_notification` (rate-limited). `app.member_has_permission(member, module, action)` resolves another member's permission the same way as `app.has_permission`.
 
 `chore_streaks(household)`: current and best streak per person over the last 90 days (chores count from the day they were created).
+
+`complete_maintenance(task, done_on?, notes?, cost_cents?)` logs and advances the next due date. `run_maintenance_reminders()` (service role) creates due/overdue notifications, deduped per task, due date and person.
 
 ## Important triggers
 - `notifications_push`: every new notification enqueues `push.deliver`. `chore_completions_notify` / `reward_redemptions_notify`: pending approvals notify adults with `chores:manage`.

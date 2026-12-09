@@ -30,6 +30,9 @@ Go to **Settings → Notifications** and tap **Allow notifications on this devic
 ## Morning briefing
 Tap **Briefing** on a wall display, or **Today's briefing** on Home, to see the day at a glance: weather, birthdays, what's on the calendar, chores still to do, meals, and jobs around the house. An administrator can make a display open it by itself each morning (Settings → Displays → Settings → Morning briefing) and read it aloud. It closes on its own after three minutes. The briefing only shows real information; if there's no forecast, there's no weather section.
 
+## House care
+Open **House care** for the jobs that keep the house running: changing filters, testing smoke alarms, cleaning gutters. Each job has how often it repeats, when it's next due, and who usually does it. Family Hub reminds that person (or every adult) a few days before and again if it's overdue. Tap **Done** to record when it was done, what it cost and any notes; the next due date moves on automatically and the history stays with the job. Jobs due today appear in the morning briefing, and the **House care** widget shows what's coming up.
+
 ## Celebrations
 On someone's birthday, wall displays greet them full screen with confetti once in the morning and keep a birthday banner up all day. Finishing every chore of the day, or a whole routine, sets off confetti too. The 🔥 number next to a name is their streak: days in a row on which they finished every chore assigned to them (days with nothing assigned don't break it). Animations are skipped if the device is set to reduce motion.
 

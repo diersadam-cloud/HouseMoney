@@ -3,10 +3,10 @@ import type { AppContext } from "@/lib/session";
 import { loadDashboard } from "@/lib/dashboard/data";
 import { describeCode } from "@/lib/weather/codes";
 import { fmtDay, fmtTime, localDateKey } from "@/lib/format";
-import { buildBriefing, type Briefing, type BriefingInput } from "./build";
+import { buildBriefing, type Briefing } from "./build";
 
 /** Builds today's briefing for the caller from data they're allowed to see (RLS applies). */
-export async function loadBriefing(ctx: AppContext, extra: Pick<BriefingInput, "maintenance"> = {}): Promise<Briefing> {
+export async function loadBriefing(ctx: AppContext): Promise<Briefing> {
   const d = await loadDashboard(ctx);
   const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: d.tz }));
   const w = d.weather.status === "ok" || d.weather.status === "stale" ? d.weather.forecast : null;
@@ -31,6 +31,6 @@ export async function loadBriefing(ctx: AppContext, extra: Pick<BriefingInput, "
     anyoneChores: b ? b.dueToday.filter((c) => !c.assigneeId && !c.done).length : 0,
     meals: d.meals.filter((m) => m.date === d.today).sort((x, y) => ["breakfast", "lunch", "dinner", "snack"].indexOf(x.slot) - ["breakfast", "lunch", "dinner", "snack"].indexOf(y.slot)),
     birthdays: d.birthdays.filter((x) => x.daysAway <= 7).map((x) => ({ name: x.member.display_name, daysAway: x.daysAway, turning: x.turning })),
-    ...extra,
+    maintenance: d.maintenance.filter((m) => m.next_due <= d.today).map((m) => ({ title: m.title, overdue: m.next_due < d.today })),
   });
 }

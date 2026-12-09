@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ListChecks, Sparkles, UtensilsCrossed, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
+import { Bell, ListChecks, Sparkles, UtensilsCrossed, Wrench, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
 import { Card, CardHeader, EmptyState } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,7 @@ export function Widget({ w, d }: { w: WidgetConfig; d: DashboardData }) {
     case "chores": return <ChoresWidget d={d} />;
     case "meals": return <MealsWidget d={d} />;
     case "routines": return <RoutinesWidget d={d} />;
+    case "maintenance": return <MaintenanceWidget d={d} />;
   }
 }
 
@@ -383,6 +384,27 @@ function RoutinesWidget({ d }: { d: DashboardData }) {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 no-scrollbar">
         {d.chores ? <RoutinesBoard board={d.chores} viewer={d.choreViewer} large /> : <EmptyState title="No routines" />}
       </div>
+    </Shell>
+  );
+}
+
+function MaintenanceWidget({ d }: { d: DashboardData }) {
+  return (
+    <Shell>
+      <CardHeader title="House care" icon={<Wrench className="h-4 w-4" />} action={<Link href="/house" className="text-sm font-semibold text-accent">Open</Link>} />
+      {d.maintenance.length === 0 ? <EmptyState title="Nothing due soon" /> : (
+        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 pb-4 no-scrollbar">
+          {d.maintenance.map((m) => {
+            const days = Math.round((Date.parse(`${m.next_due}T12:00:00Z`) - Date.parse(`${d.today}T12:00:00Z`)) / 86400_000);
+            return (
+              <li key={m.id} className={cn("rounded-2xl p-3", days < 0 ? "bg-danger-soft" : "bg-ink/[0.03]")}>
+                <p className="font-semibold">{m.title}</p>
+                <p className="text-sm text-muted">{[m.area, days < 0 ? `${-days} ${days === -1 ? "day" : "days"} overdue` : days === 0 ? "Due today" : `Due in ${days} ${days === 1 ? "day" : "days"}`].filter(Boolean).join(" · ")}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Shell>
   );
 }

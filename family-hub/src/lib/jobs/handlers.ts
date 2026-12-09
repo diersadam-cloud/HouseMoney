@@ -110,6 +110,12 @@ export const handlers: Record<string, Handler> = {
   },
 
   /** Closes calls left ringing/active by a closed tab or lost connection. */
+  "maintenance.reminders": async (_p, { admin }) => {
+    const { data, error } = await admin.rpc("run_maintenance_reminders");
+    if (error) throw new Error(error.message);
+    return `${data ?? 0} reminders`;
+  },
+
   "push.deliver": async (payload, { admin }) => {
     const id = String(payload.notification_id ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new PermanentJobError("bad notification id");

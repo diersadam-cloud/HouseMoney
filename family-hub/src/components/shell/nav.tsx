@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, House, Settings, Users, Bell, Radio, ListChecks, Menu, Sparkles, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, House, Settings, Users, Bell, Radio, ListChecks, Menu, Sparkles, UtensilsCrossed, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/chores", label: "Chores", icon: Sparkles, key: "chores" },
   { href: "/lists", label: "Lists", icon: ListChecks, key: "lists" },
   { href: "/meals", label: "Meals", icon: UtensilsCrossed, key: "meals" },
+  { href: "/house", label: "House care", icon: Wrench, key: "house" },
   { href: "/intercom", label: "Intercom", icon: Radio, key: "intercom" },
   { href: "/family", label: "Family", icon: Users, key: "family" },
   { href: "/notifications", label: "Reminders", icon: Bell, key: "notifications" },

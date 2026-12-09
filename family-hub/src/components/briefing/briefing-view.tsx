@@ -8,8 +8,13 @@ import { cn } from "@/lib/utils";
 
 export function BriefingView({ b, large }: { b: Briefing; large?: boolean }) {
   const [speaking, setSpeaking] = useState(false);
-  useEffect(() => () => { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }, []);
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const [canSpeak, setCanSpeak] = useState(false);
+  useEffect(() => {
+    // Decided after hydration so the server and browser render the same HTML.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser feature detection
+    setCanSpeak("speechSynthesis" in window);
+    return () => { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); };
+  }, []);
   return (
     <div data-testid="briefing">
       <div className="flex flex-wrap items-center gap-3">

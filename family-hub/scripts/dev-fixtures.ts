@@ -92,6 +92,10 @@ async function main() {
   if (e6) throw e6;
   await owner.from("routine_steps").insert(([["Brush teeth", "🪥"], ["Get dressed", "👕"], ["Eat breakfast", "🥣"], ["Pack backpack", "🎒"]] as const)
     .map(([title, emoji], position) => ({ routine_id: morning.id, household_id: hh!, title, emoji, position })));
+  await owner.from("maintenance_tasks").insert([
+    { household_id: hh!, title: "[DEV] Replace furnace filter", area: "Basement", interval_days: 90, next_due: inDays(2), notes: "16x25x1 MERV 11" },
+    { household_id: hh!, title: "[DEV] Test smoke alarms", area: "Whole house", interval_days: 180, next_due: inDays(-1) },
+  ], { defaultToNull: false });
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
   console.log(`  password: ${password}`);

@@ -130,6 +130,15 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### House care (maintenance)
+| Feature | Status | Notes |
+|---|---|---|
+| Recurring or one-off house jobs (where, how often, who, notes), due badges, pause/resume, delete | Tested | DB `maintenance.test.ts`; e2e `house.spec.ts`. |
+| Mark done with date, cost and notes; history; next due date moves on; one-off jobs finish | Tested | DB + e2e. |
+| Reminders from the worker (days before, then overdue at high priority), to the assignee or adults who can edit; push-delivered | Tested | DB (handler run, dedupe, overdue). |
+| Shown in the morning briefing and a House care dashboard widget | Tested | e2e (briefing). |
+| New permission modules `home`, `photos`, `smarthome`, `assistant` with defaults | Tested | Parity test. |
+
 ### Celebrations
 | Feature | Status | Notes |
 |---|---|---|

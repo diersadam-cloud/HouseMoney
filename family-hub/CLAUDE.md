@@ -28,6 +28,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `src/components/intercom` + `src/lib/intercom` — intercom provider (receiver), call hook (WebRTC), panel; `src/app/(app)/intercom`.
 - `src/lib/chores` (schedule mirror of `app.chore_due_on`, board loader) + `src/modules/chores` + `src/components/chores`.
 - `src/lib/meals` (week maths, allergy matching) + `src/modules/meals` + `src/components/meals`.
+- `src/modules/house` + `src/components/house` — house care (maintenance).
 - `src/modules/lists` + `src/components/lists`; `src/lib/nav.ts` decides which menu items a person sees.
 - `scripts/run-worker.ts` — worker loop; `scripts/dev-fixtures.ts` — local demo household.
 

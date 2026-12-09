@@ -739,6 +739,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"maintenance_logs": {
+                  Row: {
+                    "cost_cents": number | null,"created_at": string,"done_by_member": string | null,"done_on": string,"household_id": string,"id": string,"notes": string | null,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost_cents"?: number | null,"created_at"?: string,"done_by_member"?: string | null,"done_on": string,"household_id": string,"id"?: string,"notes"?: string | null,"task_id": string
+                  }
+                  Update: {
+                    "cost_cents"?: number | null,"created_at"?: string,"done_by_member"?: string | null,"done_on"?: string,"household_id"?: string,"id"?: string,"notes"?: string | null,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_logs_done_by_member_fkey"
+      columns: ["done_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_logs_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_logs_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"maintenance_tasks": {
+                  Row: {
+                    "active": boolean,"area": string | null,"assignee_member_id": string | null,"created_at": string,"created_by_member": string | null,"household_id": string,"id": string,"interval_days": number | null,"next_due": string,"notes": string | null,"remind_days_before": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"area"?: string | null,"assignee_member_id"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"household_id": string,"id"?: string,"interval_days"?: number | null,"next_due": string,"notes"?: string | null,"remind_days_before"?: number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"area"?: string | null,"assignee_member_id"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"household_id"?: string,"id"?: string,"interval_days"?: number | null,"next_due"?: string,"notes"?: string | null,"remind_days_before"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_tasks_assignee_member_id_fkey"
+      columns: ["assignee_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_tasks_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_tasks_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"meal_plan_entries": {
                   Row: {
                     "created_at": string,"created_by_member": string | null,"date": string,"household_id": string,"id": string,"notes": string | null,"recipe_id": string | null,"slot": string,"title": string | null,"updated_at": string
@@ -1317,6 +1381,9 @@ isOneToOne: true
 "complete_job":
 { Args: { "p_job_id": number,"p_worker": string }; Returns: boolean
                            },
+"complete_maintenance":
+{ Args: { "p_cost_cents"?: number,"p_done_on"?: string,"p_notes"?: string,"p_task_id": string }; Returns: string
+                           },
 "complete_onboarding":
 { Args: { "p_household_id": string }; Returns: undefined
                            },
@@ -1396,6 +1463,9 @@ isOneToOne: true
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"run_maintenance_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_household_id": string,"p_p256dh": string,"p_user_agent": string }; Returns: string
