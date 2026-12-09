@@ -32,11 +32,11 @@ export function ChoreCard({ c, people, viewer, large }: { c: BoardChore; people:
   const canUndo = c.done && (viewer.canManage || (c.done.status === "pending" && (c.done.memberId === viewer.memberId || (viewer.deviceId && c.done.markedByDevice === viewer.deviceId))));
   const assignedElsewhere = c.assigneeId && viewer.memberId && c.assigneeId !== viewer.memberId && !viewer.canManage;
   return (
-    <li className={cn("rounded-2xl border p-3", c.done ? (c.done.status === "approved" ? "border-ok/40 bg-ok-soft" : "border-warning/40 bg-warning-soft") : "border-line bg-card")} data-testid={`chore-${c.title}`}>
+    <li className={cn("min-w-0 rounded-2xl border p-3", c.done ? (c.done.status === "approved" ? "border-ok/40 bg-ok-soft" : "border-warning/40 bg-warning-soft") : "border-line bg-card")} data-testid={`chore-${c.title}`}>
       <div className="flex items-center gap-3">
         <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-xl bg-ink/5", large ? "h-12 w-12 text-2xl" : "h-10 w-10 text-xl")}>{c.emoji || "✓"}</span>
         <div className="min-w-0 flex-1">
-          <p className={cn("truncate font-semibold", large && "text-lg")}>{c.title}</p>
+          <p className={cn("break-words font-semibold", large && "text-lg")}>{c.title}</p>
           <p className="text-xs text-muted">
             {c.points} {c.points === 1 ? "point" : "points"}
             {c.done && (c.done.status === "approved" ? ` · Done by ${name(c.done.memberId)}` : ` · ${name(c.done.memberId)} — waiting for a grown-up to check`)}
@@ -76,7 +76,7 @@ export function TodayBoard({ board, viewer, large }: { board: ChoreBoard; viewer
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {groups.map((g) => (
-        <section key={g.key} aria-label={g.person ? `${g.person.name}'s chores` : "Anyone can do these"} className="rounded-3xl bg-elevated p-4">
+        <section key={g.key} aria-label={g.person ? `${g.person.name}'s chores` : "Anyone can do these"} className="min-w-0 rounded-3xl bg-elevated p-4">
           <h3 className="mb-3 flex items-center gap-2 font-display text-lg">
             {g.person ? <><MemberAvatar name={g.person.name} color={g.person.color} emoji={g.person.emoji} size="sm" />{g.person.name}<span className="ml-auto text-sm font-semibold text-muted"><Star className="mr-1 inline h-4 w-4 text-warm" />{g.person.balance}</span></> : "Anyone"}
           </h3>
@@ -136,13 +136,13 @@ export function RewardsShelf({ board, viewer }: { board: ChoreBoard; viewer: Vie
         </label>
       )}
       {!viewer.memberId && <p className="text-sm text-muted">Switch to your profile to ask for a reward.</p>}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="space-y-2">
         {active.map((r) => {
           const short = me ? me.balance < r.cost : true;
           return (
             <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
               <span aria-hidden className="text-2xl">{r.emoji || "🎁"}</span>
-              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{r.title}</p><p className="text-xs text-muted">{r.cost} points</p></div>
+              <div className="min-w-0 flex-1"><p className="break-words font-semibold">{r.title}</p><p className="text-xs text-muted">{r.cost} points</p></div>
               {viewer.canEdit && viewer.memberId && (
                 <Button size="sm" variant={short ? "secondary" : "primary"} disabled={pending || short} aria-label={`Get ${r.title}`}
                   onClick={() => act(() => requestReward(r.id, viewer.canManage ? forWhom || null : null))}>{short ? "Need more" : viewer.canManage ? "Give" : "Ask"}</Button>

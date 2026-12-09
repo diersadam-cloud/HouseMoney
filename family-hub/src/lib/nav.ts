@@ -6,6 +6,7 @@ export function allowedNav(ctx: AppContext): string[] {
   if (ctx.can("calendar", "view")) allowed.push("calendar");
   if (ctx.can("chores", "view")) allowed.push("chores");
   if (ctx.can("lists", "view")) allowed.push("lists");
+  if (ctx.can("meals", "view")) allowed.push("meals");
   if (ctx.can("intercom", "view")) allowed.push("intercom");
   if (ctx.can("members", "view")) allowed.push("family");
   if (ctx.can("notifications", "view")) allowed.push("notifications");

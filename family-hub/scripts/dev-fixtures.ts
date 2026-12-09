@@ -76,6 +76,18 @@ async function main() {
   ], { defaultToNull: false });
   if (e4) throw e4;
   await owner.from("rewards").insert([{ household_id: hh!, title: "[DEV] Pick the movie", emoji: "🎬", cost: 10 }, { household_id: hh!, title: "[DEV] 30 min extra screen time", emoji: "🎮", cost: 15 }]);
+  const { data: tacos, error: e5 } = await owner.from("recipes").insert({ household_id: hh!, title: "[DEV] Taco night", servings: 4 }).select("id").single();
+  if (e5) throw e5;
+  await owner.from("recipe_ingredients").insert([
+    { recipe_id: tacos.id, household_id: hh!, name: "Tortillas", quantity: "8", category: "Bakery", position: 0 },
+    { recipe_id: tacos.id, household_id: hh!, name: "Ground beef", quantity: "500 g", category: "Meat", position: 1 },
+    { recipe_id: tacos.id, household_id: hh!, name: "Peanut salsa", quantity: "1 jar", category: "Pantry", position: 2 },
+  ], { defaultToNull: false });
+  const inDays = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+  await owner.from("meal_plan_entries").insert([
+    { household_id: hh!, date: inDays(0), slot: "dinner", recipe_id: tacos.id },
+    { household_id: hh!, date: inDays(1), slot: "dinner", title: "[DEV] Leftovers" },
+  ], { defaultToNull: false });
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
   console.log(`  password: ${password}`);

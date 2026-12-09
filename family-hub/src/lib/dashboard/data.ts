@@ -32,6 +32,7 @@ export interface DashboardData {
   lists: { id: string; name: string; kind: string; open: number; items: { id: string; title: string; quantity: string | null }[] }[];
   canTick: boolean;
   chores: ChoreBoard | null;
+  meals: { date: string; slot: string; title: string }[];
   choreViewer: { memberId: string | null; deviceId: string | null; canEdit: boolean; canManage: boolean };
   layout: { id: string; name: string } | null;
   widgets: WidgetConfig[];
@@ -69,7 +70,7 @@ export async function loadDashboard(ctx: AppContext, layoutId?: string | null): 
 
   let layoutQuery = supabase.from("dashboard_layouts").select("id,name").eq("household_id", ctx.household.id);
   layoutQuery = layoutId ? layoutQuery.eq("id", layoutId) : layoutQuery.eq("is_default", true);
-  const [{ occurrences, calendars }, layoutRes, weather, notifRes, listsRes, chores] = await Promise.all([
+  const [{ occurrences, calendars }, layoutRes, weather, notifRes, listsRes, chores, mealsRes] = await Promise.all([
     loadOccurrences(supabase, ctx.household.id, from, to),
     layoutQuery.maybeSingle(),
     readWeather(supabase, ctx.household),
@@ -80,6 +81,9 @@ export async function loadDashboard(ctx: AppContext, layoutId?: string | null): 
       ? supabase.from("lists").select("id,name,kind, list_items(id,title,quantity,done_at,position)").eq("household_id", ctx.household.id).is("archived_at", null).order("position").order("created_at").limit(10)
       : Promise.resolve({ data: [] }),
     ctx.can("chores", "view") ? loadChoreBoard(ctx) : Promise.resolve(null),
+    ctx.can("meals", "view")
+      ? supabase.from("meal_plan_entries").select("date,slot,title, recipes(title)").eq("household_id", ctx.household.id).gte("date", ymdToString(todayYmd)).lte("date", ymdToString(addDays(todayYmd, 1))).limit(20)
+      : Promise.resolve({ data: [] }),
   ]);
   const hidden = new Set(calendars.filter((c) => !c.show_on_dashboard).map((c) => c.id));
   const visible = occurrences.filter((o) => !hidden.has(o.calendarId));
@@ -112,6 +116,7 @@ export async function loadDashboard(ctx: AppContext, layoutId?: string | null): 
     }),
     canTick: ctx.can("lists", "edit"),
     chores,
+    meals: (mealsRes.data ?? []).map((m) => ({ date: m.date, slot: m.slot, title: m.recipes?.title ?? m.title ?? "Meal" })),
     choreViewer: { memberId: ctx.member?.id ?? null, deviceId: ctx.deviceId, canEdit: ctx.can("chores", "edit"), canManage: ctx.can("chores", "manage") },
     layout: layoutRes.data ?? null,
     widgets,

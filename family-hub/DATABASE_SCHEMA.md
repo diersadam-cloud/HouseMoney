@@ -34,6 +34,8 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | chore_completions | Who did which chore on which local date, status pending/approved/rejected, points snapshot, marked by member/device, reviewer. One live row per chore per day | read `chores:view`; writes only through RPCs |
 | rewards | Title, emoji, cost, active | read `chores:view`; write `chores:manage` |
 | reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
+| recipes / recipe_ingredients | Recipe title, notes, servings, link (http/https only); ingredients with amount, aisle and order (household set from the recipe) | read `meals:view`; create `meals:create`; edit `meals:edit`; delete `meals:delete` |
+| meal_plan_entries | Date, slot, recipe or free-text title, notes | read `meals:view`; add `meals:create`; change `meals:edit`; remove `meals:delete` or your own with `meals:edit` |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -50,6 +52,8 @@ Intercom RPCs: `send_intercom_message`, `reply_intercom_message`, `start_interco
 
 Chores RPCs: `complete_chore(chore, date?, member?)` (permission, due-date and window checks; display and on-behalf rules; status from the approval rule), `undo_chore_completion`, `review_chore_completion`, `request_reward` (balance check under a per-person advisory lock; managers' gifts are approved at once), `review_reward_redemption`, `chore_points(household)` (earned, spent incl. held, balance). `app.chore_due_on` mirrors `src/lib/chores/schedule.ts`.
 
+Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`, `lists:edit` and a visible, unarchived list in the household; up to 31 days; returns the number of items added (`source = meals:<from>..<to>`).
+
 ## Important triggers
 - `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.
 - `calendar_event_guard`: household consistency; bumps `version` on user edits; resets `sync_state`; prevents moving synced events between calendars.
@@ -59,4 +63,4 @@ Chores RPCs: `complete_chore(chore, date?, member?)` (permission, due-date and w
 - Audit triggers on members, roles, permissions, devices.
 
 ## Realtime publication
-calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items, chores, chore_completions, rewards, reward_redemptions. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.
+calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items, chores, chore_completions, rewards, reward_redemptions, recipes, meal_plan_entries. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.

@@ -5,10 +5,12 @@
 - Intercom: paired displays act as rooms. Send announcements (everyone, rooms or people; urgent; chime; read aloud on displays) with quick replies; make live peer-to-peer audio calls to a room; optional adults-only drop in per display. Intercom page, kiosk Intercom button, app-wide receiver, per-display intercom settings, worker expiry of stale calls and 30-day retention, intercom data in the export.
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
+- Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
 - Phone navigation shows four main items plus a "More" menu page.
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).
-- Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Chores: unit `chores-schedule.test.ts` (5), DB `chores.test.ts` (8, incl. SQL/TS schedule parity), e2e `chores.spec.ts`. Totals: 58 unit, 60 database, 7 end-to-end.
+- Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Chores: unit `chores-schedule.test.ts` (5), DB `chores.test.ts` (8, incl. SQL/TS schedule parity), e2e `chores.spec.ts`. Meals: unit `allergies.test.ts` and `meals-week.test.ts`, DB `meals.test.ts` (4), e2e `meals.spec.ts`; the phone test now checks every module page for sideways overflow. Totals: 62 unit, 64 database, 8 end-to-end.
 ### Fixed
+- Long chore names no longer push the chores page wider than a phone screen; rewards no longer overlap their cost on narrow cards.
 - Realtime subscriptions could join before the browser session's token was applied, authenticating with the publishable key. Realtime then rejected column filters and live updates silently stopped. Clients now set the session token first (`realtimeReady()`).
 - Turbopack is pinned to `family-hub/` so the repository's other lockfile doesn't change the workspace root.
 

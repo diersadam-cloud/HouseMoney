@@ -120,12 +120,23 @@ Last updated: 2026-12-07.
 | Chores dashboard widget with Done buttons (works on profile-less displays) | Tested | e2e. |
 | Manual point adjustments, streaks, chore reminders | Not started | Reminders would use the job queue like calendar reminders. |
 
+### Meals
+| Feature | Status | Notes |
+|---|---|---|
+| Recipe book: ingredients with amounts and aisles, method/notes, servings, link | Tested | DB `meals.test.ts`; e2e `meals.spec.ts`. |
+| Week planner (breakfast/lunch/dinner/snack; recipe or free text; notes), week navigation honouring the household's week start | Tested | DB + e2e; week maths unit-tested. |
+| Add the week's ingredients to a grocery list (merges duplicates, joins amounts, skips what's already open; respects list visibility and permissions) | Tested | DB + e2e. Amounts are joined as text ("1 cup + 50 g"), not converted between units. |
+| Allergy warnings from family profiles against ingredient names | Tested | Unit + e2e. Word matching only — shown as a reminder to check, not a guarantee. |
+| Meals dashboard widget (today and tomorrow) | Tested | e2e. |
+| Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
+
 ## Phase 2 — AI assistant & family management (In progress)
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
 - Intercom: see the section above.
 - Lists: see the section above.
 - Chores: see the section above.
-- Meal planning, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
+- Meals: see the section above.
+- Push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
 ## Phase 3 — Home maintenance & inventory (Not started)
 Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.

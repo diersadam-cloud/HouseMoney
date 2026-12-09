@@ -31,6 +31,13 @@ Points can be spent on **Rewards**. Switch to your profile and tap **Ask**; the 
 
 Adults set things up under **Manage chores & rewards**: who does each chore, how many points it's worth, and how often it repeats (every day, certain weekdays, monthly or once). *Pause* stops a chore but keeps its history and points; *Delete* removes the chore and the points it earned.
 
+## Meals
+Open **Meals** to plan the week. Tap **Add** on a day, pick breakfast, lunch, dinner or snack, and choose a recipe or just type what you're having. Use the arrows to move between weeks.
+
+Save the meals you make often under **Recipes**, with their ingredients, amounts and aisles. When the week is planned, pick your grocery list and press **Add ingredients**. Family Hub adds everything the planned recipes need, combines repeats, and skips things already on the list. Press it again after changes and only new items are added.
+
+If someone's profile lists an allergy, meals whose ingredients mention it show a warning. The check only matches words, so it can't know what's inside a ready-made product. Always check labels.
+
 ## Intercom
 Open **Intercom** (in the menu, or the **Intercom** button on a wall display).
 - **Announce:** type a message, choose *Everyone* or specific rooms and people, and press *Send announcement*. Displays chime and, if *Read aloud* is on, speak it using the display's built-in voice. Anyone who sees it can tap a quick reply such as *On my way*; replies appear under the message on the Intercom page.

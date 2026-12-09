@@ -25,6 +25,7 @@ Family Hub has no public REST API. People interact through server components and
 - `modules/intercom`: `sendAnnouncement` (20/min per login), `replyToMessage` (fixed quick replies only), `startCall` (10/min), `answerCall`, `endCall`
 - `modules/lists`: `createList`, `updateList`, `setListArchived`, `deleteList` (requires the typed list name), `addItem`, `updateItem`, `toggleItem`, `deleteItem`, `clearCompleted`
 - `modules/chores`: `saveChore`, `setChoreActive`, `deleteChore`, `completeChore`, `undoCompletion`, `reviewCompletion`, `saveReward`, `setRewardActive`, `requestReward`, `reviewRedemption`
+- `modules/meals`: `saveRecipe` (replaces the ingredient list), `deleteRecipe`, `saveMeal`, `deleteMeal`, `addPlanToList`
 - `modules/admin`: `setRolePermission`, `requeueJob`
 - `modules/notifications`: `markNotificationRead`
 

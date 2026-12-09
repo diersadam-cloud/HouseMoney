@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ListChecks, Sparkles, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
+import { Bell, ListChecks, Sparkles, UtensilsCrossed, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
 import { Card, CardHeader, EmptyState } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,7 @@ export function Widget({ w, d }: { w: WidgetConfig; d: DashboardData }) {
     case "notifications": return <NotificationsWidget d={d} />;
     case "lists": return <ListsWidget d={d} />;
     case "chores": return <ChoresWidget d={d} />;
+    case "meals": return <MealsWidget d={d} />;
   }
 }
 
@@ -341,6 +342,32 @@ function ChoresWidget({ d }: { d: DashboardData }) {
               return <ChoreCard key={c.id} c={who ? { ...c, title: `${c.title} · ${who.name}` } : c} people={b.people} viewer={d.choreViewer} />;
             })}
           </ul>
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+const SLOT_ORDER = ["breakfast", "lunch", "dinner", "snack"];
+function MealsWidget({ d }: { d: DashboardData }) {
+  const tomorrow = ymdToString(addDays(parseYMD(d.today), 1));
+  const days = [{ key: d.today, label: "Today" }, { key: tomorrow, label: "Tomorrow" }];
+  return (
+    <Shell>
+      <CardHeader title="Meals" icon={<UtensilsCrossed className="h-4 w-4" />} action={<Link href="/meals" className="text-sm font-semibold text-accent">Plan</Link>} />
+      {d.meals.length === 0 ? <EmptyState title="Nothing planned yet" /> : (
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 no-scrollbar">
+          {days.map((day) => {
+            const meals = d.meals.filter((m) => m.date === day.key).sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
+            return (
+              <section key={day.key} aria-label={day.label}>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">{day.label}</p>
+                {meals.length === 0 ? <p className="text-sm text-muted">Nothing planned</p> : (
+                  <ul>{meals.map((m, i) => <li key={i} className="flex gap-2"><span className="w-20 shrink-0 text-sm capitalize text-muted">{m.slot}</span><span className="font-semibold">{m.title}</span></li>)}</ul>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
     </Shell>

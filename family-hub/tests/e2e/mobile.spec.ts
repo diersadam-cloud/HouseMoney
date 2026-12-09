@@ -18,6 +18,12 @@ test("phone layout: bottom navigation, calendar agenda and settings are usable",
   // No horizontal overflow on a phone.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+  // Other module pages fit a phone too.
+  for (const path of ["/chores", "/meals", "/lists", "/intercom"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(1);
+  }
   await nav.getByRole("link", { name: /More/ }).click();
   await page.waitForURL(/\/more/);
   await page.getByRole("main").getByRole("link", { name: /Settings/ }).click();
