@@ -90,7 +90,7 @@ async function main() {
   ], { defaultToNull: false });
   const { data: morning, error: e6 } = await owner.from("routines").insert({ household_id: hh!, member_id: id("Leo"), title: "[DEV] Morning", emoji: "☀️", bonus_points: 2 }).select("id").single();
   if (e6) throw e6;
-  await owner.from("routine_steps").insert([["Brush teeth", "🪥"], ["Get dressed", "👕"], ["Eat breakfast", "🥣"], ["Pack backpack", "🎒"]]
+  await owner.from("routine_steps").insert(([["Brush teeth", "🪥"], ["Get dressed", "👕"], ["Eat breakfast", "🥣"], ["Pack backpack", "🎒"]] as const)
     .map(([title, emoji], position) => ({ routine_id: morning.id, household_id: hh!, title, emoji, position })));
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
