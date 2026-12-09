@@ -274,8 +274,16 @@ Last updated: 2026-12-07.
 ## Phase 3 — Home maintenance & inventory (Not started)
 Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.
 
-## Phase 4 — Home Assistant & devices (Not started)
-Home Assistant integration (long-lived token, entity cards, scenes), Gmail parsing (school/appointments).
+## Phase 4 — Home Assistant
+### Smart home (Home Assistant)
+| Feature | Status | Notes |
+|---|---|---|
+| Connect with address + long-lived token (checked live before saving; stored encrypted; reconnect replaces it) | Tested (test double) | e2e `smart-home.spec.ts` with `tests/fixtures/fake-home-assistant.ts`. **Live Home Assistant not verified** (none available). |
+| Choose entities to show; names, rooms, adults-only; remove | Tested | DB `smart-home.test.ts` (RLS: adults-only hidden from teens/children/bare displays; only admins edit); e2e. |
+| Control: lights/switches/fans on/off, scenes/scripts, lock/unlock (unlock confirmed, adults only), covers (open adults only), thermostat ±0.5°, media play/pause; sensors read-only | Tested (test double) | Unit `smarthome.test.ts` maps each operation to the HA service; every control audited. |
+| Live states, last state shown with a warning (and controls off) when HA is unreachable | Tested | e2e. Only safe attributes are cached. |
+| Hourly live health check; "Check now" on the integrations page | Tested | DB test runs `health.check_all` against the double, then with it stopped. |
+| Presence, cameras, alarm panels | Not started | Alarm panels and cameras are read-only/unsupported on purpose. |
 
 ## Phase 5 — Advanced integrations (Not started)
 Microsoft Graph, CalDAV, two-way ICS export feeds, SMS/email notifications.

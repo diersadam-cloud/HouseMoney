@@ -1679,6 +1679,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"smart_entities": {
+                  Row: {
+                    "adults_only": boolean,"created_at": string,"domain": string | null,"entity_id": string,"household_id": string,"id": string,"integration_id": string,"last_attributes": NonNullable<Json>,"last_state": string | null,"name": string,"position": number,"room": string | null,"state_updated_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adults_only"?: boolean,"created_at"?: string,"domain"?: never,"entity_id": string,"household_id": string,"id"?: string,"integration_id": string,"last_attributes"?: NonNullable<Json>,"last_state"?: string | null,"name": string,"position"?: number,"room"?: string | null,"state_updated_at"?: string | null
+                  }
+                  Update: {
+                    "adults_only"?: boolean,"created_at"?: string,"domain"?: never,"entity_id"?: string,"household_id"?: string,"id"?: string,"integration_id"?: string,"last_attributes"?: NonNullable<Json>,"last_state"?: string | null,"name"?: string,"position"?: number,"room"?: string | null,"state_updated_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "smart_entities_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "smart_entities_integration_id_fkey"
+      columns: ["integration_id"]
+isOneToOne: false
+      referencedRelation: "integrations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"weather_cache": {
                   Row: {
                     "fetched_at": string,"household_id": string,"latitude": number,"longitude": number,"payload": NonNullable<Json>,"provider": string

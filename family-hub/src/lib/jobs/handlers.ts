@@ -9,6 +9,8 @@ import { refreshWeather } from "@/lib/weather/service";
 import { parseHouseholdSettings } from "@/lib/settings";
 import { planReminders } from "./reminders";
 import { PermanentSyncError, pushEvent, syncIntegration } from "@/lib/integrations/sync";
+import { loadHaConnection, markHa } from "@/lib/smarthome/connection";
+import { HaError } from "@/lib/smarthome/client";
 
 type DB = SupabaseClient<Database>;
 export interface JobContext { admin: DB; fetcher: typeof fetch; now: () => Date }
@@ -95,6 +97,7 @@ export const handlers: Record<string, Handler> = {
     const { data: integs } = await admin.from("integrations").select("id,household_id,provider,status,last_success_at").in("status", ["connected", "degraded"]);
     let degraded = 0;
     for (const i of integs ?? []) {
+      if (i.provider === "home_assistant") continue; // checked live below
       const age = i.last_success_at ? t - new Date(i.last_success_at).getTime() : Infinity;
       if (age > 2 * 3600_000 && i.status === "connected") {
         await admin.from("integrations").update({ status: "degraded" }).eq("id", i.id);
@@ -108,7 +111,18 @@ export const handlers: Record<string, Handler> = {
         await admin.from("integration_health").insert({ household_id: w.household_id, check_key: "weather", status: "degraded", detail: "Forecast older than 3 hours", corrective_action: "Check the server's internet access to api.open-meteo.com" });
       }
     }
-    return `${degraded} integration(s) marked degraded`;
+    // Home Assistant has no sync to age out, so ask it directly (GET /api/) and record the real result.
+    const { data: has } = await admin.from("integrations").select("household_id").eq("provider", "home_assistant");
+    let haFailed = 0;
+    for (const hh of new Set((has ?? []).map((h) => h.household_id))) {
+      try {
+        const conn = await loadHaConnection(admin, hh);
+        if (!conn) continue;
+        try { await conn.client.check(); await markHa(admin, hh, conn.integrationId, true, "API running"); }
+        catch (e) { haFailed++; await markHa(admin, hh, conn.integrationId, false, (e as Error).message, e instanceof HaError && e.authFailed); }
+      } catch { haFailed++; }
+    }
+    return `${degraded} integration(s) marked degraded; ${haFailed} Home Assistant check(s) failed`;
   },
 
   /** Closes calls left ringing/active by a closed tab or lost connection. */

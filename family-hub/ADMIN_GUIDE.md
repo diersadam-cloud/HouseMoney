@@ -11,7 +11,7 @@ The onboarding wizard walks through the household name and time zone, location (
 | Dashboards | Create, copy and rename layouts; set the default; *Edit widgets* opens the drag-and-drop editor |
 | Device management | Pair displays, rooms, live status (battery, volume, brightness, versions, last sync), remote controls (volume, mute, brightness, wake, test sound, speak), settings for all devices or one, layouts, kiosk and intercom options, reload, revoke |
 | Permissions | Change what Adults/Teens/Children/Guests/Displays can do per area (owner and admins always have full access) |
-| Integrations & health | Connect Google, add ICS feeds, sync now, disconnect; see the last real health check for each service |
+| Integrations & health | Connect Google, add ICS feeds, sync now, disconnect; Home Assistant check now; see the last real health check for each service |
 | Background jobs | Recent worker jobs, failures and errors; retry dead jobs |
 | Audit log | Who changed members, roles, permissions, devices and integrations, and when |
 | Your data | Export everything as JSON |
@@ -29,6 +29,9 @@ A device in a normal browser can speak and keep its screen on, but it can't chan
 
 ## Chores and rewards
 By default adults can create chores and approve them, teens and children can mark their own chores done and ask for rewards, and guests can't see chores. Change this under Permissions → "Chores & rewards". A wall display without a profile can mark chores done for the person they belong to; those always go through approval if the chore needs it.
+
+## Smart home
+Connect Home Assistant from **Smart home → Set up** (see INTEGRATIONS.md). Choose only the devices the family needs. Locks and covers start as adults only; children and displays without an adult profile never see those. To let a display control devices, keep the Displays role's Smart home permission at *edit* (the default) in Permissions. Every control is in the Audit log.
 
 ## Intercom
 Every paired display is an intercom room unless you turn it off (Displays → Settings → Intercom). *Allow adults to drop in* is off by default. Turn it on only for rooms where everyone in the home is comfortable with it. Each call and drop in is recorded in the audit log. Calls are peer-to-peer audio and never pass through a third-party service. Outside the home network you need a STUN/TURN relay; see INTEGRATIONS.md.

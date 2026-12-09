@@ -37,6 +37,11 @@ Assets: family schedules (including children's), locations, contact details, con
 - A pass is a 192-bit random token shown once; only its SHA-256 hash is stored. The guest page hashes the link's token and asks a service-role function for that pass. It returns only the chosen sections, and nothing once the pass has expired (at most 7 days) or been turned off.
 - No private events, and no adults-only calendars. The page is rate-limited, not indexed, and creating or revoking a pass is audited. In the app, the Wi-Fi password and contacts are adults-only.
 
+## Smart home (Home Assistant)
+- The address and long-lived token are encrypted together; the token is never sent to a browser or included in the export. Only admins (`integrations:manage`) can connect or choose devices.
+- Only operations listed in `src/lib/smarthome/ops.ts` can be sent, one entity at a time; the entity must be visible to the caller under RLS. Unlocking and opening covers need an adult, whatever the entity's setting, and unlocking asks for confirmation. Adults-only entities are invisible to children and to displays without an adult profile. Every control is audited.
+- Requests go only to the configured base URL (redirects refused, 10 s timeout). Private addresses are allowed for this integration because Home Assistant normally runs on the home network; that is why only admins may set it.
+
 ## Amazon Alexa
 - Every request to `/api/alexa` is verified as Amazon requires (certificate URL, chain to a trusted root, echo-api.amazon.com, signature over the raw body, timestamp within 150 s, skill id). There's no bypass, even in development.
 - Account linking uses single-use codes (5 min, bound to the redirect URI) and tokens stored as SHA-256 hashes; refresh tokens rotate; unlinking revokes all tokens. The token endpoint authenticates the client and is rate-limited.

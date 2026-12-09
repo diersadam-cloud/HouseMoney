@@ -9,7 +9,8 @@ Each integration reports honestly. Its status becomes `connected` only after a r
 | Open-Meteo weather + geocoding | Implemented; live verification pending | Outbound HTTPS to `api.open-meteo.com`, `geocoding-api.open-meteo.com`. No key. |
 | Intercom relay (STUN/TURN) | Optional; not configured. Same-network calls are tested | `NEXT_PUBLIC_ICE_SERVERS` (see below) |
 | Amazon Alexa (Echo) skill | Tested with signed test requests and a local linking flow; live use **blocked** | A free Amazon developer account (owner) and Family Hub at a public HTTPS address (needs your approval) |
-| Microsoft 365, CalDAV, Home Assistant, Gmail | Not started | — |
+| Home Assistant (smart home) | Tested against a local test double; live verification **blocked** (no Home Assistant available here) | A Home Assistant install the Family Hub server can reach, and a long-lived access token (owner) |
+| Microsoft 365, CalDAV, Gmail | Not started | — |
 
 ## Google Calendar setup (owner)
 1. In Google Cloud Console, create (or choose) a project and enable the **Google Calendar API**.
@@ -42,6 +43,15 @@ NEXT_PUBLIC_ICE_SERVERS=[{"urls":"stun:stun.example.org:3478"},{"urls":"turn:tur
 ```
 
 Self-hosting `coturn` next to the app costs nothing extra. Hosted TURN services may charge. Choose one and approve it before it is added. A TURN credential placed here is visible to signed-in browsers, so use a credential limited to TURN, never a password used anywhere else. Live verification across networks is **blocked** until a relay is configured.
+
+## Home Assistant (owner/admin)
+1. In Home Assistant, open your profile → **Security** → **Long-lived access tokens** → **Create token**. Copy it.
+2. In Family Hub, open **Smart home** → **Set up**. Enter the address *as the Family Hub server reaches it* (for example `http://homeassistant.local:8123` or `http://192.168.1.20:8123`) and paste the token. Family Hub calls `GET /api/` and saves nothing unless Home Assistant answers `API running.`
+3. **Add devices** lists every entity; choose the ones the family should see. Lights, switches, fans, scenes, scripts, locks, covers, thermostats, media players and sensors are supported. Locks and covers start as adults only.
+
+How it works: the URL and token are encrypted together in `integration_secrets` (AES-256-GCM). Pages read states with `GET /api/states`; buttons call `POST /api/services/<domain>/<service>` for one allowed operation (`src/lib/smarthome/ops.ts`). Every control is audited. The hourly `health.check_all` job calls `GET /api/` and records the real result. If Home Assistant can't be reached, the page shows the last state seen and disables the buttons.
+
+Notes: private network addresses are allowed here (unlike ICS feeds) because Home Assistant normally lives on the home network; only admins can set the address. If Family Hub is hosted outside your home, Home Assistant must be reachable from there (e.g. Nabu Casa remote URL). Removing the connection deletes the token and the device list; also delete the token in Home Assistant.
 
 ## Amazon Alexa (owner)
 Talk to Family Hub from any Echo: "Alexa, ask Family Hub what's on today", "…what's for dinner", "…what's on the grocery list", "…add milk to the grocery list", "…what chores do I have", "…I finished feed the dog", "…announce dinner is ready", "…tell the kitchen dinner is ready".

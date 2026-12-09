@@ -41,6 +41,7 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | point_adjustments | Bonus/penalty/conversion points (±) with reason | read `chores:view`; writes only through RPCs |
 | allowance_settings | Per household: money_per_point, minutes_per_point (null = off) | read `chores:view`; write `chores:manage` |
 | allowance_ledger | Money (currency units) and screen time (minutes) credits/debits, points converted, note | read `chores:view`; writes only through RPCs |
+| smart_entities | Home Assistant entities chosen for the panel: entity id, domain, name, room, adults_only, position, last state and safe attributes | read `smarthome:view` (+ adult role when adults_only); write `integrations:manage`; state written by the server |
 | reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
 | recipes / recipe_ingredients | Recipe title, notes, servings, link (http/https only); ingredients with amount, aisle and order (household set from the recipe) | read `meals:view`; create `meals:create`; edit `meals:edit`; delete `meals:delete` |
 | meal_plan_entries | Date, slot, recipe or free-text title, notes | read `meals:view`; add `meals:create`; change `meals:edit`; remove `meals:delete` or your own with `meals:edit` |

@@ -27,6 +27,9 @@ Your profile on a display lasts a few minutes. Tap **Done** when finished; it al
 ## Babysitters and guests
 In **Settings → Guests & babysitters**, fill in the house info once: who to call, the Wi-Fi, bedtimes and anything worth knowing. Then create a **pass** for the babysitter, choose how long it works (3 hours to 7 days) and what it shows, and text them the link. They open it on their phone with no account. They see the contacts (tap to call), the kids' allergies and bedtimes, the Wi-Fi, today's and tomorrow's shared events, and meals. **Turn off** stops the link straight away. Private events are never shown. Anyone with the link can open it until it expires, so only send it to the person it's for.
 
+## Smart home
+If your household uses Home Assistant, **Smart home** shows the lights, locks, thermostats and scenes an admin has chosen, grouped by room. Tap to turn things on or off, run a scene or nudge the thermostat. Children don't see devices marked adults only, and only adults can unlock a door or open a garage. If Home Assistant can't be reached, you'll see the last known state and the buttons are turned off.
+
 ## Allowance and screen time
 At the bottom of **Chores**, adults can set what a point is worth (money per point, minutes of screen time per point, or leave either empty to turn it off). From there you can give **bonus points** or **take points away** (with a reason), **turn points into money or screen time**, and record **money paid out** or **screen time used**. Everyone's points, money and minutes are listed, with a history. Children see their money and minutes on their home screen. Family Hub only keeps the record; it doesn't switch off tablets or games.
 

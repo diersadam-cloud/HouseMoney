@@ -8,6 +8,7 @@ import { Alert, Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
 import { addIcsSubscription, disconnectIntegration, listGoogleCalendars, saveGoogleSelection, syncNow } from "@/modules/integrations/actions";
+import { checkHomeAssistant } from "@/modules/smarthome/actions";
 import { MEMBER_COLORS } from "@/lib/utils";
 
 interface Integ { id: string; provider: string; display_name: string; account_label: string | null; status: string; member_id: string | null; last_success_at: string | null; last_error_at: string | null; last_error: string | null; created_at: string }
@@ -80,10 +81,12 @@ export function IntegrationsManager(p: {
                     {canManage && (
                       <div className="mt-auto flex flex-wrap gap-2">
                         {i.provider === "google_calendar" && <Button size="sm" onClick={() => setChoosing(i.id)}>Choose calendars</Button>}
-                        <Button size="sm" variant="secondary" onClick={() => run(() => syncNow(i.id))}><RefreshCw className="h-4 w-4" />Sync now</Button>
+                        {i.provider === "home_assistant"
+                          ? <><Button size="sm" variant="secondary" onClick={() => run(() => checkHomeAssistant())}><RefreshCw className="h-4 w-4" />Check now</Button><Button size="sm" variant="secondary" asChild><a href="/smart-home">Choose devices</a></Button></>
+                          : <Button size="sm" variant="secondary" onClick={() => run(() => syncNow(i.id))}><RefreshCw className="h-4 w-4" />Sync now</Button>}
                         {i.status === "auth_expired" && p.googleConfigured && mine && <Button size="sm" asChild><a href="/api/integrations/google/start">Reconnect</a></Button>}
                         <Button size="sm" variant="ghost" className="text-danger" onClick={() => {
-                          const typed = prompt(`Disconnect “${i.display_name}”? Family Hub's copies of its ${cals.length} calendar(s) and their events will be removed (the original calendar is not changed). Type DISCONNECT to confirm.`);
+                          const typed = prompt(i.provider === "home_assistant" ? `Disconnect “${i.display_name}”? The stored token and the device list are removed; nothing changes in Home Assistant (you can also delete the token there). Type DISCONNECT to confirm.` : `Disconnect “${i.display_name}”? Family Hub's copies of its ${cals.length} calendar(s) and their events will be removed (the original calendar is not changed). Type DISCONNECT to confirm.`);
                           if (typed) run(() => disconnectIntegration(i.id, typed.trim()));
                         }}><Unplug className="h-4 w-4" />Disconnect</Button>
                       </div>
