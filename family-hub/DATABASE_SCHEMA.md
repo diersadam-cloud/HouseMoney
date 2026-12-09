@@ -11,7 +11,9 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | household_invitations | Hashed token, role, expiry, accepted/revoked | `members:manage` read; RPCs create/accept/revoke |
 | role_permissions / member_permissions | Overrides of the built-in permission defaults | read by members; write `settings:manage` |
 | dashboard_layouts / dashboard_widgets | Layouts (one default), widgets (type, position, spans, settings) | read all; write `dashboard:manage` |
-| devices | Paired displays: own `auth_user_id`, layout, kiosk `settings`, `max_profile_role`, heartbeat, `revoked_at` | `devices:view` or the device itself; update `devices:manage` |
+| devices | Paired displays: own `auth_user_id`, layout, kiosk `settings`, `max_profile_role`, heartbeat, `revoked_at`; room; reported telemetry (platform, OS, model, battery, volume, mute, brightness, audio output/devices, capabilities, last sync) via `device_report`; per-device `policy` overrides | `devices:view` or the device itself; update `devices:manage` |
+| device_policies | Household default device policy (volume, screen, kiosk, announcements) | read by managers and the household's devices; write `devices:manage` |
+| device_commands | Commands to one device (kind, payload), status pending → delivered → done/failed/unsupported, result, expiry (10 min) | device sees its own; managers see all; created via `send_device_command`, acknowledged via `ack_device_command` |
 | device_pairings | Hashed 8-char codes, 15-min expiry, single use | `devices:manage` read; RPCs |
 | profile_sessions | PIN-verified acting-member sessions on displays (hashed token, TTL) | **no API access** |
 | audit_logs | Security-relevant actions with actor member/device | `audit:view` |

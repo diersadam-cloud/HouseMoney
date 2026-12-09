@@ -9,7 +9,7 @@ The onboarding wizard walks through the household name and time zone, location (
 | Household & look | Name, time zone, units, location, accent/background colors, dark mode schedule, 24-hour clock, week start, font size, quiet hours |
 | Calendars | Create shared/personal calendars, set visibility, show/hide on dashboards, delete |
 | Dashboards | Create, copy and rename layouts; set the default; *Edit widgets* opens the drag-and-drop editor |
-| Displays & devices | Pair displays, assign layouts, kiosk settings, intercom on/off and *allow drop in* per display, remote reload, revoke |
+| Device management | Pair displays, rooms, live status (battery, volume, brightness, versions, last sync), remote controls (volume, mute, brightness, wake, test sound, speak), settings for all devices or one, layouts, kiosk and intercom options, reload, revoke |
 | Permissions | Change what Adults/Teens/Children/Guests/Displays can do per area (owner and admins always have full access) |
 | Integrations & health | Connect Google, add ICS feeds, sync now, disconnect; see the last real health check for each service |
 | Background jobs | Recent worker jobs, failures and errors; retry dead jobs |
@@ -21,6 +21,11 @@ The onboarding wizard walks through the household name and time zone, location (
 - **Invite** someone to log in with a link (valid 7 days). Only the owner can invite administrators.
 - **PINs:** every adult should set one, because shared displays require it. After 5 wrong attempts, the profile is locked for 5 minutes.
 - **Removing** a member deactivates their profile. Their history stays.
+
+## Device management
+Only owners and administrators see **Settings → Device management**. Each device card shows what the device itself reported. Anything it can't report says "Not reported", and **Control** lists exactly which features it supports. Commands show their real result: "done" (with the volume the device actually reached), "unsupported" (with the reason) or "failed". **Settings for all devices** sets the household defaults. In a device's **Control** window you can give it its own settings, or tick "Use the household default" per section. **Apply these settings to all devices** makes one device's settings everyone's.
+
+A device in a normal browser can speak and keep its screen on, but it can't change the tablet's volume or brightness. That needs the Family Hub Android app (KIOSK_SETUP.md).
 
 ## Chores and rewards
 By default adults can create chores and approve them, teens and children can mark their own chores done and ask for rewards, and guests can't see chores. Change this under Permissions → "Chores & rewards". A wall display without a profile can mark chores done for the person they belong to; those always go through approval if the chore needs it.

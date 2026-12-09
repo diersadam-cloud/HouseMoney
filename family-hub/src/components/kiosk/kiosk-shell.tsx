@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Delete, Expand, LogOut, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
 import { BriefingOverlay } from "@/components/briefing/briefing-view";
+import { DeviceAgent, useDeviceAgent } from "./device-agent";
+import { localMinutes, targetBrightness } from "@/lib/devices/policy";
+import { isNativeApp } from "@/lib/devices/native";
 import { BirthdayBanner, BirthdayTakeover, type BirthdayToday } from "@/components/celebrate/birthday";
 import { IntercomPanel, type PanelPerson, type PanelRoom } from "@/components/intercom/intercom-panel";
 import { LiveRefresh } from "@/components/shell/live-refresh";
@@ -16,9 +19,12 @@ import { cn } from "@/lib/utils";
 
 interface Profile { id: string; name: string; color: string; emoji: string | null; role: string; hasPin: boolean }
 const ADULT = new Set(["owner", "admin", "adult"]);
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 
-export function KioskShell(props: {
+export function KioskShell(props: Parameters<typeof KioskInner>[0]) {
+  return props.isDevice ? <DeviceAgent tz={props.tz} refreshRequestedAt={props.refreshRequestedAt}><KioskInner {...props} /></DeviceAgent> : <KioskInner {...props} />;
+}
+
+function KioskInner(props: {
   householdId: string; householdName: string; tz: string; clock24h: boolean; isDevice: boolean; deviceName: string | null;
   settings: DeviceSettings; refreshRequestedAt: string | null; profiles: Profile[]; active: { id: string; name: string } | null;
   screensaverEvents: { id: string; title: string; when: string; color: string }[]; children: React.ReactNode;
@@ -56,7 +62,6 @@ export function KioskShell(props: {
     }
   }, [now, props.isDevice, s.briefingTime, tz]);
   const lastActivity = useRef(0);
-  const refreshSeen = useRef(props.refreshRequestedAt);
 
   // Clock tick for dim/sleep windows and the screensaver.
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
@@ -90,23 +95,7 @@ export function KioskShell(props: {
     return () => { document.removeEventListener("visibilitychange", acquire); void lock?.release(); };
   }, [s.keepAwake]);
 
-  // Device heartbeat: reports liveness, picks up remote reload requests and revocation.
-  useEffect(() => {
-    if (!props.isDevice) return;
-    const beat = async () => {
-      if (!navigator.onLine) return;
-      try {
-        const r = await fetch("/api/device/heartbeat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: APP_VERSION }) });
-        if (r.status === 401) { window.location.replace("/pair?revoked=1"); return; }
-        const j = (await r.json()) as { paired: boolean; refreshRequestedAt: string | null };
-        if (!j.paired) { window.location.replace("/pair?revoked=1"); return; }
-        if (j.refreshRequestedAt && j.refreshRequestedAt !== refreshSeen.current) window.location.reload();
-      } catch { /* offline; LiveRefresh reports status */ }
-    };
-    void beat();
-    const t = setInterval(beat, 60_000);
-    return () => clearInterval(t);
-  }, [props.isDevice]);
+
 
   useEffect(() => {
     const onFs = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -163,6 +152,7 @@ export function KioskShell(props: {
       )}
 
       {dimmed && !asleep && <div aria-hidden className="pointer-events-none fixed inset-0 z-40 bg-black transition-opacity" style={{ opacity: s.dimLevel }} />}
+      {props.isDevice && <PolicyNightOverlay tz={tz} now={now} />}
 
       {(idle || asleep) && (
         <button type="button" aria-label="Wake screen" onClick={() => { lastActivity.current = Date.now(); setIdle(false); }}
@@ -236,4 +226,13 @@ function ProfilePicker({ profiles, onDone }: { profiles: Profile[]; onDone: () =
 
 function PinKey({ label, icon, onClick }: { label: string; icon?: React.ReactNode; onClick: () => void }) {
   return <button type="button" aria-label={label} onClick={onClick} className="flex h-16 items-center justify-center rounded-2xl border border-line bg-card text-2xl font-semibold active:bg-accent-soft">{icon ?? label}</button>;
+}
+
+/** On a plain browser the policy's night brightness is simulated with a dim, warm overlay. */
+function PolicyNightOverlay({ tz, now }: { tz: string; now: Date }) {
+  const { policy } = useDeviceAgent();
+  if (isNativeApp()) return null; // the Android app sets real brightness
+  const b = targetBrightness(policy, localMinutes(now, tz));
+  if (!b.night) return null;
+  return <div aria-hidden data-testid="night-overlay" className="pointer-events-none fixed inset-0 z-40" style={{ background: b.warm ? "rgb(40 12 0)" : "black", opacity: Math.min(0.85, (100 - b.level) / 110) }} />;
 }

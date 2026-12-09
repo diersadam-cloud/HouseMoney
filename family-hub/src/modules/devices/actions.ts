@@ -10,6 +10,7 @@ import { getContext, getUserId, isDeviceLogin } from "@/lib/session";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
 import { deviceSettingsSchema } from "@/lib/settings";
+import { devicePolicySchema } from "@/lib/devices/policy";
 import type { FormState } from "@/modules/auth/actions";
 
 export async function createPairing(name: string, layoutId: string | null): Promise<{ error?: string; code?: string; expiresAt?: string }> {
@@ -134,4 +135,107 @@ export async function touchProfileSession(): Promise<{ expiresAt: string | null 
   const { data } = await supabase.rpc("touch_profile_session");
   if (data) (await cookies()).set(PROFILE_COOKIE, (await cookies()).get(PROFILE_COOKIE)?.value ?? "", { httpOnly: true, sameSite: "strict", secure: process.env.APP_ENV === "production", path: "/", expires: new Date(data) });
   return { expiresAt: data ?? null };
+}
+
+/** The display reports what happened to a command (delivered, done, failed, unsupported). */
+export async function ackCommand(commandId: string, status: "delivered" | "done" | "failed" | "unsupported", result: Record<string, unknown> | null = null): Promise<{ error?: string }> {
+  if (!z.uuid().safeParse(commandId).success || !["delivered", "done", "failed", "unsupported"].includes(status)) return { error: "Invalid request." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("ack_device_command", { p_command_id: commandId, p_status: status, p_result: (result ?? undefined) as never });
+  return error ? { error: error.message } : {};
+}
+
+// ---------------------------------------------------------------------------
+// Device management (administrators: devices:manage)
+// ---------------------------------------------------------------------------
+const POLICY_SECTIONS = ["volume", "screen", "kiosk", "announcements"] as const;
+type Section = (typeof POLICY_SECTIONS)[number];
+
+async function manager() {
+  const ctx = await getContext();
+  return ctx?.can("devices", "manage") ? ctx : null;
+}
+
+export async function setDeviceRoom(deviceId: string, room: string): Promise<{ error?: string }> {
+  if (!(await manager())) return { error: "Only administrators can manage devices." };
+  const v = z.object({ id: z.uuid(), room: z.string().trim().max(40) }).safeParse({ id: deviceId, room });
+  if (!v.success) return { error: "Room names are up to 40 characters." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.from("devices").update({ room: v.data.room || null }).eq("id", deviceId).select("id");
+  if (error || !data.length) return { error: error?.message ?? "Device not found." };
+  revalidatePath("/settings/devices");
+  return {};
+}
+
+/**
+ * Saves policy sections for one device (override) or for all devices (household default,
+ * deviceId = null). `section: null` in the patch removes a device override so it follows
+ * the household again. Each section is validated in full before it is stored.
+ */
+export async function saveDevicePolicy(deviceId: string | null, patch: Partial<Record<Section, unknown | null>>): Promise<{ error?: string }> {
+  const ctx = await manager();
+  if (!ctx) return { error: "Only administrators can manage devices." };
+  if (deviceId && !z.uuid().safeParse(deviceId).success) return { error: "Invalid device." };
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(patch)) {
+    if (!POLICY_SECTIONS.includes(k as Section)) return { error: `Unknown setting ${k}.` };
+    if (v === null) { clean[k] = null; continue; }
+    const r = devicePolicySchema.shape[k as Section].safeParse(v);
+    if (!r.success) return { error: `Check the ${k} settings: ${r.error.issues[0]?.message ?? "invalid"}` };
+    if (k === "volume" && (r.data as { min: number; max: number }).min > (r.data as { min: number; max: number }).max) return { error: "The minimum volume can't be above the maximum." };
+    clean[k] = r.data;
+  }
+  const supabase = await createUserClient();
+  const merge = (cur: unknown) => {
+    const out = { ...((cur && typeof cur === "object") ? cur as Record<string, unknown> : {}) };
+    for (const [k, v] of Object.entries(clean)) { if (v === null) delete out[k]; else out[k] = v; }
+    return out;
+  };
+  if (deviceId) {
+    const { data: d } = await supabase.from("devices").select("policy").eq("id", deviceId).single();
+    const { data, error } = await supabase.from("devices").update({ policy: merge(d?.policy) as never }).eq("id", deviceId).select("id");
+    if (error || !data.length) return { error: error?.message ?? "Device not found." };
+    await supabase.rpc("send_device_command", { p_device_ids: [deviceId], p_kind: "apply_policy" });
+  } else {
+    const { data: cur } = await supabase.from("device_policies").select("policy").eq("household_id", ctx.household.id).maybeSingle();
+    const { error } = await supabase.from("device_policies").upsert({ household_id: ctx.household.id, policy: merge(cur?.policy) as never, updated_by_member: ctx.member?.id ?? null });
+    if (error) return { error: error.message };
+  }
+  revalidatePath("/settings/devices");
+  return {};
+}
+
+/** Makes one device's settings the household default and clears every device override. */
+export async function applyDeviceToAll(deviceId: string): Promise<{ error?: string }> {
+  const ctx = await manager();
+  if (!ctx || !z.uuid().safeParse(deviceId).success) return { error: "Only administrators can manage devices." };
+  const supabase = await createUserClient();
+  const [{ data: d }, { data: hp }] = await Promise.all([
+    supabase.from("devices").select("policy,settings").eq("id", deviceId).single(),
+    supabase.from("device_policies").select("policy").eq("household_id", ctx.household.id).maybeSingle(),
+  ]);
+  if (!d) return { error: "Device not found." };
+  const merged = { ...((hp?.policy as Record<string, unknown>) ?? {}), ...((d.policy as Record<string, unknown>) ?? {}) };
+  const { error } = await supabase.from("device_policies").upsert({ household_id: ctx.household.id, policy: merged as never, updated_by_member: ctx.member?.id ?? null });
+  if (error) return { error: error.message };
+  // Screen behaviour (screensaver, dimming, sleep, briefing) is copied too.
+  const { data: others, error: e2 } = await supabase.from("devices").update({ policy: {} as never, settings: d.settings }).eq("household_id", ctx.household.id).is("revoked_at", null).select("id");
+  if (e2) return { error: e2.message };
+  if (others?.length) await supabase.rpc("send_device_command", { p_device_ids: others.map((o) => o.id), p_kind: "apply_policy" });
+  revalidatePath("/settings/devices");
+  return {};
+}
+
+const COMMANDS = ["set_volume", "mute", "unmute", "set_brightness", "test_sound", "speak", "wake", "reload", "apply_policy", "exit_kiosk"] as const;
+export async function sendCommand(deviceIds: string[], kind: (typeof COMMANDS)[number], payload: Record<string, unknown> = {}): Promise<{ error?: string; sent?: number }> {
+  if (!(await manager())) return { error: "Only administrators can manage devices." };
+  const v = z.object({ ids: z.array(z.uuid()).min(1).max(50), kind: z.enum(COMMANDS), level: z.number().int().min(0).max(100).optional(), text: z.string().max(500).optional() })
+    .safeParse({ ids: deviceIds, kind, ...payload });
+  if (!v.success) return { error: "Invalid command." };
+  if (!rateLimit(`device-cmd:${deviceIds.join(",")}`, 30, 60_000).ok) return { error: "Too many commands — wait a moment." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("send_device_command", { p_device_ids: v.data.ids, p_kind: kind, p_payload: payload as never });
+  if (error) return { error: error.message };
+  revalidatePath("/settings/devices");
+  return { sent: data ?? 0 };
 }

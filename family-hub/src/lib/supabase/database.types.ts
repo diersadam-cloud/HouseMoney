@@ -249,6 +249,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"device_commands": {
+                  Row: {
+                    "completed_at": string | null,"created_at": string,"created_by_member": string | null,"delivered_at": string | null,"device_id": string,"expires_at": string,"household_id": string,"id": string,"kind": string,"payload": NonNullable<Json>,"result": Json | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"delivered_at"?: string | null,"device_id": string,"expires_at"?: string,"household_id": string,"id"?: string,"kind": string,"payload"?: NonNullable<Json>,"result"?: Json | null,"status"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"delivered_at"?: string | null,"device_id"?: string,"expires_at"?: string,"household_id"?: string,"id"?: string,"kind"?: string,"payload"?: NonNullable<Json>,"result"?: Json | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_commands_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_commands_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_commands_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"device_pairings": {
                   Row: {
                     "claimed_at": string | null,"code_hash": string,"created_at": string,"created_by": string | null,"device_id": string | null,"device_name": string,"expires_at": string,"household_id": string,"id": string,"layout_id": string | null
@@ -287,16 +319,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"devices": {
+                },"device_policies": {
                   Row: {
-                    "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"auth_user_id": string | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at": string | null,"revoked_at": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null
+                    "household_id": string,"policy": NonNullable<Json>,"updated_at": string,"updated_by_member": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name": string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                    "household_id": string,"policy"?: NonNullable<Json>,"updated_at"?: string,"updated_by_member"?: string | null
                   }
                   Update: {
-                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"name"?: string,"refresh_requested_at"?: string | null,"revoked_at"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null
+                    "household_id"?: string,"policy"?: NonNullable<Json>,"updated_at"?: string,"updated_by_member"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_policies_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: true
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_policies_updated_by_member_fkey"
+      columns: ["updated_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"devices": {
+                  Row: {
+                    "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"audio_devices": NonNullable<Json>,"audio_output": string | null,"auth_user_id": string | null,"battery_level": number | null,"brightness": number | null,"capabilities": NonNullable<Json>,"charging": boolean | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"last_sync_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"model": string | null,"muted": boolean | null,"name": string,"os_name": string | null,"os_version": string | null,"platform": string | null,"policy": NonNullable<Json>,"refresh_requested_at": string | null,"reported_at": string | null,"revoked_at": string | null,"room": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null,"volume_level": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id": string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name": string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
+                  }
+                  Update: {
+                    "allow_dropin"?: boolean,"allow_profile_switching"?: boolean,"app_version"?: string | null,"audio_devices"?: NonNullable<Json>,"audio_output"?: string | null,"auth_user_id"?: string | null,"battery_level"?: number | null,"brightness"?: number | null,"capabilities"?: NonNullable<Json>,"charging"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"device_type"?: string,"household_id"?: string,"id"?: string,"intercom_enabled"?: boolean,"last_seen_at"?: string | null,"last_sync_at"?: string | null,"layout_id"?: string | null,"max_profile_role"?: Database["public"]['Enums']["member_role"],"model"?: string | null,"muted"?: boolean | null,"name"?: string,"os_name"?: string | null,"os_version"?: string | null,"platform"?: string | null,"policy"?: NonNullable<Json>,"refresh_requested_at"?: string | null,"reported_at"?: string | null,"revoked_at"?: string | null,"room"?: string | null,"settings"?: NonNullable<Json>,"updated_at"?: string,"user_agent"?: string | null,"volume_level"?: number | null
                   }
                   Relationships: [
                     {
@@ -1324,6 +1382,9 @@ isOneToOne: true
             "accept_invitation":
 { Args: { "p_display_name"?: string,"p_token": string }; Returns: string
                            },
+"ack_device_command":
+{ Args: { "p_command_id": string,"p_result"?: Json,"p_status": string }; Returns: undefined
+                           },
 "add_meal_plan_to_list":
 { Args: { "p_from": string,"p_household_id": string,"p_list_id": string,"p_to": string }; Returns: number
                            },
@@ -1405,6 +1466,11 @@ isOneToOne: true
               "device_id": string,"refresh_requested_at": string,"revoked": boolean
             }[]
                            },
+"device_report":
+{ Args: { "p_state": Json }; Returns: {
+              "device_id": string,"household_id": string,"policy": Json,"refresh_requested_at": string,"revoked": boolean
+            }[]
+                           },
 "end_intercom_call":
 { Args: { "p_call_id": string,"p_status"?: string }; Returns: undefined
                            },
@@ -1469,6 +1535,9 @@ isOneToOne: true
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_household_id": string,"p_p256dh": string,"p_user_agent": string }; Returns: string
+                           },
+"send_device_command":
+{ Args: { "p_device_ids": (string)[],"p_kind": string,"p_payload"?: Json }; Returns: number
                            },
 "send_intercom_message":
 { Args: { "p_body": string,"p_device_ids": (string)[],"p_household_id": string,"p_member_ids": (string)[],"p_priority"?: string,"p_speak"?: boolean,"p_target_all": boolean }; Returns: string

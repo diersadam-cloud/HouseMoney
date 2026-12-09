@@ -30,6 +30,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `src/lib/meals` (week maths, allergy matching) + `src/modules/meals` + `src/components/meals`.
 - `src/modules/house` + `src/components/house` — house care (maintenance).
 - `src/modules/lists` + `src/components/lists`; `src/lib/nav.ts` decides which menu items a person sees.
+- `src/lib/devices` (policy merge/schedules, native bridge, speaker) + `src/components/kiosk/device-agent.tsx` (runs on displays) + `src/components/settings/device-control.tsx` (admin).
 - `scripts/run-worker.ts` — worker loop; `scripts/dev-fixtures.ts` — local demo household.
 
 ## Gotchas

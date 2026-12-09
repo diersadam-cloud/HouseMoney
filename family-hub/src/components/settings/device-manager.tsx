@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { MonitorSmartphone, Plus, RefreshCw, ShieldOff, SlidersHorizontal } from "lucide-react";
+import { BatteryCharging, BatteryMedium, Gauge, MonitorSmartphone, Plus, RefreshCw, ShieldOff, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
+import { PolicyEditor, RemoteControl, type CommandRow, type ManagedDevice } from "./device-control";
+import { resolvePolicy, type DevicePolicy } from "@/lib/devices/policy";
 import { Card, EmptyState } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/badge";
@@ -11,18 +13,20 @@ import { createPairing, requestRefresh, revokeDevice, updateDevice } from "@/mod
 import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import type { DeviceSettings } from "@/lib/settings";
 
-interface Device {
-  id: string; name: string; device_type: string; layout_id: string | null; settings: DeviceSettings; allow_profile_switching: boolean; max_profile_role: string; intercom_enabled: boolean; allow_dropin: boolean;
-  last_seen_at: string | null; app_version: string | null; user_agent: string | null; refresh_requested_at: string | null; revoked_at: string | null; created_at: string;
-}
+type Device = ManagedDevice & { name: string; device_type: string; layout_id: string | null; settings: DeviceSettings; allow_profile_switching: boolean; max_profile_role: string; intercom_enabled: boolean; allow_dropin: boolean;
+  user_agent: string | null; refresh_requested_at: string | null; revoked_at: string | null; created_at: string;
+};
 interface Layout { id: string; name: string; is_default: boolean }
 
 const ONLINE_MS = 3 * 60_000;
 
-export function DeviceManager({ devices, layouts, canManage, pairUrl, now }: { devices: Device[]; layouts: Layout[]; canManage: boolean; pairUrl: string; now: string }) {
+export function DeviceManager({ devices, layouts, canManage, pairUrl, now, householdPolicy, commands }: { devices: Device[]; layouts: Layout[]; canManage: boolean; pairUrl: string; now: string; householdPolicy: Partial<DevicePolicy>; commands: CommandRow[] }) {
   const router = useRouter();
   const [pairing, setPairing] = useState(false);
   const [editing, setEditing] = useState<Device | null>(null);
+  const [controlling, setControlling] = useState<string | null>(null);
+  const [defaults, setDefaults] = useState(false);
+  const control = devices.find((d) => d.id === controlling) ?? null;
   const [error, setError] = useState<string>();
   const [, start] = useTransition();
   const run = (fn: () => Promise<{ error?: string }>) => start(async () => { const r = await fn(); setError(r.error); router.refresh(); });
@@ -33,7 +37,10 @@ export function DeviceManager({ devices, layouts, canManage, pairUrl, now }: { d
   return (
     <div className="space-y-4">
       {error && <Alert tone="danger">{error}</Alert>}
-      {canManage && <div className="flex justify-end"><Button onClick={() => setPairing(true)}><Plus className="h-4 w-4" />Pair a display</Button></div>}
+      {canManage && <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="secondary" onClick={() => setDefaults(true)}><SlidersHorizontal className="h-4 w-4" />Settings for all devices</Button>
+        <Button onClick={() => setPairing(true)}><Plus className="h-4 w-4" />Pair a display</Button>
+      </div>}
       {active.length === 0 ? (
         <EmptyState icon={<MonitorSmartphone />} title="No displays paired">Pair a wall tablet or spare screen to show the family dashboard full-screen.</EmptyState>
       ) : (
@@ -46,19 +53,26 @@ export function DeviceManager({ devices, layouts, canManage, pairUrl, now }: { d
                   <div className="flex items-start gap-3">
                     <MonitorSmartphone className="mt-1 h-5 w-5 text-accent" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-semibold">{d.name}</p>
+                      <p className="truncate text-lg font-semibold">{d.name}{d.room && <span className="ml-2 text-sm font-normal text-muted">{d.room}</span>}</p>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         <Badge tone={online ? "ok" : "warning"}>{online ? "Online" : d.last_seen_at ? "Offline" : "Never connected"}</Badge>
                         <Badge>{layoutName(d.layout_id)}</Badge>
                         {d.allow_dropin && <Badge tone="warning">Drop in allowed</Badge>}
                         {d.allow_profile_switching ? <Badge tone="info">Profiles up to {ROLE_LABELS[d.max_profile_role as keyof typeof ROLE_LABELS]}</Badge> : <Badge>No profile switching</Badge>}
                       </div>
-                      <p className="mt-2 text-xs text-muted">{d.last_seen_at ? `Last seen ${new Date(d.last_seen_at).toLocaleString()}` : `Paired ${new Date(d.created_at).toLocaleString()}`}{d.app_version && ` · v${d.app_version}`}</p>
+                      <p className="mt-2 flex flex-wrap gap-x-3 text-sm" data-testid="device-summary">
+                        {d.battery_level != null && <span className="inline-flex items-center gap-1">{d.charging ? <BatteryCharging className="h-4 w-4 text-ok" /> : <BatteryMedium className="h-4 w-4" />}{d.battery_level}%</span>}
+                        {d.volume_level != null && <span className="inline-flex items-center gap-1">{d.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}{d.volume_level}%</span>}
+                        {d.brightness != null && <span className="inline-flex items-center gap-1"><Gauge className="h-4 w-4" />{d.brightness}%</span>}
+                        <span className="text-muted">{d.platform === "android" ? "Android app" : d.platform === "ios" ? "iPhone/iPad" : "Browser"}{d.os_name && ` · ${d.os_name} ${d.os_version ?? ""}`}</span>
+                      </p>
+                      <p className="mt-1 text-xs text-muted">{d.last_seen_at ? `Last seen ${new Date(d.last_seen_at).toLocaleString()}` : `Paired ${new Date(d.created_at).toLocaleString()}`}{d.app_version && ` · v${d.app_version}`}</p>
                     </div>
                   </div>
                   {canManage && (
                     <div className="mt-auto flex flex-wrap gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => setEditing(d)}><SlidersHorizontal className="h-4 w-4" />Settings</Button>
+                      <Button size="sm" onClick={() => setControlling(d.id)}><Gauge className="h-4 w-4" />Control</Button>
+                      <Button size="sm" variant="secondary" onClick={() => setEditing(d)}><SlidersHorizontal className="h-4 w-4" />Display settings</Button>
                       <Button size="sm" variant="secondary" onClick={() => run(() => requestRefresh(d.id))}><RefreshCw className="h-4 w-4" />Reload screen</Button>
                       <Button size="sm" variant="ghost" className="text-danger" onClick={() => { if (confirm(`Revoke “${d.name}”? It is signed out immediately and must be paired again.`)) run(() => revokeDevice(d.id)); }}><ShieldOff className="h-4 w-4" />Revoke</Button>
                     </div>
@@ -76,6 +90,16 @@ export function DeviceManager({ devices, layouts, canManage, pairUrl, now }: { d
       )}
       <Dialog open={pairing} onOpenChange={(o) => { setPairing(o); if (!o) router.refresh(); }}>
         {pairing && <PairDialog layouts={layouts} pairUrl={pairUrl} />}
+      </Dialog>
+      <Dialog open={control !== null} onOpenChange={(o) => !o && setControlling(null)}>
+        {control && <RemoteControl key={control.id} d={control} householdPolicy={householdPolicy} commands={commands.filter((c) => c.device_id === control.id)} />}
+      </Dialog>
+      <Dialog open={defaults} onOpenChange={setDefaults}>
+        {defaults && (
+          <DialogContent title="Settings for all devices" description="Every device uses these unless it has its own settings (Control → This device's settings)." wide>
+            <PolicyEditor initial={resolvePolicy(householdPolicy, {})} deviceId={null} onSaved={() => router.refresh()} />
+          </DialogContent>
+        )}
       </Dialog>
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         {editing && <DeviceDialog device={editing} layouts={layouts} onDone={() => { setEditing(null); router.refresh(); }} />}

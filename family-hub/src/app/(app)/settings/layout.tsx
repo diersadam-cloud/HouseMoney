@@ -9,7 +9,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     { href: "/settings/household", label: "Household & look", show: ctx.can("settings", "manage") },
     { href: "/settings/calendars", label: "Calendars", show: ctx.can("calendar", "view") },
     { href: "/settings/dashboards", label: "Dashboards", show: ctx.can("dashboard", "manage") },
-    { href: "/settings/devices", label: "Displays & devices", show: ctx.can("devices", "view") },
+    { href: "/settings/devices", label: "Device management", show: ctx.can("devices", "manage") },
     { href: "/settings/permissions", label: "Permissions", show: ctx.can("settings", "manage") },
     { href: "/settings/integrations", label: "Integrations & health", show: ctx.can("integrations", "view") },
     { href: "/settings/jobs", label: "Background jobs", show: ctx.can("settings", "manage") },

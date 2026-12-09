@@ -26,6 +26,8 @@
     "worker:run": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/run-worker.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@date-fns/tz": "1.5.0",
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
@@ -48,6 +50,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "22.19.1",

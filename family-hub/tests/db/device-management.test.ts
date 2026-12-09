@@ -1,0 +1,61 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { addLogin, admin, newHousehold, pairDevice } from "./helpers";
+
+describe("device management", () => {
+  let h: Awaited<ReturnType<typeof newHousehold>>;
+  let adult: Awaited<ReturnType<typeof addLogin>>;
+  let kitchen: Awaited<ReturnType<typeof pairDevice>>;
+  let den: Awaited<ReturnType<typeof pairDevice>>;
+
+  beforeAll(async () => {
+    h = await newHousehold("devmgmt");
+    adult = await addLogin(h.owner.client, h.householdId, "adult");
+    kitchen = await pairDevice(h.owner.client, h.householdId, "test-Kitchen");
+    den = await pairDevice(h.owner.client, h.householdId, "test-Den");
+  });
+
+  it("stores reported telemetry within range; only the device itself can report", async () => {
+    const { data, error } = await kitchen.client.rpc("device_report", { p_state: {
+      platform: "android", osName: "Android", osVersion: "14", model: "onn. 11 Tablet Pro", appVersion: "1.0.0",
+      battery: 87.6, charging: true, volume: 140, muted: false, brightness: -5, audioOutput: "JBL Go 3 (Bluetooth)",
+      audioDevices: [{ name: "JBL Go 3", type: "bluetooth_a2dp", connected: true }], capabilities: { volume: true, brightness: true, deviceOwner: false },
+    } as never });
+    expect(error).toBeNull();
+    expect(data![0]!.revoked).toBe(false);
+    const { data: d } = await h.owner.client.from("devices").select("platform,model,battery_level,charging,volume_level,brightness,audio_output,capabilities").eq("id", kitchen.deviceId).single();
+    expect(d).toEqual({ platform: "android", model: "onn. 11 Tablet Pro", battery_level: 88, charging: true, volume_level: 100, brightness: 0, audio_output: "JBL Go 3 (Bluetooth)", capabilities: { volume: true, brightness: true, deviceOwner: false } });
+    expect((await h.owner.client.rpc("device_report", { p_state: {} as never })).error).not.toBeNull();
+  });
+
+  it("only administrators send commands; each device sees only its own; acks are idempotent", async () => {
+    expect((await adult.client.rpc("send_device_command", { p_device_ids: [kitchen.deviceId], p_kind: "mute" })).error).not.toBeNull();
+    const { data: n, error } = await h.owner.client.rpc("send_device_command", { p_device_ids: [kitchen.deviceId, den.deviceId], p_kind: "set_volume", p_payload: { level: 40 } as never });
+    expect(error).toBeNull();
+    expect(n).toBe(2);
+    const mine = (await kitchen.client.from("device_commands").select("id,device_id,kind,payload")).data!;
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toMatchObject({ device_id: kitchen.deviceId, kind: "set_volume", payload: { level: 40 } });
+    expect((await den.client.rpc("ack_device_command", { p_command_id: mine[0]!.id, p_status: "done" })).error).not.toBeNull(); // not den's
+    await kitchen.client.rpc("ack_device_command", { p_command_id: mine[0]!.id, p_status: "delivered" });
+    await kitchen.client.rpc("ack_device_command", { p_command_id: mine[0]!.id, p_status: "done", p_result: { volume: 40, muted: false } as never });
+    await kitchen.client.rpc("ack_device_command", { p_command_id: mine[0]!.id, p_status: "failed" }); // late replay ignored
+    const { data: row } = await h.owner.client.from("device_commands").select("status,result,delivered_at,completed_at").eq("id", mine[0]!.id).single();
+    expect(row).toMatchObject({ status: "done", result: { volume: 40, muted: false } });
+    expect(row!.completed_at).not.toBeNull();
+    // Cross-household devices are rejected.
+    const other = await newHousehold("devmgmt-other");
+    expect((await other.owner.client.rpc("send_device_command", { p_device_ids: [kitchen.deviceId], p_kind: "reload" })).error).not.toBeNull();
+    const audit = (await admin.from("audit_logs").select("action").eq("household_id", h.householdId).eq("action", "device.command")).data!;
+    expect(audit.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("policies: administrators write household defaults and device overrides; devices read their own", async () => {
+    expect((await h.owner.client.from("device_policies").upsert({ household_id: h.householdId, policy: { volume: { level: 30 } } as never })).error).toBeNull();
+    expect((await adult.client.from("device_policies").update({ policy: {} as never }).eq("household_id", h.householdId).select("household_id")).data).toEqual([]);
+    expect((await adult.client.from("devices").update({ policy: { volume: { level: 100 } } as never }).eq("id", kitchen.deviceId).select("id")).data).toEqual([]);
+    expect((await h.owner.client.from("devices").update({ policy: { volume: { level: 55 } } as never, room: "Kitchen" }).eq("id", kitchen.deviceId).select("id")).data).toHaveLength(1);
+    const { data } = await kitchen.client.rpc("device_report", { p_state: {} as never });
+    expect(data![0]!.policy).toEqual({ household: { volume: { level: 30 } }, device: { volume: { level: 55 } } });
+    expect((await kitchen.client.from("device_policies").select("policy").eq("household_id", h.householdId).single()).data).toEqual({ policy: { volume: { level: 30 } } });
+  });
+});

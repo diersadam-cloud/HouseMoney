@@ -130,6 +130,15 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Device management
+| Feature | Status | Notes |
+|---|---|---|
+| Admin-only Device management (Settings): pair, rename, room, revoke, reload | Tested | e2e `device-management.spec.ts`; DB `device-management.test.ts`. Adults can no longer open it by default (`devices:manage`). |
+| Reported status: online/offline, battery and charging, actual volume and mute, brightness, audio output and Bluetooth devices, OS, model, app version, last sync, capabilities | Tested (browser displays) | A browser can only report OS, version and (on some browsers) battery; the rest shows "Not reported". The Android app reports the rest; see the Android row. |
+| Remote commands with delivery and result: set volume, mute/unmute, brightness, wake, test sound, speak, reload, apply settings, exit kiosk | Tested (reload on a browser display) | Commands a device can't do come back "unsupported" with the reason; the UI disables controls the device doesn't report support for. |
+| Settings for all devices plus per-device settings (volume level/limits/night/schedule/announcement level, screen brightness/lock/always-on/night, kiosk, announcement voice/speed/chime/quiet hours), "Apply to all" | Tested | Policy merge and schedule maths unit-tested (`device-policy.test.ts`); e2e saves household defaults. |
+| Browser displays: night display as a dim, warm overlay | Tested | e2e. Real brightness needs the Android app. |
+
 ### House care (maintenance)
 | Feature | Status | Notes |
 |---|---|---|
