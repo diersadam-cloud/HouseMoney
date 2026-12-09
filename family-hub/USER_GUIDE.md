@@ -24,6 +24,9 @@ Wall displays keep a copy of the next week's calendar, today's chores and routin
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 
+## Babysitters and guests
+In **Settings → Guests & babysitters**, fill in the house info once: who to call, the Wi-Fi, bedtimes and anything worth knowing. Then create a **pass** for the babysitter, choose how long it works (3 hours to 7 days) and what it shows, and text them the link. They open it on their phone with no account. They see the contacts (tap to call), the kids' allergies and bedtimes, the Wi-Fi, today's and tomorrow's shared events, and meals. **Turn off** stops the link straight away. Private events are never shown. Anyone with the link can open it until it expires, so only send it to the person it's for.
+
 ## Pantry
 **Meals → Pantry** keeps track of what you have, in the pantry, fridge or freezer. Anything you tick off a grocery list is added automatically. When something runs out, tap **Running low** and it goes on the grocery list. **What can we make?** ranks your saved recipes by how many ingredients you already have and can add the missing ones to the list. Matching goes by ingredient names, so check before you start cooking.
 

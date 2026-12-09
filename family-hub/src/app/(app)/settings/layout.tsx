@@ -6,6 +6,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const items = [
     { href: "/settings", label: "Overview", show: true },
     { href: "/settings/notifications", label: "Notifications", show: !ctx.isDevice && Boolean(ctx.member?.user_id) },
+    { href: "/settings/guests", label: "Guests & babysitters", show: ctx.can("home", "edit") && !ctx.isDevice },
     { href: "/settings/household", label: "Household & look", show: ctx.can("settings", "manage") },
     { href: "/settings/calendars", label: "Calendars", show: ctx.can("calendar", "view") },
     { href: "/settings/dashboards", label: "Dashboards", show: ctx.can("dashboard", "manage") },

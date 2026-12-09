@@ -16,6 +16,7 @@ Family Hub has no public REST API. People interact through server components and
 | `POST /api/alexa` | Alexa (signed by Amazon) | Custom skill endpoint. Verified (certificate chain, signature, timestamp, skill id) before anything else; 400 otherwise, 503 if not configured. |
 | `POST /api/alexa/token` | client id/secret (HTTP Basic or body) | OAuth token endpoint (`authorization_code`, `refresh_token`). |
 | `GET /oauth/alexa/authorize` | signed-in person | Account-linking consent page; redirects back to Amazon with a single-use code. |
+| `GET /guest/[token]` | the link itself (no account) | Babysitter/guest page with the sections the pass allows; rate-limited per IP. |
 | `GET /api/export` | owner/admin (`settings:manage`), not a display | Household JSON export (attachment). Secrets are never included. |
 | `POST /auth/signout` | session; same-origin | Signs out and clears the profile cookie. |
 | `GET /auth/confirm` | email link | Supabase email confirmation (token hash). |
@@ -35,6 +36,7 @@ Family Hub has no public REST API. People interact through server components and
 - `modules/meals`: `saveRecipe` (replaces the ingredient list), `deleteRecipe`, `saveMeal`, `deleteMeal`, `addPlanToList`
 - `modules/intercom` (spoken): `sendSpoken`, `cancelSpoken`, `saveRule`, `setRuleActive`, `deleteRule`; display: `ackAnnouncement` (in `modules/devices`)
 - `modules/push`: `savePushSubscription`, `removePushSubscription`, `setPushCategories`, `sendTestPush` (once per 30 s)
+- `modules/house` (guests): `saveHouseInfo`, `createGuestPass` (returns the link once), `revokeGuestPass`
 - `modules/house`: `saveTask`, `completeTask`, `setTaskActive`, `deleteTask`
 - `modules/devices` (management): `setDeviceRoom`, `saveDevicePolicy` (device or household), `applyDeviceToAll`, `sendCommand`, `ackCommand` (display), `ackAnnouncement` (display), `authorizeKioskExit` (display; owner/admin PIN)
 - `modules/alexa`: `approveAlexa` (consent form), `revokeAlexa`

@@ -49,6 +49,8 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | announcement_deliveries | One per target device: queued → delivered → playing → played / skipped_quiet / failed / expired, with detail | target device and `intercom:view`; status via `ack_announcement` |
 | announcement_rules | Automatic announcements (bedtime, meal, chore, maintenance, event, custom), time or minutes before, weekdays, targets, priority | read `intercom:view`; write `intercom:manage` |
 | pantry_items | What's at home: name (unique per household, case-insensitive), amount, aisle, place, running low | read `meals:view`; write `meals:edit`; stocked by a trigger when grocery items are ticked; `add_to_grocery_list` RPC |
+| house_info | Emergency contacts, Wi-Fi, bedtimes per child, notes | read/write `home:edit` (adults) |
+| guest_passes | Babysitter/guest links: label, hashed token, chosen sections, expiry (≤7 days), revoked, use count | managers read (no token); created/revoked via RPC; viewed via `guest_pass_view` (service role, by token hash) |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)

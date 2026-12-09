@@ -637,6 +637,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guest_passes": {
+                  Row: {
+                    "created_at": string,"created_by_member": string | null,"expires_at": string,"household_id": string,"id": string,"include": NonNullable<Json>,"label": string,"last_used_at": string | null,"revoked_at": string | null,"token_hash": string,"use_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by_member"?: string | null,"expires_at": string,"household_id": string,"id"?: string,"include"?: NonNullable<Json>,"label": string,"last_used_at"?: string | null,"revoked_at"?: string | null,"token_hash": string,"use_count"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by_member"?: string | null,"expires_at"?: string,"household_id"?: string,"id"?: string,"include"?: NonNullable<Json>,"label"?: string,"last_used_at"?: string | null,"revoked_at"?: string | null,"token_hash"?: string,"use_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guest_passes_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "guest_passes_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"house_info": {
+                  Row: {
+                    "bedtimes": NonNullable<Json>,"emergency_contacts": NonNullable<Json>,"household_id": string,"notes": string | null,"updated_at": string,"wifi_name": string | null,"wifi_password": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bedtimes"?: NonNullable<Json>,"emergency_contacts"?: NonNullable<Json>,"household_id": string,"notes"?: string | null,"updated_at"?: string,"wifi_name"?: string | null,"wifi_password"?: string | null
+                  }
+                  Update: {
+                    "bedtimes"?: NonNullable<Json>,"emergency_contacts"?: NonNullable<Json>,"household_id"?: string,"notes"?: string | null,"updated_at"?: string,"wifi_name"?: string | null,"wifi_password"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "house_info_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: true
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"household_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"email": string | null,"expires_at": string,"household_id": string,"id": string,"member_id": string | null,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
@@ -1687,6 +1733,9 @@ isOneToOne: true
               "code": string,"expires_at": string
             }[]
                            },
+"create_guest_pass":
+{ Args: { "p_hours": number,"p_household_id": string,"p_include": Json,"p_label": string,"p_token_hash": string }; Returns: string
+                           },
 "create_household":
 { Args: { "p_name": string,"p_owner_color"?: string,"p_owner_name": string,"p_timezone": string }; Returns: string
                            },
@@ -1725,6 +1774,9 @@ isOneToOne: true
                            },
 "finish_sync_action":
 { Args: { "p_client_action_id": string,"p_result": string }; Returns: undefined
+                           },
+"guest_pass_view":
+{ Args: { "p_token_hash": string }; Returns: Json
                            },
 "intercom_rooms":
 { Args: { "p_household_id": string }; Returns: {
@@ -1772,6 +1824,9 @@ isOneToOne: true
                            },
 "revoke_device":
 { Args: { "p_device_id": string }; Returns: string
+                           },
+"revoke_guest_pass":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined

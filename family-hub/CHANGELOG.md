@@ -6,6 +6,7 @@
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
 - Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
+- Guests and babysitters: house info (contacts, Wi-Fi, bedtimes, notes) shared through a time-limited link with no account, showing only what you choose; turn it off any time.
 - Pantry: what's at home by place, automatic stocking from ticked-off groceries, "running low" back to the grocery list, and "What can we make?" from your recipes.
 - Simple kids' view: a big, picture-first home with only a child's own jobs, routines, points, rewards, day and dinner, and a shorter menu; automatic for children, adjustable per person.
 - Themes: one-tap presets and seasonal decorations (automatic by hemisphere or fixed).

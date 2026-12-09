@@ -120,6 +120,12 @@ Last updated: 2026-12-07.
 | Chores dashboard widget with Done buttons (works on profile-less displays) | Tested | e2e. |
 | Manual point adjustments, streaks, chore reminders | Not started | Reminders would use the job queue like calendar reminders. |
 
+### Guests and babysitters
+| Feature | Status | Notes |
+|---|---|---|
+| House info: emergency contacts, Wi-Fi, bedtimes, notes (adults only in the app) | Tested | DB `guest-passes.test.ts`; e2e `guests.spec.ts`. |
+| Guest pass: link that works without an account for 1 hour to 7 days, showing only the chosen sections (contacts with tap-to-call, kids with ages, allergies, diet and bedtimes, Wi-Fi, notes, today's and tomorrow's shared events and meals); turn off any time; open count | Tested | DB + e2e. Token stored only as a hash; private events never shown; creating and revoking are audited. |
+
 ### Pantry
 | Feature | Status | Notes |
 |---|---|---|

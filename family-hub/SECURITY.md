@@ -33,6 +33,10 @@ Assets: family schedules (including children's), locations, contact details, con
 - Cleanup jobs delete operational data only: old job rows, expired states and pairings, health and sync-run history, expired notifications.
 - Owners can export all household data at any time (`/api/export`).
 
+## Guest passes
+- A pass is a 192-bit random token shown once; only its SHA-256 hash is stored. The guest page hashes the link's token and asks a service-role function for that pass. It returns only the chosen sections, and nothing once the pass has expired (at most 7 days) or been turned off.
+- No private events, and no adults-only calendars. The page is rate-limited, not indexed, and creating or revoking a pass is audited. In the app, the Wi-Fi password and contacts are adults-only.
+
 ## Amazon Alexa
 - Every request to `/api/alexa` is verified as Amazon requires (certificate URL, chain to a trusted root, echo-api.amazon.com, signature over the raw body, timestamp within 150 s, skill id). There's no bypass, even in development.
 - Account linking uses single-use codes (5 min, bound to the redirect URI) and tokens stored as SHA-256 hashes; refresh tokens rotate; unlinking revokes all tokens. The token endpoint authenticates the client and is rate-limited.
