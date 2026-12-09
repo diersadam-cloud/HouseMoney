@@ -19,7 +19,7 @@ export async function GET() {
     return data ?? [];
   };
   try {
-    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan, routines, routineSteps, routineChecks, routineCompletions, maintenanceTasks, maintenanceLogs, pantryItems, houseInfo, pointAdjustments, allowanceSettings, allowanceLedger, smartEntities, documents] = await Promise.all([
+    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan, routines, routineSteps, routineChecks, routineCompletions, maintenanceTasks, maintenanceLogs, pantryItems, houseInfo, pointAdjustments, allowanceSettings, allowanceLedger, smartEntities, documents, photos] = await Promise.all([
       q("members"), q("calendars", "id,name,color,kind,visibility,owner_member_id,source,read_only,show_on_dashboard,created_at"), q("calendar_events"), q("event_exceptions"),
       q("event_members"), q("event_reminders"), q("dashboard_layouts"), q("dashboard_widgets"),
       q("devices", "id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,intercom_enabled,allow_dropin,last_seen_at,revoked_at,created_at"),
@@ -32,15 +32,16 @@ export async function GET() {
       q("pantry_items"), q("house_info"), q("point_adjustments"), q("allowance_settings"), q("allowance_ledger"),
       q("smart_entities", "id,entity_id,name,room,adults_only,position,last_state,state_updated_at,created_at"),
       q("documents", "id,title,category,visibility,item_name,purchased_on,expires_on,remind_days_before,notes,file_name,mime_type,size_bytes,created_by_member,created_at,updated_at"),
+      q("photos", "id,mime_type,size_bytes,caption,on_frame,uploaded_by_member,created_at"),
     ]);
     const body = {
       format: "family-hub-export", version: 1, exported_at: new Date().toISOString(),
-      note: "Secrets (OAuth tokens, feed URLs, PINs) are not exported; reconnect integrations after importing. Document files are in the separate files export (/api/export/files), named files/<document id>-<file name>.",
+      note: "Secrets (OAuth tokens, feed URLs, PINs) are not exported; reconnect integrations after importing. Document files are in the separate files export (/api/export/files), named files/<document id>-<file name>, and photos as photos/<photo id>.<ext>.",
       household: ctx.household, members, calendars, calendar_events: events, event_exceptions: exceptions, event_members: eventMembers, event_reminders: reminders,
       dashboard_layouts: layouts, dashboard_widgets: widgets, devices, integrations, role_permissions: rolePermissions, member_permissions: memberPermissions, notifications,
       intercom_messages: intercomMessages, intercom_replies: intercomReplies, intercom_calls: intercomCalls, lists, list_items: listItems, chores, chore_completions: choreCompletions, rewards, reward_redemptions: rewardRedemptions, recipes, recipe_ingredients: recipeIngredients, meal_plan_entries: mealPlan,
       routines, routine_steps: routineSteps, routine_step_checks: routineChecks, routine_completions: routineCompletions, maintenance_tasks: maintenanceTasks, maintenance_logs: maintenanceLogs,
-      pantry_items: pantryItems, house_info: houseInfo, point_adjustments: pointAdjustments, allowance_settings: allowanceSettings, allowance_ledger: allowanceLedger, smart_entities: smartEntities, documents,
+      pantry_items: pantryItems, house_info: houseInfo, point_adjustments: pointAdjustments, allowance_settings: allowanceSettings, allowance_ledger: allowanceLedger, smart_entities: smartEntities, documents, photos,
     };
     const name = `family-hub-export-${new Date().toISOString().slice(0, 10)}.json`;
     return new NextResponse(JSON.stringify(body, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "no-store" } });

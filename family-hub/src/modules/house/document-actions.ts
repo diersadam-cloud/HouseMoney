@@ -5,6 +5,7 @@ import { getContext } from "@/lib/session";
 import { createUserClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MAX_FILE_BYTES, safeFileName, sniffMime, storageKey } from "@/lib/documents/files";
+import { stripImageMetadata } from "@/lib/documents/strip-metadata";
 
 type Result<T = object> = { error?: string } & Partial<T>;
 const friendly = (m: string) => (/row-level|permission denied/i.test(m) ? "You don't have permission to do that." : m);
@@ -39,9 +40,12 @@ export async function saveDocument(documentId: string | null, form: FormData): P
   let upload: { bytes: Uint8Array; mime: NonNullable<ReturnType<typeof sniffMime>>; name: string } | null = null;
   if (file instanceof File && file.size > 0) {
     if (file.size > MAX_FILE_BYTES) return { error: "Files can be up to 20 MB." };
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const mime = sniffMime(bytes.subarray(0, 16));
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const mime = sniffMime(raw.subarray(0, 16));
     if (!mime) return { error: "Upload a PDF or a photo (JPEG, PNG or WebP)." };
+    // Photos of documents often carry the phone's location; remove it.
+    const bytes = mime === "application/pdf" ? raw : stripImageMetadata(raw, mime);
+    if (!bytes) return { error: "That photo couldn't be read." };
     upload = { bytes, mime, name: safeFileName(file.name, mime) };
   }
 

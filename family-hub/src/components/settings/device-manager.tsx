@@ -191,6 +191,10 @@ function DeviceDialog({ device, layouts, onDone }: { device: Device; layouts: La
             {time("sleepEnd", "Screen off until")}
           </div>
           <Checkbox label="Show today's events on the screensaver" checked={s.screensaverShowsEvents} onChange={(e) => set("screensaverShowsEvents", e.target.checked)} />
+          <div className="flex flex-wrap items-end gap-4">
+            <Checkbox label="Photo frame: show family photos instead of the clock" checked={s.screensaverPhotos} onChange={(e) => set("screensaverPhotos", e.target.checked)} />
+            <Field id="d-photosec" label="Seconds per photo">{(a) => <Input {...a} type="number" min={5} max={600} value={s.photoSeconds} onChange={(e) => set("photoSeconds", Number(e.target.value))} />}</Field>
+          </div>
           <Checkbox label="Keep the screen awake (where the browser allows it)" checked={s.keepAwake} onChange={(e) => set("keepAwake", e.target.checked)} />
           <Checkbox label="Shift content slightly over time to prevent burn-in" checked={s.burnInShift} onChange={(e) => set("burnInShift", e.target.checked)} />
         </fieldset>

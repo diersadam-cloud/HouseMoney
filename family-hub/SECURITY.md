@@ -39,6 +39,7 @@ Assets: family schedules (including children's), locations, contact details, con
 
 ## Files (documents)
 - The `household-files` bucket is private with no Storage policies for API roles, so browsers can't list, read or write it directly. Uploads go through a server action that checks permissions (RLS on `documents`), decides the type from the file's first bytes (PDF/JPEG/PNG/WebP only; SVG and HTML refused), and stores it under a random key, never the user's file name.
+- Photos (and photos attached to documents) are re-written without EXIF/GPS, XMP, IPTC, comments and PNG text chunks before they are stored. Photo rows are created only by the server after a successful upload, and photos are served by `/api/photos/<id>` after an RLS check.
 - Downloads go through `/api/documents/<id>`, which reads the row as the caller (RLS) before streaming the file with `nosniff`, a sandboxing CSP and `private, no-store`.
 
 ## Smart home (Home Assistant)

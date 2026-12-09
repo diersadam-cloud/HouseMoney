@@ -70,5 +70,9 @@ See DATABASE_SCHEMA.md → Key RPCs. All are `security definer` with `search_pat
 - `GET /api/export/files` — owners/admins: ZIP of every stored document file (`files/<document id>-<name>`).
 - Server actions: `saveDocument(id | null, FormData)` (fields + optional `file`), `deleteDocument(id)` in `src/modules/house/document-actions.ts`.
 
+## Photos
+- `GET /api/photos/<id>` — the photo, if the caller can see it (RLS); cached privately for a day (photos never change).
+- Server actions in `src/modules/photos/actions.ts`: `uploadPhotos(FormData photos[], caption)`, `updatePhoto(id, { caption, onFrame })`, `deletePhoto(id)`.
+
 ## Smart home
 Server actions in `src/modules/smarthome/actions.ts`: `connectHomeAssistant`, `listHaEntities`, `addSmartEntities`, `updateSmartEntity`, `removeSmartEntity`, `controlSmartEntity(id, op, value?)`, `checkHomeAssistant`.

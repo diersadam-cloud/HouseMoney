@@ -32,6 +32,10 @@ export default async function DisplayPage() {
     .filter((o) => (o.allDay ? o.startDate! <= dash.today && dash.today < o.endDate! : localDateKey(o.start, dash.tz) === dash.today && o.end > nowIso))
     .slice(0, 4);
   const intercom = ctx.can("intercom", "view") ? await loadIntercom(ctx) : null;
+  const settings = parseDeviceSettings(device?.settings);
+  const { data: framePhotos } = settings.screensaverPhotos && ctx.can("photos", "view")
+    ? await supabase.from("photos").select("id,caption").eq("household_id", ctx.household.id).eq("on_frame", true).order("created_at", { ascending: false }).limit(300)
+    : { data: [] };
   const shell = (
     <KioskShell
       householdId={ctx.household.id}
@@ -40,7 +44,8 @@ export default async function DisplayPage() {
       clock24h={dash.clock24h}
       isDevice={ctx.isDevice}
       deviceName={device?.name ?? null}
-      settings={parseDeviceSettings(device?.settings)}
+      settings={settings}
+      framePhotos={framePhotos ?? []}
       refreshRequestedAt={device?.refresh_requested_at ?? null}
       profiles={ctx.isDevice && device?.allow_profile_switching
         ? ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name, color: m.color, emoji: m.avatar_emoji, role: m.role, hasPin: (withPin ?? []).includes(m.id) }))

@@ -1357,6 +1357,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"photos": {
+                  Row: {
+                    "caption": string | null,"created_at": string,"file_path": string,"household_id": string,"id": string,"mime_type": string,"on_frame": boolean,"size_bytes": number,"uploaded_by_member": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string | null,"created_at"?: string,"file_path": string,"household_id": string,"id"?: string,"mime_type": string,"on_frame"?: boolean,"size_bytes": number,"uploaded_by_member"?: string | null
+                  }
+                  Update: {
+                    "caption"?: string | null,"created_at"?: string,"file_path"?: string,"household_id"?: string,"id"?: string,"mime_type"?: string,"on_frame"?: boolean,"size_bytes"?: number,"uploaded_by_member"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photos_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photos_uploaded_by_member_fkey"
+      columns: ["uploaded_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"point_adjustments": {
                   Row: {
                     "created_at": string,"created_by_member": string | null,"household_id": string,"id": string,"kind": string,"member_id": string,"points": number,"reason": string | null

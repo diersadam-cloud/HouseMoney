@@ -50,6 +50,8 @@ export function parseHouseholdSettings(raw: unknown): HouseholdSettings {
 export const deviceSettingsSchema = z.object({
   screensaverAfterMinutes: z.number().int().min(0).max(240).default(10), // 0 = off
   screensaverShowsEvents: z.boolean().default(false),
+  screensaverPhotos: z.boolean().default(false), // photo frame instead of the clock
+  photoSeconds: z.number().int().min(5).max(600).default(20),
   dimStart: hhmm.nullable().default("22:00"),
   dimEnd: hhmm.nullable().default("06:30"),
   dimLevel: z.number().min(0).max(0.9).default(0.6),

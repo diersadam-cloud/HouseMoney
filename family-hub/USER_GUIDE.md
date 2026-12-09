@@ -30,6 +30,9 @@ In **Settings → Guests & babysitters**, fill in the house info once: who to ca
 ## Documents and warranties
 **House care → Documents & warranties** keeps manuals, receipts, warranties and important papers in one place. Add a title, what it's for, the dates and, if you like, a PDF or a photo (up to 20 MB). Adults can mark a document *adults only*. Family Hub reminds adults before a warranty or document runs out (30 days by default). Deleting a document also deletes its file.
 
+## Photos and the photo frame
+**Photos** holds family pictures. Add several at once (JPEG, PNG or WebP). Family Hub removes the location and camera details before saving. Untick **On the photo frame** to keep a picture out of the slideshow. To turn a display into a photo frame when nobody is using it, open **Settings → Device management → Display settings** and tick **Photo frame**; choose how long each photo stays up.
+
 ## Smart home
 If your household uses Home Assistant, **Smart home** shows the lights, locks, thermostats and scenes an admin has chosen, grouped by room. Tap to turn things on or off, run a scene or nudge the thermostat. Children don't see devices marked adults only, and only adults can unlock a door or open a garage. If Home Assistant can't be reached, you'll see the last known state and the buttons are turned off.
 

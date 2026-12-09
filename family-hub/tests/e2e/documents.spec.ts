@@ -36,7 +36,7 @@ test("add a warranty with a PDF, open it, see the reminder, replace and delete",
   await dlg.getByRole("button", { name: "Save" }).click();
   await expect(dlg.getByText("Upload a PDF or a photo (JPEG, PNG or WebP).")).toBeVisible();
   // A real PNG replaces the PDF and the old object is removed.
-  const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082", "hex");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
   await dlg.getByLabel(/Replace file/).setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: png });
   await dlg.getByRole("button", { name: "Save" }).click();
   await expect(dlg).toBeHidden();

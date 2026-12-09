@@ -281,6 +281,16 @@ Last updated: 2026-12-07.
 | Delete with confirmation removes the file; audited | Tested | e2e. |
 | Owner export: details in the JSON export, files as a ZIP | Tested | e2e checks the ZIP contents byte for byte. |
 | Asset inventory (beyond "item" on a document) | Not started | |
+| Photos attached to documents have location and camera metadata removed | Tested | Unit `strip-metadata.test.ts`. |
+
+### Photos and photo frame
+| Feature | Status | Notes |
+|---|---|---|
+| Photos page: upload several at once (JPEG, PNG, WebP; 20 MB each), captions, choose which go on the frame, delete | Tested | e2e `photos.spec.ts`; DB `photos.test.ts` (rows only via the server; uploaders edit their own; `photos:delete` edits all). |
+| Location (EXIF/GPS), XMP, IPTC and text metadata removed before storing | Tested | Unit `strip-metadata.test.ts` (JPEG, PNG, WebP); e2e checks the stored bytes. |
+| Display photo-frame screensaver: per-display switch and seconds per photo; shuffled per display and day; captions; small clock; skips photos that fail and falls back to the clock (e.g. offline) | Tested | e2e with a fake clock on a paired display. |
+| Photos in the owner export (JSON details + ZIP files) | Tested | e2e. |
+| Albums, videos, shared phone albums (Google Photos/iCloud) | Not started | Would need provider APIs/credentials. |
 
 ## Phase 4 — Home Assistant
 ### Smart home (Home Assistant)

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { inWindow, type DeviceSettings } from "@/lib/settings";
 import { endProfileSession, startProfileSession } from "@/modules/devices/actions";
 import { cn } from "@/lib/utils";
+import { PhotoFrame } from "./photo-frame";
 
 interface Profile { id: string; name: string; color: string; emoji: string | null; role: string; hasPin: boolean }
 const ADULT = new Set(["owner", "admin", "adult"]);
@@ -33,6 +34,7 @@ function KioskInner(props: {
   screensaverEvents: { id: string; title: string; when: string; color: string }[]; children: React.ReactNode;
   intercom: { rooms: PanelRoom[]; people: PanelPerson[]; canSend: boolean } | null;
   birthdaysToday: BirthdayToday[]; today: string; season: Season | null;
+  framePhotos: { id: string; caption: string | null }[];
 }) {
   const { settings: s, tz } = props;
   const router = useRouter();
@@ -65,6 +67,8 @@ function KioskInner(props: {
     }
   }, [now, props.isDevice, s.briefingTime, tz]);
   const lastActivity = useRef(0);
+  const [frameFailed, setFrameFailed] = useState(false); // every photo failed (e.g. offline) → clock
+  const onFrameEmpty = useCallback(() => setFrameFailed(true), []);
 
   // Clock tick for dim/sleep windows and the screensaver.
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
@@ -162,7 +166,10 @@ function KioskInner(props: {
       {(idle || asleep) && (
         <button type="button" aria-label="Wake screen" onClick={() => { lastActivity.current = Date.now(); setIdle(false); }}
           className={cn("fixed inset-0 z-50 flex cursor-default flex-col items-center justify-center text-center", asleep ? "bg-black" : "bg-[#141311] text-[#f1ece3]")}>
-          {!asleep && (
+          {!asleep && s.screensaverPhotos && props.framePhotos.length > 0 && !frameFailed && (
+            <PhotoFrame photos={props.framePhotos} seconds={s.photoSeconds} time={time} date={date} seed={`${props.deviceName ?? "preview"}:${props.today}`} onEmpty={onFrameEmpty} />
+          )}
+          {!asleep && !(s.screensaverPhotos && props.framePhotos.length > 0 && !frameFailed) && (
             <div style={{ transform: `translate(${shift.x * 6}px, ${shift.y * 6}px)` }} className="transition-transform duration-[3000ms]">
               <p className="font-display text-[clamp(4rem,14vw,12rem)] leading-none tabular-nums">{time}</p>
               <p className="mt-4 text-2xl opacity-80">{date}</p>
