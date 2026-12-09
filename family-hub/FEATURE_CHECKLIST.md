@@ -130,6 +130,13 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Themes, seasons and night mode
+| Feature | Status | Notes |
+|---|---|---|
+| Theme presets (accent, background, mode in one tap) | Tested | e2e `themes.spec.ts`. |
+| Seasonal decorations: off, automatic (flipped south of the equator) or a fixed season; on Home and wall displays; still with reduced motion | Tested | Unit `seasons.test.ts`; e2e. |
+| Night mode for displays: dimmer, warm screen on a schedule (real brightness in the Android app; dim warm overlay in browsers) | Tested | See Device management. Dark mode on a schedule for the whole app exists in Household & look. |
+
 ### Amazon Echo (Alexa skill)
 | Feature | Status | Notes |
 |---|---|---|

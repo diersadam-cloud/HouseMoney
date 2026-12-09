@@ -8,6 +8,8 @@ import { KioskExit } from "./kiosk-exit";
 import { localMinutes, targetBrightness } from "@/lib/devices/policy";
 import { isNativeApp } from "@/lib/devices/native";
 import { BirthdayBanner, BirthdayTakeover, type BirthdayToday } from "@/components/celebrate/birthday";
+import { SeasonalDecor } from "@/components/brand/seasonal";
+import type { Season } from "@/lib/theme/seasons";
 import { IntercomPanel, type PanelPerson, type PanelRoom } from "@/components/intercom/intercom-panel";
 import { LiveRefresh } from "@/components/shell/live-refresh";
 import { MemberAvatar } from "@/components/ui/avatar";
@@ -30,7 +32,7 @@ function KioskInner(props: {
   settings: DeviceSettings; refreshRequestedAt: string | null; profiles: Profile[]; active: { id: string; name: string } | null;
   screensaverEvents: { id: string; title: string; when: string; color: string }[]; children: React.ReactNode;
   intercom: { rooms: PanelRoom[]; people: PanelPerson[]; canSend: boolean } | null;
-  birthdaysToday: BirthdayToday[]; today: string;
+  birthdaysToday: BirthdayToday[]; today: string; season: Season | null;
 }) {
   const { settings: s, tz } = props;
   const router = useRouter();
@@ -116,6 +118,7 @@ function KioskInner(props: {
       <div className="mx-auto max-w-[2200px] p-4 transition-transform duration-[3000ms] sm:p-6" style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}>
         <header className="mb-4 flex items-center gap-3">
           <p className="font-display text-2xl">{props.householdName}</p>
+          <SeasonalDecor season={props.season} large />
           {status === "offline" && <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning"><WifiOff className="h-4 w-4" />Offline — showing last update</span>}
           <BirthdayBanner people={props.birthdaysToday} />
           <span className="flex-1" />

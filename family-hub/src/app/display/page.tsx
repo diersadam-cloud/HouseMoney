@@ -4,8 +4,9 @@ import { loadDashboard } from "@/lib/dashboard/data";
 import { Widget } from "@/components/dashboard/widgets";
 import { DashboardGrid } from "@/components/dashboard/grid";
 import { KioskShell } from "@/components/kiosk/kiosk-shell";
-import { parseDeviceSettings } from "@/lib/settings";
 import { fmtTime, localDateKey } from "@/lib/format";
+import { activeSeason } from "@/lib/theme/seasons";
+import { parseDeviceSettings, parseHouseholdSettings } from "@/lib/settings";
 import { IntercomProvider } from "@/components/intercom/intercom-provider";
 import { loadIntercom } from "@/lib/intercom/directory";
 
@@ -47,6 +48,7 @@ export default async function DisplayPage() {
       active={ctx.isDevice && ctx.member ? { id: ctx.member.id, name: ctx.member.display_name } : null}
       intercom={intercom ? { rooms: intercom.rooms.filter((r) => r.id !== ctx.deviceId), canSend: ctx.can("intercom", "create"), people: ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name })) } : null}
       today={dash.today}
+      season={activeSeason(parseHouseholdSettings(ctx.household.settings).appearance.seasonal, dash.today, ctx.household.latitude)}
       birthdaysToday={dash.birthdays.filter((b) => b.daysAway === 0).map((b) => ({ id: b.member.id, name: b.member.display_name, color: b.member.color, emoji: b.member.avatar_emoji, turning: b.turning, pet: b.member.kind === "pet" }))}
       screensaverEvents={todays.map((o) => ({ id: `${o.eventId}:${o.start}`, title: o.title, when: o.allDay ? "All day" : fmtTime(o.start, dash.tz, dash.clock24h), color: o.color }))}
     >

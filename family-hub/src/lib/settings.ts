@@ -31,8 +31,9 @@ export const householdSettingsSchema = z.object({
       nightEnd: hhmm.default("06:30"),
       clock24h: z.boolean().default(false),
       weekStartsOn: z.union([z.literal(0), z.literal(1)]).default(0),
+      seasonal: z.enum(["off", "auto", "winter", "spring", "summer", "autumn"]).default("off"),
     })
-    .default({ mode: "light", accent: "#5f7254", background: "#f7f3ea", fontScale: 1, nightStart: "20:30", nightEnd: "06:30", clock24h: false, weekStartsOn: 0 }),
+    .default({ mode: "light", accent: "#5f7254", background: "#f7f3ea", fontScale: 1, nightStart: "20:30", nightEnd: "06:30", clock24h: false, weekStartsOn: 0, seasonal: "off" }),
   calendar: z
     .object({ defaultReminderMinutes: z.number().int().min(0).max(10080).nullable().default(30), dayStartHour: z.number().int().min(0).max(12).default(7), dayEndHour: z.number().int().min(12).max(24).default(21) })
     .default({ defaultReminderMinutes: 30, dayStartHour: 7, dayEndHour: 21 }),

@@ -143,3 +143,7 @@
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
 }
+
+@keyframes fh-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.fh-sway { display: inline-block; animation: fh-sway 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .fh-sway { animation: none; } }

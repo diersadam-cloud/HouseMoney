@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Checkbox } from "@/components/ui/field";
 import { Alert } from "@/components/ui/badge";
 import { saveBasics, saveLocation, saveSettings } from "@/modules/household/actions";
+import { THEME_PRESETS } from "@/lib/theme/seasons";
 import { ACCENTS, BACKGROUNDS, type HouseholdSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import type { Household } from "@/lib/session";
@@ -73,6 +74,15 @@ function Appearance({ settings }: { settings: HouseholdSettings }) {
       <h2 className="mb-4 text-xl">Look &amp; rhythms</h2>
       {msg && <Alert tone={msg.tone} className="mb-4">{msg.text}</Alert>}
       <div className="space-y-6">
+        <fieldset><legend className="mb-2 text-sm font-semibold">Themes</legend>
+          <div className="flex flex-wrap gap-2">{THEME_PRESETS.map((t) => (
+            <button key={t.name} type="button" aria-pressed={a.accent === t.accent && a.background === t.background && a.mode === t.mode}
+              onClick={() => { setA({ ...a, accent: t.accent, background: t.background, mode: t.mode }); preview("--accent", t.accent); preview("--bg", t.background); }}
+              className={cn("flex h-11 items-center gap-2 rounded-full border-2 pl-1.5 pr-3 text-sm", a.accent === t.accent && a.background === t.background && a.mode === t.mode ? "border-ink" : "border-line")}>
+              <span className="flex h-7 w-7 overflow-hidden rounded-full border border-line"><span className="w-1/2" style={{ backgroundColor: t.accent }} /><span className="w-1/2" style={{ backgroundColor: t.mode === "dark" ? "#1f1d1a" : t.background }} /></span>{t.name}
+            </button>
+          ))}</div>
+        </fieldset>
         <fieldset><legend className="mb-2 text-sm font-semibold">Accent</legend>
           <div className="flex flex-wrap gap-2">{ACCENTS.map((x) => <button key={x.value} type="button" aria-pressed={a.accent === x.value} onClick={() => { setA({ ...a, accent: x.value }); preview("--accent", x.value); }} className={cn("flex h-11 items-center gap-2 rounded-full border-2 pl-1.5 pr-3 text-sm", a.accent === x.value ? "border-ink" : "border-line")}><span className="h-7 w-7 rounded-full" style={{ backgroundColor: x.value }} />{x.name}</button>)}</div>
         </fieldset>
@@ -85,6 +95,7 @@ function Appearance({ settings }: { settings: HouseholdSettings }) {
             <Field id="ns" label="Night starts">{(p) => <Input {...p} type="time" value={a.nightStart} onChange={(e) => setA({ ...a, nightStart: e.target.value })} />}</Field>
             <Field id="ne" label="Night ends">{(p) => <Input {...p} type="time" value={a.nightEnd} onChange={(e) => setA({ ...a, nightEnd: e.target.value })} />}</Field>
           </>}
+          <Field id="season" label="Seasonal decorations" hint="Automatic follows the seasons where you live.">{(p) => <Select {...p} value={a.seasonal} onChange={(e) => setA({ ...a, seasonal: e.target.value as typeof a.seasonal })}><option value="off">Off</option><option value="auto">Automatic</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></Select>}</Field>
           <Field id="fs" label="Text size">{(p) => <Select {...p} value={a.fontScale} onChange={(e) => { setA({ ...a, fontScale: Number(e.target.value) }); preview("--font-scale", e.target.value); }}>{[0.9, 1, 1.1, 1.25, 1.4].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}</Select>}</Field>
           <Field id="ws" label="Week starts">{(p) => <Select {...p} value={a.weekStartsOn} onChange={(e) => setA({ ...a, weekStartsOn: Number(e.target.value) as 0 | 1 })}><option value={0}>Sunday</option><option value={1}>Monday</option></Select>}</Field>
           <Field id="qs" label="Quiet hours start">{(p) => <Input {...p} type="time" value={q.start} onChange={(e) => setQ({ ...q, start: e.target.value })} />}</Field>
