@@ -44,6 +44,8 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | smart_entities | Home Assistant entities chosen for the panel: entity id, domain, name, room, adults_only, position, last state and safe attributes | read `smarthome:view` (+ adult role when adults_only); write `integrations:manage`; state written by the server |
 | documents | Title, kind, visibility (household/adults), item, bought/ends dates, reminder lead time, notes; file path/name/type/size written only by the server | read `home:view` (+ adult role when adults-only); write `home:create/edit/delete`; `run_document_reminders()` (service role) |
 | photos | Stored photo (private bucket key, type, size), caption, on_frame, uploader | read `photos:view`; rows inserted only by the server; caption/on_frame by the uploader or `photos:delete`; delete likewise |
+| assistant_conversations / assistant_messages | Per-person chats; messages hold the exact API content (append-only), `pending` holds proposed actions awaiting a yes/no | read own only; written by the server |
+| assistant_usage | Per-household daily request count and token totals | read `settings:manage`; `assistant_take_request` / `assistant_add_tokens` (service role) |
 | reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
 | recipes / recipe_ingredients | Recipe title, notes, servings, link (http/https only); ingredients with amount, aisle and order (household set from the recipe) | read `meals:view`; create `meals:create`; edit `meals:edit`; delete `meals:delete` |
 | meal_plan_entries | Date, slot, recipe or free-text title, notes | read `meals:view`; add `meals:create`; change `meals:edit`; remove `meals:delete` or your own with `meals:edit` |

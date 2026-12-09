@@ -14,6 +14,11 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   WEATHER_PROVIDER: z.enum(["open-meteo", "none"]).default("open-meteo"),
   WEATHER_CONTACT: z.string().optional(),
+  // AI assistant (optional). Without ANTHROPIC_API_KEY the assistant page explains it isn't set up.
+  ANTHROPIC_API_KEY: z.string().optional(),
+  ASSISTANT_MODEL: z.string().default("claude-opus-5-5"),
+  ASSISTANT_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("medium"),
+  ASSISTANT_DAILY_REQUESTS: z.coerce.number().int().min(1).max(100000).default(150),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -33,3 +38,4 @@ export function env(): Env {
 
 export const googleConfigured = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export const isProduction = () => process.env.APP_ENV === "production";
+export const assistantConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);

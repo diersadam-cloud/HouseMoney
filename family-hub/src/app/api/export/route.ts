@@ -19,7 +19,7 @@ export async function GET() {
     return data ?? [];
   };
   try {
-    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan, routines, routineSteps, routineChecks, routineCompletions, maintenanceTasks, maintenanceLogs, pantryItems, houseInfo, pointAdjustments, allowanceSettings, allowanceLedger, smartEntities, documents, photos] = await Promise.all([
+    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan, routines, routineSteps, routineChecks, routineCompletions, maintenanceTasks, maintenanceLogs, pantryItems, houseInfo, pointAdjustments, allowanceSettings, allowanceLedger, smartEntities, documents, photos, assistantConversations, assistantMessages] = await Promise.all([
       q("members"), q("calendars", "id,name,color,kind,visibility,owner_member_id,source,read_only,show_on_dashboard,created_at"), q("calendar_events"), q("event_exceptions"),
       q("event_members"), q("event_reminders"), q("dashboard_layouts"), q("dashboard_widgets"),
       q("devices", "id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,intercom_enabled,allow_dropin,last_seen_at,revoked_at,created_at"),
@@ -33,6 +33,8 @@ export async function GET() {
       q("smart_entities", "id,entity_id,name,room,adults_only,position,last_state,state_updated_at,created_at"),
       q("documents", "id,title,category,visibility,item_name,purchased_on,expires_on,remind_days_before,notes,file_name,mime_type,size_bytes,created_by_member,created_at,updated_at"),
       q("photos", "id,mime_type,size_bytes,caption,on_frame,uploaded_by_member,created_at"),
+      // Assistant chats are private: RLS returns only the exporting person's own.
+      q("assistant_conversations", "id,member_id,title,created_at,updated_at"), q("assistant_messages", "id,conversation_id,role,content,created_at"),
     ]);
     const body = {
       format: "family-hub-export", version: 1, exported_at: new Date().toISOString(),
@@ -41,7 +43,7 @@ export async function GET() {
       dashboard_layouts: layouts, dashboard_widgets: widgets, devices, integrations, role_permissions: rolePermissions, member_permissions: memberPermissions, notifications,
       intercom_messages: intercomMessages, intercom_replies: intercomReplies, intercom_calls: intercomCalls, lists, list_items: listItems, chores, chore_completions: choreCompletions, rewards, reward_redemptions: rewardRedemptions, recipes, recipe_ingredients: recipeIngredients, meal_plan_entries: mealPlan,
       routines, routine_steps: routineSteps, routine_step_checks: routineChecks, routine_completions: routineCompletions, maintenance_tasks: maintenanceTasks, maintenance_logs: maintenanceLogs,
-      pantry_items: pantryItems, house_info: houseInfo, point_adjustments: pointAdjustments, allowance_settings: allowanceSettings, allowance_ledger: allowanceLedger, smart_entities: smartEntities, documents, photos,
+      pantry_items: pantryItems, house_info: houseInfo, point_adjustments: pointAdjustments, allowance_settings: allowanceSettings, allowance_ledger: allowanceLedger, smart_entities: smartEntities, documents, photos, assistant_conversations: assistantConversations, assistant_messages: assistantMessages,
     };
     const name = `family-hub-export-${new Date().toISOString().slice(0, 10)}.json`;
     return new NextResponse(JSON.stringify(body, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "no-store" } });

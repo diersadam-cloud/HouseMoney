@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 1 Foundation | Architecture, schema/RLS, auth, households, profiles, permissions, dashboard, calendar, Google Calendar + ICS, worker, devices/kiosk, PWA, docs, Docker, CI | **Implemented & tested** (live Google/weather verification blocked on credentials and network) |
-| 2 AI + family management | Intercom; lists; chores/routines/rewards; meals & groceries; Claude assistant (permission-aware tools over household data; natural-language event entry; daily briefings); Web Push notifications | **In progress**. Intercom, lists, chores and meals tested; the assistant waits for an API key. |
+| 2 AI + family management | Intercom; lists; chores/routines/rewards; meals & groceries; Claude assistant (permission-aware tools over household data; natural-language event entry; daily briefings); Web Push notifications | **Implemented**. Intercom, lists, chores, meals and push tested; the assistant is built and tested against a test double, live use waits for an API key. |
 | 3 Home maintenance | Assets & inventory, maintenance schedules (persistent jobs), warranties & documents (Storage), photo frame | Not started |
 | 4 Home Assistant & mail | HA (entities, scenes, presence), Gmail parsing of school/appointment mail into suggested events | HA panel tested against a test double (live blocked); Gmail parsing out of scope for now |
 | 5 Advanced integrations | Microsoft Graph, CalDAV, ICS export feeds, email/SMS delivery | Not started |

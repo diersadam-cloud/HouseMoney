@@ -37,6 +37,10 @@ Assets: family schedules (including children's), locations, contact details, con
 - A pass is a 192-bit random token shown once; only its SHA-256 hash is stored. The guest page hashes the link's token and asks a service-role function for that pass. It returns only the chosen sections, and nothing once the pass has expired (at most 7 days) or been turned off.
 - No private events, and no adults-only calendars. The page is rate-limited, not indexed, and creating or revoking a pass is audited. In the app, the Wi-Fi password and contacts are adults-only.
 
+## AI assistant
+- The API key is a server-only environment variable. Tools run as the signed-in person with RLS; there is no service-role access in tool code. Write tools never run without the person's explicit confirmation in the UI, which also limits prompt injection through household text (event titles, notes); the system prompt tells the model to treat tool results as data. Confirmed actions are audited.
+- Conversations are private to each person (RLS) and written only by the server. A per-household daily request cap bounds cost. Displays (and profiles without the `assistant` permission) can't use it.
+
 ## Voice
 - Commands run as the display or the signed-in profile, through RLS and the same permission checks as the screen. Private events are never read aloud; unlocking or opening by voice is refused.
 - Family Hub does not record audio. Speech-to-text is done by the browser or Android speech service, which may send audio to its provider; this is stated in the voice panel and the user guide. The Android app asks for the microphone permission only when Voice is first used.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- AI assistant (off until an Anthropic API key is configured): private chats that look up the calendar, meals, lists, chores, house jobs and documents as the signed-in person, and propose changes (list items, events, chores, announcements) that run only after a yes; daily cost cap, audit of confirmed actions, chats in the owner export.
 - Voice control on displays: push-to-talk (browser speech recognition, or Android's recognizer in the app) or typed commands for the calendar, dinner, lists, chores, announcements, smart home, timers and navigation; replies are spoken.
 - Photos and photo frame: upload family photos (location and camera metadata removed), captions, choose which appear on the frame; displays can show a shuffled photo-frame screensaver with a small clock. Photos are in the owner export.
 - Documents and warranties: upload PDFs and photos to a private store, kinds, items, dates, adults-only, expiry reminders, open/download through permission checks, and a ZIP export of all files.

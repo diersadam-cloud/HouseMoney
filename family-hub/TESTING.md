@@ -21,3 +21,9 @@ Current results (2026-12-07): unit **82/82**, database **92/92**, e2e **22/22**,
 
 ## CI
 `.github/workflows/family-hub.yml` runs lint, typecheck, unit, migrations from scratch, a type-drift check, DB tests, build, e2e and a worker smoke tick.
+
+## Known flaky test
+- `offline.spec.ts` waits up to 80 s for the display to notice it is offline. Under load late in a full run it failed once in eight full runs (passed on its own 3/3 and in the next full run). If it fails, rerun it alone before investigating.
+
+## Assistant test double
+- `assistant.spec.ts` needs the app started with `ANTHROPIC_API_KEY=test-key-for-local-double ANTHROPIC_BASE_URL=http://127.0.0.1:55990` (Playwright sets these when it starts the server). With a server started without them, the test skips itself.

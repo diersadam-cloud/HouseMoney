@@ -30,6 +30,9 @@ In **Settings → Guests & babysitters**, fill in the house info once: who to ca
 ## Documents and warranties
 **House care → Documents & warranties** keeps manuals, receipts, warranties and important papers in one place. Add a title, what it's for, the dates and, if you like, a PDF or a photo (up to 20 MB). Adults can mark a document *adults only*. Family Hub reminds adults before a warranty or document runs out (30 days by default). Deleting a document also deletes its file.
 
+## Assistant
+If your household has turned it on, **Assistant** answers questions about your family's week (*What's on this weekend? When does the dishwasher warranty end? What's left on the grocery list?*) and can make changes for you. Before it changes anything it shows **Should I go ahead?**; nothing happens until you tap **Yes, do it**. Your chats are private to you. What you type, and the household details it looks up to answer, are sent to Anthropic, the company that makes the AI model. Check important answers, especially dates and times.
+
 ## Voice on the wall display
 Tap **Voice** on a display, then **Tap and speak** (or type). Try: *what's on today*, *what's for dinner*, *add milk and eggs to the grocery list*, *what chores does Riley have*, *Riley finished feed the dog*, *announce dinner is ready*, *turn on the kitchen light*, *set a pasta timer for 12 minutes*, *show the calendar*. Family Hub answers out loud. Private events are never read out, and doors can't be unlocked by voice. Speech is turned into text by the tablet's browser or Android speech service, which may send the audio to its provider (for example Google); typing avoids that. Timers stay on that display.
 

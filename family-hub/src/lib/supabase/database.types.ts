@@ -207,6 +207,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"assistant_conversations": {
+                  Row: {
+                    "created_at": string,"household_id": string,"id": string,"member_id": string,"pending": Json | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"household_id": string,"id"?: string,"member_id": string,"pending"?: Json | null,"title"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"household_id"?: string,"id"?: string,"member_id"?: string,"pending"?: Json | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_conversations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assistant_conversations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assistant_messages": {
+                  Row: {
+                    "content": NonNullable<Json>,"conversation_id": string,"created_at": string,"household_id": string,"id": number,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"conversation_id": string,"created_at"?: string,"household_id": string,"id"?: never,"role": string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"conversation_id"?: string,"created_at"?: string,"household_id"?: string,"id"?: never,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "assistant_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assistant_messages_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assistant_usage": {
+                  Row: {
+                    "day": string,"household_id": string,"input_tokens": number,"output_tokens": number,"requests": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"household_id": string,"input_tokens"?: number,"output_tokens"?: number,"requests"?: number
+                  }
+                  Update: {
+                    "day"?: string,"household_id"?: string,"input_tokens"?: number,"output_tokens"?: number,"requests"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_usage_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_device_id": string | null,"actor_member_id": string | null,"actor_user_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity_id": string | null,"entity_type": string,"household_id": string | null,"id": number
@@ -1829,6 +1901,12 @@ isOneToOne: true
                            },
 "answer_intercom_call":
 { Args: { "p_answer": string,"p_call_id": string }; Returns: undefined
+                           },
+"assistant_add_tokens":
+{ Args: { "p_day": string,"p_household_id": string,"p_in": number,"p_out": number }; Returns: undefined
+                           },
+"assistant_take_request":
+{ Args: { "p_day": string,"p_household_id": string,"p_limit": number }; Returns: boolean
                            },
 "busy_blocks":
 { Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {

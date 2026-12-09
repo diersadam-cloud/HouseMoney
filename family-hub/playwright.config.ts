@@ -23,6 +23,8 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}/api/health`,
     reuseExistingServer: true,
     timeout: 120_000,
+    // The assistant e2e test talks to a scripted test double on this port (tests/fixtures/fake-anthropic.ts).
+    env: { ANTHROPIC_API_KEY: "test-key-for-local-double", ANTHROPIC_BASE_URL: "http://127.0.0.1:55990" },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /mobile\.spec\.ts/ },

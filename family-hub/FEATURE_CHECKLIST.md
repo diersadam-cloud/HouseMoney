@@ -292,6 +292,17 @@ Last updated: 2026-12-07.
 | Photos in the owner export (JSON details + ZIP files) | Tested | e2e. |
 | Albums, videos, shared phone albums (Google Photos/iCloud) | Not started | Would need provider APIs/credentials. |
 
+## AI assistant
+| Feature | Status | Notes |
+|---|---|---|
+| Chat page with recent chats; transcript kept per person (private) | Tested (test double) | e2e `assistant.spec.ts` against `tests/fixtures/fake-anthropic.ts`; DB `assistant.test.ts`. **No real model has been called** (no API key); live answer quality is unverified. |
+| Tools over household data as the signed-in person (calendar, meals, lists, chores, documents, house jobs) | Tested (double) | Runs under RLS; private events of others never visible. |
+| Changes need a yes: add list items, create events, mark chores done, announcements; decline tells the model; confirmed actions audited | Tested | Unit `assistant-loop.test.ts`; e2e (No, then Yes). Double-confirm guarded. |
+| Request settings: configurable model (default `claude-opus-5-5`) and effort, prompt caching, server-side refusal fallback, history replayed unchanged (thinking blocks kept) | Tested | Unit + e2e inspect the requests. |
+| Daily per-household request cap and token totals | Tested | DB test (atomic under concurrency). |
+| Off until the owner adds `ANTHROPIC_API_KEY`; page explains | Tested | Page shows the setup note without a key. |
+| Natural-language event entry from the calendar page, daily AI briefings | Not started | The assistant's `create_event` tool covers event entry from chat. |
+
 ## Voice control (wall display)
 | Feature | Status | Notes |
 |---|---|---|

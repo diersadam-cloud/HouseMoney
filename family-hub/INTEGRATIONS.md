@@ -10,6 +10,7 @@ Each integration reports honestly. Its status becomes `connected` only after a r
 | Intercom relay (STUN/TURN) | Optional; not configured. Same-network calls are tested | `NEXT_PUBLIC_ICE_SERVERS` (see below) |
 | Amazon Alexa (Echo) skill | Tested with signed test requests and a local linking flow; live use **blocked** | A free Amazon developer account (owner) and Family Hub at a public HTTPS address (needs your approval) |
 | Home Assistant (smart home) | Tested against a local test double; live verification **blocked** (no Home Assistant available here) | A Home Assistant install the Family Hub server can reach, and a long-lived access token (owner) |
+| AI assistant (Claude) | Tool loop, confirmations and storage tested against a scripted test double; live use **blocked** (no API key here) | An Anthropic API key from the owner (`ANTHROPIC_API_KEY`); usage is billed to that key |
 | Microsoft 365, CalDAV, Gmail | Not started | — |
 
 ## Google Calendar setup (owner)
@@ -44,7 +45,17 @@ NEXT_PUBLIC_ICE_SERVERS=[{"urls":"stun:stun.example.org:3478"},{"urls":"turn:tur
 
 Self-hosting `coturn` next to the app costs nothing extra. Hosted TURN services may charge. Choose one and approve it before it is added. A TURN credential placed here is visible to signed-in browsers, so use a credential limited to TURN, never a password used anywhere else. Live verification across networks is **blocked** until a relay is configured.
 
-## Home Assistant (owner/admin)
+## AI assistant (owner)
+The assistant is off until the server has an Anthropic API key. Adding one starts paid usage on that key, so only the owner should decide to.
+1. Create an API key in the Claude Console (console.anthropic.com → API keys). Set a monthly spend limit there.
+2. Put it in the server's environment as `ANTHROPIC_API_KEY` (never in a `NEXT_PUBLIC_` variable) and restart the app.
+3. Optional: `ASSISTANT_MODEL` (default `claude-opus-5-5`), `ASSISTANT_EFFORT` (default `medium`; `low` is cheaper and faster for simple questions), `ASSISTANT_DAILY_REQUESTS` (default 150 model requests per household per day).
+
+How it works: `src/lib/assistant/loop.ts` runs a manual Messages API tool loop. Read tools (calendar, meals, lists, chores, documents, house jobs) run straight away as the signed-in person, so RLS and permissions apply. Write tools (add list items, create event, mark a chore, announce) stop the loop and the app asks *Should I go ahead?*; nothing changes without a yes, and confirmed actions are audited. Requests use adaptive thinking at the configured effort, prompt caching, and the server-side refusal fallback (`fallbacks: "default"`). Conversations are stored verbatim (append-only) per person and are private to them. Each model request counts against the household's daily cap (`assistant_usage`, visible to admins).
+
+Privacy: messages and the household details the tools return are sent to Anthropic to generate replies. Displays can't use the assistant.
+
+
 1. In Home Assistant, open your profile → **Security** → **Long-lived access tokens** → **Create token**. Copy it.
 2. In Family Hub, open **Smart home** → **Set up**. Enter the address *as the Family Hub server reaches it* (for example `http://homeassistant.local:8123` or `http://192.168.1.20:8123`) and paste the token. Family Hub calls `GET /api/` and saves nothing unless Home Assistant answers `API running.`
 3. **Add devices** lists every entity; choose the ones the family should see. Lights, switches, fans, scenes, scripts, locks, covers, thermostats, media players and sensors are supported. Locks and covers start as adults only.
