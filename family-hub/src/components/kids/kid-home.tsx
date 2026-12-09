@@ -4,7 +4,7 @@ import type { DashboardData } from "@/lib/dashboard/data";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { ChoreCard, RewardsShelf } from "@/components/chores/board";
 import { RoutineCard } from "@/components/chores/routines";
-import { fmtTime, localDateKey } from "@/lib/format";
+import { fmtTime, formatMoney, localDateKey } from "@/lib/format";
 
 /** Big, picture-first home for children: only their own chores, routines, points, day and dinner. */
 export function KidHome({ ctx, d }: { ctx: AppContext; d: DashboardData }) {
@@ -30,6 +30,9 @@ export function KidHome({ ctx, d }: { ctx: AppContext; d: DashboardData }) {
             <Star className="mx-auto h-8 w-8 text-warm" />
             <p className="font-display text-4xl">{person.balance}</p>
             <p className="text-sm text-muted">points{person.streak > 1 ? ` · 🔥 ${person.streak} days` : ""}</p>
+            {(person.money !== 0 || person.minutes !== 0) && (
+              <p className="mt-1 text-sm" data-testid="kid-allowance">💰 {formatMoney(person.money, b!.allowance.currency)} · 📺 {person.minutes} min</p>
+            )}
           </div>
         )}
       </header>

@@ -38,6 +38,9 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | chores | Title, emoji, points, assignee (null = anyone), `frequency` once/daily/weekly/monthly, `weekdays`, `start_date`, `requires_approval`, `active` | read `chores:view`; insert/update `chores:create`; delete `chores:delete` |
 | chore_completions | Who did which chore on which local date, status pending/approved/rejected, points snapshot, marked by member/device, reviewer. One live row per chore per day | read `chores:view`; writes only through RPCs |
 | rewards | Title, emoji, cost, active | read `chores:view`; write `chores:manage` |
+| point_adjustments | Bonus/penalty/conversion points (±) with reason | read `chores:view`; writes only through RPCs |
+| allowance_settings | Per household: money_per_point, minutes_per_point (null = off) | read `chores:view`; write `chores:manage` |
+| allowance_ledger | Money (currency units) and screen time (minutes) credits/debits, points converted, note | read `chores:view`; writes only through RPCs |
 | reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
 | recipes / recipe_ingredients | Recipe title, notes, servings, link (http/https only); ingredients with amount, aisle and order (household set from the recipe) | read `meals:view`; create `meals:create`; edit `meals:edit`; delete `meals:delete` |
 | meal_plan_entries | Date, slot, recipe or free-text title, notes | read `meals:view`; add `meals:create`; change `meals:edit`; remove `meals:delete` or your own with `meals:edit` |
@@ -70,6 +73,8 @@ Chores RPCs: `complete_chore(chore, date?, member?)` (permission, due-date and w
 Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`, `lists:edit` and a visible, unarchived list in the household; up to 31 days; returns the number of items added (`source = meals:<from>..<to>`).
 
 `check_routine_step(step, checked)` ticks/unticks today (the routine's person, a manager or a profile-less display), awards or removes the bonus under an advisory lock. `chore_points` now includes routine bonuses.
+
+Allowance RPCs (all need `chores:manage` and an acting member): `adjust_points(member, points, reason)`, `convert_points(member, points, kind)` (rate from `allowance_settings`, balance check under the per-person advisory lock, writes a negative `conversion` adjustment plus a ledger credit, returns the amount), `record_allowance(member, kind, amount, note)`. `chore_points` counts positive adjustments as earned and negative ones as spent.
 
 `save_push_subscription` (moves an endpoint to whoever signs in on that browser), `send_test_notification` (rate-limited). `app.member_has_permission(member, module, action)` resolves another member's permission the same way as `app.has_permission`.
 

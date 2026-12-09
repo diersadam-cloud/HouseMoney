@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- Allowance and screen time: bonus/penalty points with a reason, household conversion rates, turning points into pocket money or screen minutes, recording payouts and screen time used, per-person balances and history on the Chores page and the kids' home.
 - Intercom: paired displays act as rooms. Send announcements (everyone, rooms or people; urgent; chime; read aloud on displays) with quick replies; make live peer-to-peer audio calls to a room; optional adults-only drop in per display. Intercom page, kiosk Intercom button, app-wide receiver, per-display intercom settings, worker expiry of stale calls and 30-day retention, intercom data in the export.
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.

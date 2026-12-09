@@ -77,6 +77,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"allowance_ledger": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by_member": string | null,"household_id": string,"id": string,"kind": string,"member_id": string,"note": string | null,"points": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by_member"?: string | null,"household_id": string,"id"?: string,"kind": string,"member_id": string,"note"?: string | null,"points"?: number | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by_member"?: string | null,"household_id"?: string,"id"?: string,"kind"?: string,"member_id"?: string,"note"?: string | null,"points"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "allowance_ledger_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "allowance_ledger_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "allowance_ledger_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"allowance_settings": {
+                  Row: {
+                    "household_id": string,"minutes_per_point": number | null,"money_per_point": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "household_id": string,"minutes_per_point"?: number | null,"money_per_point"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "household_id"?: string,"minutes_per_point"?: number | null,"money_per_point"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "allowance_settings_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: true
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"announcement_deliveries": {
                   Row: {
                     "announcement_id": string,"detail": string | null,"device_id": string,"household_id": string,"id": string,"status": string,"updated_at": string
@@ -1279,6 +1331,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"point_adjustments": {
+                  Row: {
+                    "created_at": string,"created_by_member": string | null,"household_id": string,"id": string,"kind": string,"member_id": string,"points": number,"reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by_member"?: string | null,"household_id": string,"id"?: string,"kind": string,"member_id": string,"points": number,"reason"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by_member"?: string | null,"household_id"?: string,"id"?: string,"kind"?: string,"member_id"?: string,"points"?: number,"reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "point_adjustments_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "point_adjustments_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "point_adjustments_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profile_sessions": {
                   Row: {
                     "created_at": string,"device_id": string,"ended_at": string | null,"expires_at": string,"id": string,"member_id": string,"token_hash": string
@@ -1636,6 +1720,9 @@ isOneToOne: true
 "add_to_grocery_list":
 { Args: { "p_household_id": string,"p_list_id": string,"p_mark_low"?: boolean,"p_names": (string)[] }; Returns: number
                            },
+"adjust_points":
+{ Args: { "p_member_id": string,"p_points": number,"p_reason": string }; Returns: undefined
+                           },
 "alexa_add_list_item":
 { Args: { "p_item": string,"p_list_name": string,"p_member_id": string }; Returns: string
                            },
@@ -1728,6 +1815,9 @@ isOneToOne: true
 "complete_onboarding":
 { Args: { "p_household_id": string }; Returns: undefined
                            },
+"convert_points":
+{ Args: { "p_kind": string,"p_member_id": string,"p_points": number }; Returns: number
+                           },
 "create_device_pairing":
 { Args: { "p_device_name": string,"p_household_id": string,"p_layout_id"?: string }; Returns: {
               "code": string,"expires_at": string
@@ -1803,6 +1893,9 @@ isOneToOne: true
                            },
 "pairing_code_valid":
 { Args: { "p_code": string }; Returns: boolean
+                           },
+"record_allowance":
+{ Args: { "p_amount": number,"p_kind": string,"p_member_id": string,"p_note": string }; Returns: undefined
                            },
 "reply_intercom_message":
 { Args: { "p_message_id": string,"p_reply": string }; Returns: undefined

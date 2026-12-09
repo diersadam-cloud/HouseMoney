@@ -126,6 +126,14 @@ Last updated: 2026-12-07.
 | House info: emergency contacts, Wi-Fi, bedtimes, notes (adults only in the app) | Tested | DB `guest-passes.test.ts`; e2e `guests.spec.ts`. |
 | Guest pass: link that works without an account for 1 hour to 7 days, showing only the chosen sections (contacts with tap-to-call, kids with ages, allergies, diet and bedtimes, Wi-Fi, notes, today's and tomorrow's shared events and meals); turn off any time; open count | Tested | DB + e2e. Token stored only as a hash; private events never shown; creating and revoking are audited. |
 
+### Allowance and screen time
+| Feature | Status | Notes |
+|---|---|---|
+| Bonus and penalty points with a reason (managers) | Tested | DB `allowance.test.ts`; e2e `allowance.spec.ts`. Counted in `chore_points`. |
+| Conversion rates (money per point, minutes per point; empty = off) and turning points into pocket money or screen minutes | Tested | DB + e2e. Balance checked under a per-person advisory lock; rounding to cents. |
+| Ledger: record money paid out and screen time used; per-person money and minutes balances; history | Tested | DB + e2e. Ledger is read-only to everyone except through RPCs; balances shown on the kids' home. |
+| Screen time is a record only; Family Hub does not limit device or app usage | By design | Enforcing screen time would need each device's own parental controls. |
+
 ### Pantry
 | Feature | Status | Notes |
 |---|---|---|

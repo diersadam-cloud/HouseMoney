@@ -12,3 +12,6 @@ export function localDateKey(d: Date | string, tz: string) {
 export function timeRange(start: string, end: string, tz: string, h24 = false) {
   return `${fmtTime(start, tz, h24)} – ${fmtTime(end, tz, h24)}`;
 }
+
+/** Money in the household currency (ISO 4217), e.g. "$1.50". */
+export const formatMoney = (n: number, currency: string) => new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);

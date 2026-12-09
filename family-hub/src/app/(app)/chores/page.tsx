@@ -8,6 +8,7 @@ import { MemberAvatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Approvals, RewardsShelf, TodayBoard } from "@/components/chores/board";
 import { RoutinesBoard } from "@/components/chores/routines";
+import { AllowancePanel } from "@/components/chores/allowance";
 
 export const metadata = { title: "Chores" };
 
@@ -47,13 +48,18 @@ export default async function ChoresPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted">Points to spend: approved chores minus rewards given or waiting.</p>
+          <p className="mt-3 text-xs text-muted">Points to spend: approved chores, routines and bonuses, minus rewards, penalties and conversions.</p>
         </Card>
         <Card className={viewer.canManage ? "p-5 sm:p-6" : "p-5 sm:p-6 lg:col-span-2"}>
           <h2 className="mb-3 font-display text-xl">Rewards</h2>
           <RewardsShelf board={board} viewer={viewer} />
         </Card>
       </div>
+      <Card className="mt-6 p-5 sm:p-6">
+        <h2 className="mb-1 font-display text-xl">Allowance &amp; screen time</h2>
+        <p className="mb-4 text-sm text-muted">Turn points into pocket money or screen minutes, and keep track of what has been paid out or used.</p>
+        <AllowancePanel board={board} canManage={viewer.canManage} />
+      </Card>
     </>
   );
 }

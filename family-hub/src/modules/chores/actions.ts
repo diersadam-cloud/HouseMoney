@@ -214,3 +214,57 @@ export async function checkStep(stepId: string, checked: boolean): Promise<Resul
   refresh();
   return { completed: Boolean(data) };
 }
+
+const rateSchema = z.object({
+  moneyPerPoint: z.union([z.literal(""), z.coerce.number().min(0).max(1000)]).transform((v) => (v === "" ? null : v)),
+  minutesPerPoint: z.union([z.literal(""), z.coerce.number().min(0).max(1440)]).transform((v) => (v === "" ? null : v)),
+});
+
+/** Conversion rates: how much money / how many screen-time minutes one point is worth. Empty turns that conversion off. */
+export async function saveAllowanceRates(input: unknown): Promise<Result> {
+  const ctx = await getContext();
+  if (!ctx?.can("chores", "manage")) return { error: "You don't have permission to change allowance rates." };
+  const v = rateSchema.safeParse(input);
+  if (!v.success) return { error: "Rates must be numbers (money up to 1000 per point, minutes up to 1440)." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.from("allowance_settings")
+    .upsert({ household_id: ctx.household.id, money_per_point: v.data.moneyPerPoint, minutes_per_point: v.data.minutesPerPoint });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return {};
+}
+
+export async function adjustPoints(memberId: string, points: number, reason: string): Promise<Result> {
+  const p = z.object({ memberId: uuid, points: z.number().int().min(-100000).max(100000).refine((n) => n !== 0, "Enter a number of points"), reason: z.string().trim().min(1, "Give a reason").max(200) })
+    .safeParse({ memberId, points, reason });
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Check the adjustment." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("adjust_points", { p_member_id: memberId, p_points: points, p_reason: p.data.reason });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return {};
+}
+
+const kindSchema = z.enum(["money", "screen_time"]);
+
+export async function convertPoints(memberId: string, points: number, kind: string): Promise<Result<{ amount: number }>> {
+  const p = z.object({ memberId: uuid, points: z.number().int().min(1, "Convert at least 1 point").max(100000), kind: kindSchema }).safeParse({ memberId, points, kind });
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Check the conversion." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("convert_points", { p_member_id: memberId, p_points: points, p_kind: p.data.kind });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return { amount: Number(data) };
+}
+
+/** Records money paid out / screen time used (negative) or added directly (positive). */
+export async function recordAllowance(memberId: string, kind: string, amount: number, note: string): Promise<Result> {
+  const p = z.object({ memberId: uuid, kind: kindSchema, amount: z.number().finite().refine((n) => n !== 0 && Math.abs(n) <= 1000000, "Enter an amount"), note: z.string().trim().max(200) })
+    .safeParse({ memberId, kind, amount, note });
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Check the entry." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("record_allowance", { p_member_id: memberId, p_kind: p.data.kind, p_amount: Math.round(amount * 100) / 100, p_note: p.data.note });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return {};
+}
