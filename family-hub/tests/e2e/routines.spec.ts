@@ -27,8 +27,11 @@ test("a kid ticks off a picture routine on the display and earns the bonus", asy
   }
   await expect(routine.getByRole("status")).toHaveText(/All done! \+4 points/);
 
-  await page.goto("/chores");
-  await expect(page.getByTestId("points").getByText("4")).toBeVisible();
+  // "All done" shows immediately; the last tick may still be saving, so wait for the server's total.
+  await expect(async () => {
+    await page.goto("/chores");
+    await expect(page.getByTestId("points").getByText("4")).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   expect(consoleErrors).toEqual([]);
   await context.close();
 });

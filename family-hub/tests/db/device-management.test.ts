@@ -82,3 +82,15 @@ describe("speaker watch", () => {
     expect((await admin.from("devices").select("audio_mismatch_since").eq("id", d.deviceId).single()).data!.audio_mismatch_since).toBeNull();
   });
 });
+
+describe("offline sync de-duplication", () => {
+  it("claims each offline action id once per device", async () => {
+    const h = await newHousehold("offsync");
+    const d = await pairDevice(h.owner.client, h.householdId, "test-Hall");
+    const other = await pairDevice(h.owner.client, h.householdId, "test-Den");
+    expect((await d.client.rpc("claim_sync_action", { p_client_action_id: "action-0001", p_kind: "chore_done" })).data).toBe(true);
+    expect((await d.client.rpc("claim_sync_action", { p_client_action_id: "action-0001", p_kind: "chore_done" })).data).toBe(false);
+    expect((await other.client.rpc("claim_sync_action", { p_client_action_id: "action-0001", p_kind: "chore_done" })).data).toBe(true); // per device
+    expect((await h.owner.client.rpc("claim_sync_action", { p_client_action_id: "action-0002", p_kind: "x" })).error).not.toBeNull(); // people can't
+  });
+});

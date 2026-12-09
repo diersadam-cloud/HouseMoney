@@ -6,6 +6,8 @@ import { DEFAULT_POLICY, clamp, localMinutes, targetBrightness, targetVolume, ty
 import { isNativeApp, nativeDevice, readState } from "@/lib/devices/native";
 import { speakAnnouncement } from "@/lib/devices/speaker";
 import { AnnouncementBanner, useAnnouncementPlayer, type Delivery } from "./announcement-player";
+import { OfflineMode } from "./offline-mode";
+import { useRouter } from "next/navigation";
 
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 const POLICY_KEY = "fh-device-policy";
@@ -26,6 +28,7 @@ const readCached = (): DevicePolicy => {
  */
 export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; refreshRequestedAt: string | null; children: React.ReactNode }) {
   const [state, setState] = useState<AgentState>({ policy: DEFAULT_POLICY, deviceId: null, lastSyncAt: null, online: true });
+  const router = useRouter();
   const refreshSeen = useRef(refreshRequestedAt);
   const lastSync = useRef<string | null>(null);
   const beatRef = useRef<() => Promise<void>>(async () => {});
@@ -148,5 +151,5 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
     return () => clearInterval(t);
   }, [state.policy, tz]);
 
-  return <AgentContext.Provider value={state}>{children}<AnnouncementBanner current={player.current} /></AgentContext.Provider>;
+  return <AgentContext.Provider value={state}>{children}<AnnouncementBanner current={player.current} /><OfflineMode onBackOnline={() => router.refresh()} /></AgentContext.Provider>;
 }

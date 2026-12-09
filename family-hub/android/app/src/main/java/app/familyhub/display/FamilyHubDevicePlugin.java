@@ -356,6 +356,24 @@ public class FamilyHubDevicePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Small key/value store shared by the web display and the built-in offline page. */
+    @PluginMethod
+    public void storeGet(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null || !key.startsWith("fh-") && !key.equals("serverUrl")) { call.reject("invalid key"); return; }
+        JSObject r = new JSObject();
+        r.put("value", getContext().getSharedPreferences("fh_offline", Context.MODE_PRIVATE).getString(key, null));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void storeSet(PluginCall call) {
+        String key = call.getString("key"), value = call.getString("value");
+        if (key == null || value == null || (!key.startsWith("fh-") && !key.equals("serverUrl")) || value.length() > 2_000_000) { call.reject("invalid"); return; }
+        getContext().getSharedPreferences("fh_offline", Context.MODE_PRIVATE).edit().putString(key, value).apply();
+        call.resolve();
+    }
+
     /** Leaves kiosk mode for 30 minutes (admin-authorised in the web app or by a remote command). */
     @PluginMethod
     public void exitKiosk(PluginCall call) {

@@ -18,8 +18,24 @@
   <h1>Family Hub</h1>
   <p id="msg">Connecting to your Family Hub…</p>
 </main>
+<script src="offline-display.js"></script>
 <script>
-  setTimeout(() => location.reload(), 15000);
+  // Shown by the Android app when the Family Hub server can't be reached. If the display
+  // saved a snapshot while online, it keeps working from it; otherwise it just retries.
+  (function () {
+    var plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FamilyHubDevice;
+    function backOnline() {
+      if (!plugin) return location.reload();
+      plugin.storeGet({ key: "serverUrl" }).then(function (r) {
+        if (!r || !r.value) return location.reload();
+        fetch(r.value + "/api/health", { cache: "no-store" }).then(function (res) { if (res.ok) location.replace(r.value + "/display"); }).catch(function () {});
+      });
+    }
+    if (window.FamilyHubOffline && plugin) {
+      document.querySelector("main").remove();
+      window.FamilyHubOffline.mount(document.body, { plugin: plugin, onOnlineCheck: backOnline });
+    } else setTimeout(function () { location.reload(); }, 15000);
+  })();
 </script>
 </body>
 </html>

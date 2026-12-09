@@ -19,3 +19,4 @@ supabase/signing_keys.json
 .demo-staff.json
 .backups/
 .worker-state/
+capacitor-shell/offline-display.js

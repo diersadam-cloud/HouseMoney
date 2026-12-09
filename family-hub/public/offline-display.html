@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Family Hub (offline)</title></head>
+<body>
+<script src="/offline-display.js"></script>
+<script>
+  // Served by the service worker when a display opens without network. Returns to the live display when the server answers.
+  FamilyHubOffline.mount(document.body, {
+    onOnlineCheck: function () { fetch("/api/health", { cache: "no-store" }).then(function (r) { if (r.ok) location.replace("/display"); }).catch(function () {}); },
+  });
+</script>
+</body>
+</html>

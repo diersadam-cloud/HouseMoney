@@ -6,6 +6,7 @@
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
 - Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
+- Offline displays: a saved snapshot keeps the calendar, chores, routines, meals, house jobs, reminders and scheduled announcements working without internet; changes made offline sync once when the connection returns.
 - Android app for wall tablets (Capacitor + native plugin): remote volume/mute/limits/schedules with a volume guard, brightness, wake, keep-on, text-to-speech with temporary volume and restore, battery/audio/Bluetooth reporting, kiosk mode (screen pinning, or full lock as Device Owner), boot launch, crash recovery, admin-PIN exit and unenrollment. CI builds the APK. Not yet verified on hardware.
 - Preferred-speaker watch: administrators are alerted when a tablet plays through the wrong output for 15 minutes.
 - Spoken announcements: text-to-speech to all tablets, rooms or single devices, now or scheduled, with priority, voice, speed, chime, temporary volume, quiet hours, duplicate protection and per-device playback status; automatic announcements for bedtime, meals, chores, house jobs and upcoming events.
@@ -19,6 +20,7 @@
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).
 - Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Chores: unit `chores-schedule.test.ts` (5), DB `chores.test.ts` (8, incl. SQL/TS schedule parity), e2e `chores.spec.ts`. Meals: unit `allergies.test.ts` and `meals-week.test.ts`, DB `meals.test.ts` (4), e2e `meals.spec.ts`; the phone test now checks every module page for sideways overflow. Totals: 62 unit, 64 database, 8 end-to-end.
 ### Fixed
+- Displays no longer try to refresh while offline (which replaced the screen with an error page).
 - Pairing rate limits now count only wrong or expired codes, so pairing many displays doesn't lock you out.
 - A display that has just restarted applies its latest settings (such as quiet hours) before playing queued announcements.
 - The briefing's Read aloud button no longer causes a server/browser mismatch when the page loads.

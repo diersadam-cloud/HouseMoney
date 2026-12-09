@@ -9,7 +9,7 @@ import { speakAnnouncement } from "@/lib/devices/speaker";
 import { cn } from "@/lib/utils";
 
 export interface Delivery {
-  id: string; status: string;
+  id: string; status: string; announcement_id?: string;
   announcements: { text: string; priority: "low" | "normal" | "high" | "urgent"; voice: string | null; rate: number | null; chime: boolean | null; volume: number | null; expires_at: string } | null;
 }
 const PLAYED_KEY = "fh-announcements-played";
@@ -34,6 +34,8 @@ export function useAnnouncementPlayer(deviceId: string | null, policy: DevicePol
         localStorage.setItem(PLAYED_KEY, JSON.stringify([...seen].slice(-300)));
         const a = d.announcements, p = policyRef.current;
         await ackAnnouncement(d.id, "delivered");
+        const offlinePlayed = d.announcement_id ? (JSON.parse(localStorage.getItem("fh-played-announcements") ?? "{}") as Record<string, string>)[d.announcement_id] : undefined;
+        if (offlinePlayed) { await ackAnnouncement(d.id, "played", `Played while offline at ${new Date(offlinePlayed).toLocaleTimeString()}`); continue; }
         if (new Date(a.expires_at) < new Date()) { await ackAnnouncement(d.id, "expired", "Arrived too late to be useful"); continue; }
         if (!announcementAllowed(p, localMinutes(new Date(), tz), a.priority)) { await ackAnnouncement(d.id, "skipped_quiet", "Quiet hours on this device"); continue; }
         if (isNativeApp() && p.screen.wakeForAnnouncements) await nativeDevice.wake().catch(() => undefined);
@@ -67,7 +69,7 @@ export function useAnnouncementPlayer(deviceId: string | null, policy: DevicePol
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "announcement_deliveries", filter: `device_id=eq.${deviceId}` }, async (payload) => {
           const row = payload.new as { id: string; status: string; announcement_id: string };
           const { data } = await supabase.from("announcements").select("text,priority,voice,rate,chime,volume,expires_at").eq("id", row.announcement_id).maybeSingle();
-          enqueue([{ id: row.id, status: row.status, announcements: data as Delivery["announcements"] }]);
+          enqueue([{ id: row.id, status: row.status, announcement_id: row.announcement_id, announcements: data as Delivery["announcements"] }]);
         })
         .subscribe();
       remove = () => void supabase.removeChannel(ch);

@@ -18,6 +18,9 @@ Add a reminder to any event (for example, 10 minutes before). Reminders appear u
 ## Family
 See everyone's profile, birthdays and allergies. You can edit your own profile and set your PIN. Administrators add people and pets, invite adults and teens to log in, and set roles.
 
+## When the internet is down
+Wall displays keep a copy of the next week's calendar, today's chores and routines, meals, house jobs, reminders and scheduled announcements. If the connection drops for more than about 45 seconds, the display switches to an offline screen showing that copy, with when it was saved. You can still tick chores, routine steps and list items, and scheduled announcements still play. When the connection comes back, the changes are sent once and the normal screen returns.
+
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 

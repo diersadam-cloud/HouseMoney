@@ -130,6 +130,15 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Offline displays
+| Feature | Status | Notes |
+|---|---|---|
+| Snapshot every 5 minutes: events (7 days), today's chores and routines, meals, house jobs due, reminders, scheduled announcements; device settings (volume, brightness, quiet hours) cached separately | Tested | e2e `offline.spec.ts`. |
+| Offline screen after 45 s without a connection (in place on the open display; via the service worker after a restart in production builds; the Android app's built-in page) | Tested (open display) | The service-worker and Android paths use the same renderer; not exercised by e2e (dev server has no service worker; Android not run here). |
+| Tick chores, routine steps and list items offline; replayed once on reconnect (unique action ids, `device_sync_log`) | Tested | e2e (one completion, one log row) + DB (claim once per device). |
+| Scheduled announcements play offline; when the server dispatches them later the display reports "played while offline" instead of repeating them | Tested | e2e. Automatic rule announcements are created by the server, so they don't play while the display is offline. |
+| No page reloads while offline (a refresh would replace the screen with a browser error) | Tested | e2e. |
+
 ### Android app (wall tablets)
 | Feature | Status | Notes |
 |---|---|---|

@@ -4,11 +4,13 @@
  * fallback page are cached. Navigations go to the network; when it is unreachable
  * the offline page is shown. A display that is already open keeps its last render.
  */
-const VERSION = "fh-v2";
+const VERSION = "fh-v3";
 const OFFLINE = "/offline.html";
+// Displays get a working offline screen built from their saved snapshot instead.
+const OFFLINE_DISPLAY = "/offline-display.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll([OFFLINE, "/icon.svg"])).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll([OFFLINE, OFFLINE_DISPLAY, "/offline-display.js", "/icon.svg"])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -21,7 +23,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
+    event.respondWith(fetch(req).catch(() => caches.match(url.pathname.startsWith("/display") ? OFFLINE_DISPLAY : OFFLINE)));
+    return;
+  }
+  if (url.pathname === "/offline-display.js") {
+    event.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
     return;
   }
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/")) {

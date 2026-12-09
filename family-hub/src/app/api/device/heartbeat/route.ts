@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     if (state.audioOutput !== undefined && state.audioOutput !== null) await supabase.rpc("device_report_audio", { p_mismatch: Boolean(pref && !out.includes(pref)) });
   }
   const { data: deliveries } = row.revoked ? { data: [] } : await supabase.from("announcement_deliveries")
-    .select("id,status, announcements(text,priority,voice,rate,chime,volume,expires_at)").eq("device_id", row.device_id).in("status", ["queued", "delivered"]).limit(20);
+    .select("id,status,announcement_id, announcements(text,priority,voice,rate,chime,volume,expires_at)").eq("device_id", row.device_id).in("status", ["queued", "delivered"]).limit(20);
   return NextResponse.json({
     ok: true, paired: !row.revoked, refreshRequestedAt: row.refresh_requested_at, serverTime: new Date().toISOString(),
     deviceId: row.device_id, policy: effective, commands: commands ?? [], announcements: deliveries ?? [],

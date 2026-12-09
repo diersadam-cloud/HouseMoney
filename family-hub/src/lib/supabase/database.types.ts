@@ -423,6 +423,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"device_sync_log": {
+                  Row: {
+                    "client_action_id": string,"created_at": string,"device_id": string,"household_id": string,"kind": string,"result": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_action_id": string,"created_at"?: string,"device_id": string,"household_id": string,"kind": string,"result"?: string | null
+                  }
+                  Update: {
+                    "client_action_id"?: string,"created_at"?: string,"device_id"?: string,"household_id"?: string,"kind"?: string,"result"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_sync_log_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_sync_log_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"devices": {
                   Row: {
                     "allow_dropin": boolean,"allow_profile_switching": boolean,"app_version": string | null,"audio_devices": NonNullable<Json>,"audio_mismatch_since": string | null,"audio_output": string | null,"auth_user_id": string | null,"battery_level": number | null,"brightness": number | null,"capabilities": NonNullable<Json>,"charging": boolean | null,"created_at": string,"created_by": string | null,"device_type": string,"household_id": string,"id": string,"intercom_enabled": boolean,"last_seen_at": string | null,"last_sync_at": string | null,"layout_id": string | null,"max_profile_role": Database["public"]['Enums']["member_role"],"model": string | null,"muted": boolean | null,"name": string,"os_name": string | null,"os_version": string | null,"platform": string | null,"policy": NonNullable<Json>,"refresh_requested_at": string | null,"reported_at": string | null,"revoked_at": string | null,"room": string | null,"settings": NonNullable<Json>,"updated_at": string,"user_agent": string | null,"volume_level": number | null
@@ -1520,6 +1546,9 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"claim_sync_action":
+{ Args: { "p_client_action_id": string,"p_kind": string }; Returns: boolean
+                           },
 "complete_chore":
 { Args: { "p_chore_id": string,"p_date"?: string,"p_member_id"?: string }; Returns: string
                            },
@@ -1572,6 +1601,9 @@ isOneToOne: true
                            },
 "fail_job":
 { Args: { "p_error": string,"p_job_id": number,"p_retryable"?: boolean,"p_worker": string }; Returns: string
+                           },
+"finish_sync_action":
+{ Args: { "p_client_action_id": string,"p_result": string }; Returns: undefined
                            },
 "intercom_rooms":
 { Args: { "p_household_id": string }; Returns: {

@@ -17,9 +17,11 @@ export function LiveRefresh({ householdId, intervalMs = 5 * 60_000, onStatus }: 
 
   useEffect(() => {
     const report = (s: "live" | "connecting" | "offline") => { setStatus(s); onStatus?.(s); };
+    // A refresh while offline makes Next fall back to a full page load, which would replace
+    // a display's last good screen with a browser error page. Only refresh when online.
     const refresh = () => {
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => router.refresh(), 400);
+      timer.current = setTimeout(() => { if (navigator.onLine) router.refresh(); }, 400);
     };
     let stop = false;
     let removeChannel = () => {};
@@ -38,7 +40,7 @@ export function LiveRefresh({ householdId, intervalMs = 5 * 60_000, onStatus }: 
     const periodic = setInterval(() => navigator.onLine && router.refresh(), intervalMs);
     const onOnline = () => { report("connecting"); router.refresh(); };
     const onOffline = () => report("offline");
-    const onVisible = () => document.visibilityState === "visible" && router.refresh();
+    const onVisible = () => document.visibilityState === "visible" && navigator.onLine && router.refresh();
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     document.addEventListener("visibilitychange", onVisible);
