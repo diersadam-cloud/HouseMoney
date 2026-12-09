@@ -24,6 +24,9 @@ Your profile on a display lasts a few minutes. Tap **Done** when finished; it al
 ## Lists
 Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
 
+## Morning briefing
+Tap **Briefing** on a wall display, or **Today's briefing** on Home, to see the day at a glance: weather, birthdays, what's on the calendar, chores still to do, meals, and jobs around the house. An administrator can make a display open it by itself each morning (Settings → Displays → Settings → Morning briefing) and read it aloud. It closes on its own after three minutes. The briefing only shows real information; if there's no forecast, there's no weather section.
+
 ## Chores and rewards
 Open **Chores** to see today's jobs for each person and the shared ones anyone can do. Tap **Done** when you've finished. On a shared wall display, a shared chore asks *Who did it?* first. Most chores wait for a grown-up to check them before the points count; an adult can turn that off for a chore. You can undo a chore while it's still waiting.
 

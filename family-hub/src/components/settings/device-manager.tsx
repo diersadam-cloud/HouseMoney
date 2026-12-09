@@ -151,6 +151,12 @@ function DeviceDialog({ device, layouts, onDone }: { device: Device; layouts: La
           <Checkbox label="Use this display as an intercom room (announcements and calls)" checked={intercomOn} onChange={(e) => setIntercomOn(e.target.checked)} />
           {intercomOn && <Checkbox label="Allow adults to drop in (the microphone opens without anyone answering)" checked={dropin} onChange={(e) => setDropin(e.target.checked)} />}
         </fieldset>
+        <fieldset className="space-y-3"><legend className="mb-1 text-sm font-semibold">Morning briefing</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field id="d-brief" label="Show at" hint="Leave empty to show it only when someone taps Briefing.">{(a) => <Input {...a} type="time" value={s.briefingTime ?? ""} onChange={(e) => set("briefingTime", e.target.value || null)} />}</Field>
+          </div>
+          <Checkbox label="Read it aloud when it opens by itself" checked={s.briefingSpeak} onChange={(e) => set("briefingSpeak", e.target.checked)} />
+        </fieldset>
         <fieldset className="space-y-3"><legend className="mb-1 text-sm font-semibold">Screen</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field id="d-ss" label="Screensaver after" hint="Minutes idle; 0 turns it off.">{(a) => <Input {...a} type="number" min={0} max={240} value={s.screensaverAfterMinutes} onChange={(e) => set("screensaverAfterMinutes", Number(e.target.value))} />}</Field>

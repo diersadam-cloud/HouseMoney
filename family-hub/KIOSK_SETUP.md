@@ -13,6 +13,9 @@
 - **Reload screen:** forces the display to reload within a minute (via heartbeat).
 - **Revoke:** signs the display out immediately. It must be paired again.
 
+## Morning briefing
+Set *Show at* under Morning briefing in the display's settings. The display opens the briefing once a day at that time (or within the next 10 minutes if it was asleep or reloading) and can read it aloud.
+
 ## Intercom on a display
 Each display is an intercom room. For calls it needs a microphone and speaker, and the browser must allow microphone access for the Family Hub site. In Fully Kiosk Browser, enable *Web Content Settings → Enable Microphone Access* and *Autoplay Audio*. In Chrome kiosk mode, start with `--autoplay-policy=no-user-gesture-required` and grant the microphone once. Read-aloud uses the device's own text-to-speech voices.
 

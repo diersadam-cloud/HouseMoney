@@ -130,6 +130,13 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Morning briefing
+| Feature | Status | Notes |
+|---|---|---|
+| Briefing built from real data only: greeting, weather (if a forecast exists), birthdays, today's events, chores left per person, meals, maintenance due | Tested | Unit `briefing.test.ts` (incl. "no data → no section"); e2e `briefing.spec.ts`. |
+| On a display: opens by itself at the set time once per day (within 10 minutes, so a display that was reloading still shows it), optional read-aloud, Briefing button, closes after 3 minutes | Tested | e2e (scheduled open, once-per-day, button). Read-aloud uses the device's speech voices. |
+| Briefing page for members (`/briefing`, linked from Home) | Tested | e2e. |
+
 ## Phase 2 — AI assistant & family management (In progress)
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
 - Intercom: see the section above.

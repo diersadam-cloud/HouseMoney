@@ -10,6 +10,7 @@ Family Hub has no public REST API. People interact through server components and
 | `POST /api/device/heartbeat` | display session cookie; same-origin | Body `{version}`. Updates `last_seen_at`; returns `{paired, refreshRequestedAt, serverTime}`. 401 if not a device or revoked. |
 | `GET /api/integrations/google/start` | signed-in member with `integrations:create` | Creates a single-use OAuth state + PKCE verifier (10 min) and redirects to Google. |
 | `GET /api/integrations/google/callback` | same login that started the flow | Verifies the state (single use, user-bound, unexpired), exchanges the code, requires the `calendar.events` scope and a refresh token, stores encrypted tokens, then redirects to Settings → Integrations. |
+| `GET /api/briefing` | signed-in member or display | Today's briefing `{greeting, sections[], speech}` built from data the caller can see. |
 | `GET /api/export` | owner/admin (`settings:manage`), not a display | Household JSON export (attachment). Secrets are never included. |
 | `POST /auth/signout` | session; same-origin | Signs out and clears the profile cookie. |
 | `GET /auth/confirm` | email link | Supabase email confirmation (token hash). |

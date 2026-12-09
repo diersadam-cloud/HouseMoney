@@ -41,3 +41,20 @@ export const test = base.extend<{ consoleErrors: string[] }>({
   },
 });
 export { expect };
+
+/** Pairs a new display through the real UI; returns its page and context (close the context when done). */
+export async function pairDisplay(page: Page, browser: import("@playwright/test").Browser, name = "Kitchen", contextOptions: import("@playwright/test").BrowserContextOptions = {}) {
+  await page.goto("/settings/devices");
+  await page.getByRole("button", { name: "Pair a display" }).click();
+  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("button", { name: "Create code" }).click();
+  const code = (await page.getByTestId("pairing-code").textContent())!.replace("-", "");
+  await page.keyboard.press("Escape");
+  const context = await browser.newContext(contextOptions);
+  const screen = await context.newPage();
+  await screen.goto("/pair");
+  await screen.getByLabel("Pairing code").fill(code);
+  await screen.getByRole("button", { name: "Pair display" }).click();
+  await screen.waitForURL(/\/display$/);
+  return { screen, context };
+}

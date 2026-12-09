@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Delete, Expand, LogOut, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
+import { Delete, Expand, LogOut, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
+import { BriefingOverlay } from "@/components/briefing/briefing-view";
 import { IntercomPanel, type PanelPerson, type PanelRoom } from "@/components/intercom/intercom-panel";
 import { LiveRefresh } from "@/components/shell/live-refresh";
 import { MemberAvatar } from "@/components/ui/avatar";
@@ -31,6 +32,27 @@ export function KioskShell(props: {
   const [picker, setPicker] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [intercomOpen, setIntercomOpen] = useState(false);
+  const [briefing, setBriefing] = useState(false);
+  const [briefingSpoken, setBriefingSpoken] = useState(false); // auto-opened → read aloud if enabled
+  const closeBriefing = useCallback(() => { setBriefing(false); setBriefingSpoken(false); }, []);
+
+  // Scheduled morning briefing: opens once per local day at the display's briefing time.
+  useEffect(() => {
+    if (!props.isDevice || !s.briefingTime) return;
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+    const day = `${get("year")}-${get("month")}-${get("day")}`, hhmm = `${get("hour")}:${get("minute")}`;
+    const key = `fh-briefing-shown:${day}`;
+    // Within 10 minutes after the set time (covers a display that was asleep or reloading).
+    const [bh, bm] = s.briefingTime.split(":").map(Number) as [number, number];
+    const mins = Number(get("hour")) * 60 + Number(get("minute")) - (bh * 60 + bm);
+    if (mins >= 0 && mins < 10 && localStorage.getItem(key) !== "1" && hhmm) {
+      localStorage.setItem(key, "1");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- opening is driven by the clock tick
+      setBriefingSpoken(true);
+      setBriefing(true);
+    }
+  }, [now, props.isDevice, s.briefingTime, tz]);
   const lastActivity = useRef(0);
   const refreshSeen = useRef(props.refreshRequestedAt);
 
@@ -104,6 +126,7 @@ export function KioskShell(props: {
           <p className="font-display text-2xl">{props.householdName}</p>
           {status === "offline" && <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning"><WifiOff className="h-4 w-4" />Offline — showing last update</span>}
           <span className="flex-1" />
+          <Button variant="secondary" onClick={() => setBriefing(true)}><Newspaper className="h-5 w-5" />Briefing</Button>
           {props.intercom && (
             <Button variant="secondary" onClick={() => setIntercomOpen(true)}><Radio className="h-5 w-5" />Intercom</Button>
           )}
@@ -123,6 +146,8 @@ export function KioskShell(props: {
         </header>
         {props.children}
       </div>
+
+      <BriefingOverlay open={briefing} autoSpeak={briefingSpoken && s.briefingSpeak} onClose={closeBriefing} />
 
       {props.intercom && (
         <Dialog open={intercomOpen} onOpenChange={setIntercomOpen}>
