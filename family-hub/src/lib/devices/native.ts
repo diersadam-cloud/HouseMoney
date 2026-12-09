@@ -28,6 +28,7 @@ interface FamilyHubDevicePlugin {
   getVoices(): Promise<{ voices: NativeVoice[] }>;
   exitKiosk(): Promise<void>;
   releaseDeviceOwner(): Promise<{ deviceOwner: boolean }>;
+  listen(o: { lang?: string }): Promise<{ text: string }>;
   storeGet(o: { key: string }): Promise<{ value: string | null }>;
   storeSet(o: { key: string; value: string }): Promise<void>;
 }

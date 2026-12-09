@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Delete, Expand, LogOut, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
+import { Delete, Expand, LogOut, Mic, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
 import { BriefingOverlay } from "@/components/briefing/briefing-view";
 import { DeviceAgent, useDeviceAgent } from "./device-agent";
 import { KioskExit } from "./kiosk-exit";
@@ -20,6 +20,7 @@ import { inWindow, type DeviceSettings } from "@/lib/settings";
 import { endProfileSession, startProfileSession } from "@/modules/devices/actions";
 import { cn } from "@/lib/utils";
 import { PhotoFrame } from "./photo-frame";
+import { VoicePanel, VoiceTimers } from "@/components/voice/voice-panel";
 
 interface Profile { id: string; name: string; color: string; emoji: string | null; role: string; hasPin: boolean }
 const ADULT = new Set(["owner", "admin", "adult"]);
@@ -45,6 +46,8 @@ function KioskInner(props: {
   const [picker, setPicker] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [intercomOpen, setIntercomOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const closeVoice = useCallback(() => setVoiceOpen(false), []);
   const [briefing, setBriefing] = useState(false);
   const [briefingSpoken, setBriefingSpoken] = useState(false); // auto-opened → read aloud if enabled
   const closeBriefing = useCallback(() => { setBriefing(false); setBriefingSpoken(false); }, []);
@@ -127,6 +130,7 @@ function KioskInner(props: {
           <BirthdayBanner people={props.birthdaysToday} />
           <span className="flex-1" />
           <Button variant="secondary" onClick={() => setBriefing(true)}><Newspaper className="h-5 w-5" />Briefing</Button>
+          <Button variant="secondary" onClick={() => setVoiceOpen(true)}><Mic className="h-5 w-5" />Voice</Button>
           {props.intercom && (
             <Button variant="secondary" onClick={() => setIntercomOpen(true)}><Radio className="h-5 w-5" />Intercom</Button>
           )}
@@ -148,6 +152,10 @@ function KioskInner(props: {
       </div>
 
       {props.isDevice && <BirthdayTakeover people={props.birthdaysToday} today={props.today} />}
+      <Dialog open={voiceOpen} onOpenChange={setVoiceOpen}>
+        {voiceOpen && <DialogContent title="Voice"><VoicePanel onClose={closeVoice} /></DialogContent>}
+      </Dialog>
+      <VoiceTimers />
       <BriefingOverlay open={briefing} autoSpeak={briefingSpoken && s.briefingSpeak} onClose={closeBriefing} />
 
       {props.intercom && (

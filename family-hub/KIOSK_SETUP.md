@@ -8,6 +8,7 @@
 ## 2. Configure it (Settings → Device management)
 - **Layout:** pick any dashboard layout.
 - **Profiles:** allow family members to switch to their own profile, and set the highest role allowed on this screen. Adults need a PIN (set under Family → Set PIN). The display returns to the shared view after 3 minutes idle.
+- **Voice:** the **Voice** button takes push-to-talk or typed commands. In the Android app it uses Android's speech recognizer and asks for the microphone the first time; in Chrome it uses the browser's speech recognition. For offline recognition, install the offline speech language pack in Android settings.
 - **Screensaver (clock or photo frame):** a clock appears after N idle minutes. It can optionally list today's events. Private events never show because the display has no profile. With **Photo frame** ticked, it shows family photos marked *On the photo frame* instead (shuffled per display and day, with a small clock and captions); if no photo loads, for example offline, it falls back to the clock.
 - **Dim / screen-off windows**, dim level, keep awake (Screen Wake Lock API), burn-in drift.
 - **Reload screen:** forces the display to reload within a minute (via heartbeat).

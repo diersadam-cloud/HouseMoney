@@ -30,6 +30,9 @@ In **Settings → Guests & babysitters**, fill in the house info once: who to ca
 ## Documents and warranties
 **House care → Documents & warranties** keeps manuals, receipts, warranties and important papers in one place. Add a title, what it's for, the dates and, if you like, a PDF or a photo (up to 20 MB). Adults can mark a document *adults only*. Family Hub reminds adults before a warranty or document runs out (30 days by default). Deleting a document also deletes its file.
 
+## Voice on the wall display
+Tap **Voice** on a display, then **Tap and speak** (or type). Try: *what's on today*, *what's for dinner*, *add milk and eggs to the grocery list*, *what chores does Riley have*, *Riley finished feed the dog*, *announce dinner is ready*, *turn on the kitchen light*, *set a pasta timer for 12 minutes*, *show the calendar*. Family Hub answers out loud. Private events are never read out, and doors can't be unlocked by voice. Speech is turned into text by the tablet's browser or Android speech service, which may send the audio to its provider (for example Google); typing avoids that. Timers stay on that display.
+
 ## Photos and the photo frame
 **Photos** holds family pictures. Add several at once (JPEG, PNG or WebP). Family Hub removes the location and camera details before saving. Untick **On the photo frame** to keep a picture out of the slideshow. To turn a display into a photo frame when nobody is using it, open **Settings → Device management → Display settings** and tick **Photo frame**; choose how long each photo stays up.
 

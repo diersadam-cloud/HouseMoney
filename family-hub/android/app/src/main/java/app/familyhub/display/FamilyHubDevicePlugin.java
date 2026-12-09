@@ -1,5 +1,6 @@
 package app.familyhub.display;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -17,6 +18,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -26,8 +30,11 @@ import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONObject;
 
@@ -41,7 +48,7 @@ import java.util.UUID;
  * Every method reports what actually happened (read back from the system), and
  * getState() lists capabilities so the admin UI can mark unsupported features.
  */
-@CapacitorPlugin(name = "FamilyHubDevice")
+@CapacitorPlugin(name = "FamilyHubDevice", permissions = { @Permission(strings = { Manifest.permission.RECORD_AUDIO }, alias = "microphone") })
 public class FamilyHubDevicePlugin extends Plugin {
     static final String PREFS = "fh_device";
     private AudioManager audio;
@@ -354,6 +361,61 @@ public class FamilyHubDevicePlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("deviceOwner", isDeviceOwner());
         call.resolve(r);
+    }
+
+    /**
+     * Push-to-talk speech recognition with Android's SpeechRecognizer (the WebView has no Web Speech API).
+     * Asks for the microphone permission the first time. Resolves { text } or rejects with a reason.
+     * Recognition may use the device's speech service (often Google's servers) unless an offline language pack is installed.
+     */
+    @PluginMethod
+    public void listen(PluginCall call) {
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { call.reject("Speech recognition isn't available on this tablet"); return; }
+        if (getPermissionState("microphone") != PermissionState.GRANTED) { requestPermissionForAlias("microphone", call, "micPermission"); return; }
+        startListening(call);
+    }
+
+    @PermissionCallback
+    private void micPermission(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) startListening(call);
+        else call.reject("Microphone permission was not granted");
+    }
+
+    private void startListening(PluginCall call) {
+        main.post(() -> {
+            SpeechRecognizer sr = SpeechRecognizer.createSpeechRecognizer(getContext());
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.getString("lang", "en-US"));
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            sr.setRecognitionListener(new RecognitionListener() {
+                private boolean done = false;
+                private void finish(String text, String error) {
+                    if (done) return;
+                    done = true;
+                    sr.destroy();
+                    if (text != null) { JSObject r = new JSObject(); r.put("text", text); call.resolve(r); } else call.reject(error);
+                }
+                @Override public void onResults(Bundle b) {
+                    ArrayList<String> m = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (m != null && !m.isEmpty()) finish(m.get(0), null); else finish(null, "I didn't catch that");
+                }
+                @Override public void onError(int code) {
+                    finish(null, code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "I didn't catch that"
+                        : code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Microphone permission was not granted"
+                        : code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Speech recognition needs a connection on this tablet"
+                        : "Speech recognition failed (" + code + ")");
+                }
+                @Override public void onReadyForSpeech(Bundle b) {}
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float v) {}
+                @Override public void onBufferReceived(byte[] b) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onPartialResults(Bundle b) {}
+                @Override public void onEvent(int t, Bundle b) {}
+            });
+            sr.startListening(i);
+        });
     }
 
     /** Small key/value store shared by the web display and the built-in offline page. */

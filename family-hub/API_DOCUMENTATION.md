@@ -76,3 +76,7 @@ See DATABASE_SCHEMA.md → Key RPCs. All are `security definer` with `search_pat
 
 ## Smart home
 Server actions in `src/modules/smarthome/actions.ts`: `connectHomeAssistant`, `listHaEntities`, `addSmartEntities`, `updateSmartEntity`, `removeSmartEntity`, `controlSmartEntity(id, op, value?)`, `checkHomeAssistant`.
+
+## Voice
+- Server action `runVoiceCommand(text)` (`src/modules/voice/actions.ts`) → `{ say, heard, navigate?, timer? }`. Parsing is `parseVoice` in `src/lib/voice/intents.ts`.
+- Android plugin: `FamilyHubDevice.listen({ lang })` → `{ text }`.

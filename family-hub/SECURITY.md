@@ -37,6 +37,10 @@ Assets: family schedules (including children's), locations, contact details, con
 - A pass is a 192-bit random token shown once; only its SHA-256 hash is stored. The guest page hashes the link's token and asks a service-role function for that pass. It returns only the chosen sections, and nothing once the pass has expired (at most 7 days) or been turned off.
 - No private events, and no adults-only calendars. The page is rate-limited, not indexed, and creating or revoking a pass is audited. In the app, the Wi-Fi password and contacts are adults-only.
 
+## Voice
+- Commands run as the display or the signed-in profile, through RLS and the same permission checks as the screen. Private events are never read aloud; unlocking or opening by voice is refused.
+- Family Hub does not record audio. Speech-to-text is done by the browser or Android speech service, which may send audio to its provider; this is stated in the voice panel and the user guide. The Android app asks for the microphone permission only when Voice is first used.
+
 ## Files (documents)
 - The `household-files` bucket is private with no Storage policies for API roles, so browsers can't list, read or write it directly. Uploads go through a server action that checks permissions (RLS on `documents`), decides the type from the file's first bytes (PDF/JPEG/PNG/WebP only; SVG and HTML refused), and stores it under a random key, never the user's file name.
 - Photos (and photos attached to documents) are re-written without EXIF/GPS, XMP, IPTC, comments and PNG text chunks before they are stored. Photo rows are created only by the server after a successful upload, and photos are served by `/api/photos/<id>` after an RLS check.

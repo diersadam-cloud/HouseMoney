@@ -292,6 +292,15 @@ Last updated: 2026-12-07.
 | Photos in the owner export (JSON details + ZIP files) | Tested | e2e. |
 | Albums, videos, shared phone albums (Google Photos/iCloud) | Not started | Would need provider APIs/credentials. |
 
+## Voice control (wall display)
+| Feature | Status | Notes |
+|---|---|---|
+| Voice button on displays: push-to-talk via the browser's speech recognition, or Android's SpeechRecognizer in the app (microphone permission asked at first use); typed commands as a fallback | Tested (typed path) | e2e `voice.spec.ts` on a paired display. Speech recognition itself is **not verified** here (no microphone in CI); the Android `listen()` method compiles in the APK. |
+| Commands: today's/tomorrow's events (never private ones), dinner, read/add to lists, chores per person, "Riley finished …", announcements (everyone or a room), smart-home on/off/lock/scenes/thermostat, timers, open a page, time, help | Tested | Unit `voice-intents.test.ts` (30 phrasings + no guessing); e2e. Runs as the display or profile with the usual permissions. |
+| Unlock/open by voice refused (screen only) | Tested | Executor rule. |
+| Timers kept on the device (survive reloads), chime and speak when done | Tested | e2e. Timers are device-local by design; reminders still use the server's job queue. |
+| Wake word ("Hey Family Hub") | Not started | Needs an on-device keyword model; push-to-talk only for now. |
+
 ## Phase 4 — Home Assistant
 ### Smart home (Home Assistant)
 | Feature | Status | Notes |
