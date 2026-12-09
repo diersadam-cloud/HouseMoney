@@ -38,6 +38,10 @@ jobs:
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321"
             echo "DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55322/postgres"
+            echo "ALEXA_CLIENT_ID=familyhub-ci"
+            echo "ALEXA_CLIENT_SECRET=$(openssl rand -hex 24)"
+            echo "ALEXA_SKILL_ID=amzn1.ask.skill.ci"
+            echo "ALEXA_REDIRECT_URIS=https://pitangui.amazon.com/api/skill/link/CI"
             echo "NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000"
             echo "APP_ENV=test"
             echo "WORKER_SECRET=$(openssl rand -hex 32)"

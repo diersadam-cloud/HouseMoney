@@ -130,6 +130,15 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Amazon Echo (Alexa skill)
+| Feature | Status | Notes |
+|---|---|---|
+| Account linking (OAuth authorization-code grant; Family Hub as authorization server): consent page, single-use 5-min codes bound to the redirect URI, hashed tokens, 1-hour access tokens, rotating refresh tokens, unlink from Settings | Tested | DB `alexa.test.ts`; e2e `alexa.spec.ts` (consent → code → token exchange → unlink). |
+| Request verification (certificate URL, chain to trusted root, echo-api.amazon.com SAN, SHA-256 signature, 150 s timestamp, skill id) | Tested | Unit `alexa-verify.test.ts` with an openssl-made CA; e2e confirms unsigned requests are refused. |
+| Intents: agenda (shared calendars only, never private events), meals, read/add list items, my chores, mark a chore done (approval rules apply), announce to all displays or a room | Tested | DB, as the linked member with that member's permissions (guest refusals tested). |
+| Live use with real Echo devices | **Blocked** | Needs the owner's Amazon developer account and a public HTTPS deployment (owner approval). |
+| Echo volume control, Echo as an announcement target, proactive speech | Not possible | Amazon doesn't allow it for third-party skills (documented). |
+
 ### Install on phones and computers (PWA)
 | Feature | Status | Notes |
 |---|---|---|

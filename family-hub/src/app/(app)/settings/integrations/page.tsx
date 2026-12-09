@@ -4,6 +4,8 @@ import { googleConfigured } from "@/lib/env";
 import { PageHeader } from "@/components/shell/page-header";
 import { IntegrationsManager } from "@/components/settings/integrations-manager";
 import { Alert } from "@/components/ui/badge";
+import { AlexaLinks } from "@/components/settings/alexa-links";
+import { alexaConfig } from "@/lib/alexa/oauth";
 
 export const metadata = { title: "Integrations & health" };
 
@@ -21,11 +23,12 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   const ctx = await requirePermission("integrations", "view");
   const { error, connected } = await searchParams;
   const supabase = await createUserClient();
-  const [{ data: integrations }, { data: calendars }, { data: health }, { data: runs }] = await Promise.all([
+  const [{ data: integrations }, { data: calendars }, { data: health }, { data: runs }, { data: alexa }] = await Promise.all([
     supabase.from("integrations").select("id,provider,display_name,account_label,status,member_id,last_success_at,last_error_at,last_error,created_at").eq("household_id", ctx.household.id).order("created_at"),
     supabase.from("calendars").select("id,name,color,integration_id,read_only,visibility,last_synced_at").eq("household_id", ctx.household.id).not("integration_id", "is", null),
     supabase.from("integration_health").select("check_key,status,detail,corrective_action,checked_at,latency_ms").eq("household_id", ctx.household.id).order("checked_at", { ascending: false }).limit(200),
     supabase.from("calendar_sync_runs").select("integration_id,direction,status,created_count,updated_count,deleted_count,skipped_count,error,started_at").eq("household_id", ctx.household.id).order("started_at", { ascending: false }).limit(50),
+    supabase.from("alexa_links").select("id,member_id,created_at,last_used_at,revoked_at").eq("household_id", ctx.household.id).order("created_at"),
   ]);
   const latest = new Map<string, NonNullable<typeof health>[number]>();
   for (const h of health ?? []) if (!latest.has(h.check_key)) latest.set(h.check_key, h);
@@ -47,6 +50,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         autoOpen={connected ?? null}
         members={ctx.members.map((m) => ({ id: m.id, name: m.display_name }))}
       />
+      <AlexaLinks configured={Boolean(alexaConfig())} links={alexa ?? []} names={Object.fromEntries(ctx.members.map((m) => [m.id, m.display_name]))} />
     </>
   );
 }

@@ -15,6 +15,8 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | device_policies | Household default device policy (volume, screen, kiosk, announcements) | read by managers and the household's devices; write `devices:manage` |
 | device_commands | Commands to one device (kind, payload), status pending → delivered → done/failed/unsupported, result, expiry (10 min) | device sees its own; managers see all; created via `send_device_command`, acknowledged via `ack_device_command` |
 | device_sync_log | Offline action ids processed per device (once), with result | device and managers read; via `claim_sync_action` / `finish_sync_action` |
+| alexa_links | A person's linked Alexa account (household, member, last used, revoked) | own links or `integrations:manage`; revoke via `revoke_alexa_link` |
+| alexa_auth_codes / alexa_tokens | Hashed single-use codes and access/refresh tokens | **no API access** |
 | device_pairings | Hashed 8-char codes, 15-min expiry, single use | `devices:manage` read; RPCs |
 | profile_sessions | PIN-verified acting-member sessions on displays (hashed token, TTL) | **no API access** |
 | audit_logs | Security-relevant actions with actor member/device | `audit:view` |
@@ -75,6 +77,8 @@ Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`
 Announcement RPCs: `send_spoken_announcement` (targets, schedule up to 60 days, dedupe key; dispatches now or queues `announcement.dispatch`), `cancel_announcement` (sender or manager, before it plays), `ack_announcement` (forward-only), `dispatch_announcement` (service role). `intercom_rooms` now also returns each display's room.
 
 `device_report_audio(mismatch)` (device) and `run_audio_watch()` (service role) track and alert on preferred-speaker problems (`devices.audio_mismatch_since`).
+
+Alexa functions (service role only, each checks the linked member's permissions): `alexa_list_items`, `alexa_add_list_item`, `alexa_chores`, `alexa_complete_chore`, `alexa_meals`, `alexa_announce`.
 
 ## Important triggers
 - `notifications_push`: every new notification enqueues `push.deliver`. `chore_completions_notify` / `reward_redemptions_notify`: pending approvals notify adults with `chores:manage`.

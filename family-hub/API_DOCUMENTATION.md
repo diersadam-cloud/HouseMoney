@@ -13,6 +13,9 @@ Family Hub has no public REST API. People interact through server components and
 | `GET /api/briefing` | signed-in member or display | Today's briefing `{greeting, sections[], speech}` built from data the caller can see. |
 | `GET /api/display/snapshot` | signed-in member or display | Offline snapshot (events, chores, routines, meals, house jobs, reminders, scheduled announcements for this display). |
 | `POST /api/display/sync` | display session; same-origin | Body `{actions:[{id, kind: chore_done|routine_step|list_done, …}]}` (≤200). Each id is processed once per device; returns `{results:[{id,status,detail}]}`. |
+| `POST /api/alexa` | Alexa (signed by Amazon) | Custom skill endpoint. Verified (certificate chain, signature, timestamp, skill id) before anything else; 400 otherwise, 503 if not configured. |
+| `POST /api/alexa/token` | client id/secret (HTTP Basic or body) | OAuth token endpoint (`authorization_code`, `refresh_token`). |
+| `GET /oauth/alexa/authorize` | signed-in person | Account-linking consent page; redirects back to Amazon with a single-use code. |
 | `GET /api/export` | owner/admin (`settings:manage`), not a display | Household JSON export (attachment). Secrets are never included. |
 | `POST /auth/signout` | session; same-origin | Signs out and clears the profile cookie. |
 | `GET /auth/confirm` | email link | Supabase email confirmation (token hash). |
@@ -33,6 +36,7 @@ Family Hub has no public REST API. People interact through server components and
 - `modules/push`: `savePushSubscription`, `removePushSubscription`, `setPushCategories`, `sendTestPush` (once per 30 s)
 - `modules/house`: `saveTask`, `completeTask`, `setTaskActive`, `deleteTask`
 - `modules/devices` (management): `setDeviceRoom`, `saveDevicePolicy` (device or household), `applyDeviceToAll`, `sendCommand`, `ackCommand` (display), `ackAnnouncement` (display), `authorizeKioskExit` (display; owner/admin PIN)
+- `modules/alexa`: `approveAlexa` (consent form), `revokeAlexa`
 - `modules/admin`: `setRolePermission`, `requeueJob`
 - `modules/notifications`: `markNotificationRead`
 

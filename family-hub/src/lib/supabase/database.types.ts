@@ -5,7 +5,79 @@ export type Database = {
   
   "public": {
           Tables: {
-            "announcement_deliveries": {
+            "alexa_auth_codes": {
+                  Row: {
+                    "code_hash": string,"expires_at": string,"link_household_id": string,"member_id": string,"redirect_uri": string,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"expires_at"?: string,"link_household_id": string,"member_id": string,"redirect_uri": string,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"expires_at"?: string,"link_household_id"?: string,"member_id"?: string,"redirect_uri"?: string,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alexa_auth_codes_link_household_id_fkey"
+      columns: ["link_household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alexa_auth_codes_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alexa_links": {
+                  Row: {
+                    "created_at": string,"household_id": string,"id": string,"last_used_at": string | null,"member_id": string,"revoked_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"household_id": string,"id"?: string,"last_used_at"?: string | null,"member_id": string,"revoked_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"household_id"?: string,"id"?: string,"last_used_at"?: string | null,"member_id"?: string,"revoked_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alexa_links_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alexa_links_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alexa_tokens": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"kind": string,"link_id": string,"revoked_at": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"kind": string,"link_id": string,"revoked_at"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"kind"?: string,"link_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alexa_tokens_link_id_fkey"
+      columns: ["link_id"]
+isOneToOne: false
+      referencedRelation: "alexa_links"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcement_deliveries": {
                   Row: {
                     "announcement_id": string,"detail": string | null,"device_id": string,"household_id": string,"id": string,"status": string,"updated_at": string
                   }
@@ -1495,6 +1567,32 @@ isOneToOne: true
 "add_meal_plan_to_list":
 { Args: { "p_from": string,"p_household_id": string,"p_list_id": string,"p_to": string }; Returns: number
                            },
+"alexa_add_list_item":
+{ Args: { "p_item": string,"p_list_name": string,"p_member_id": string }; Returns: string
+                           },
+"alexa_announce":
+{ Args: { "p_member_id": string,"p_room": string,"p_text": string }; Returns: number
+                           },
+"alexa_chores":
+{ Args: { "p_member_id": string }; Returns: {
+              "chore_id": string,"done": boolean,"title": string
+            }[]
+                           },
+"alexa_complete_chore":
+{ Args: { "p_member_id": string,"p_name": string }; Returns: {
+              "status": string,"title": string
+            }[]
+                           },
+"alexa_list_items":
+{ Args: { "p_list_name": string,"p_member_id": string }; Returns: {
+              "items": (string)[],"list_name": string
+            }[]
+                           },
+"alexa_meals":
+{ Args: { "p_date": string,"p_member_id": string }; Returns: {
+              "slot": string,"title": string
+            }[]
+                           },
 "answer_intercom_call":
 { Args: { "p_answer": string,"p_call_id": string }; Returns: undefined
                            },
@@ -1645,6 +1743,9 @@ isOneToOne: true
                            },
 "review_reward_redemption":
 { Args: { "p_approve": boolean,"p_redemption_id": string }; Returns: undefined
+                           },
+"revoke_alexa_link":
+{ Args: { "p_link_id": string }; Returns: undefined
                            },
 "revoke_device":
 { Args: { "p_device_id": string }; Returns: string

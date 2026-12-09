@@ -1,0 +1,60 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "family hub",
+      "intents": [
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] },
+        {
+          "name": "AgendaIntent",
+          "slots": [{ "name": "day", "type": "AMAZON.DATE" }],
+          "samples": ["what's on", "what's on {day}", "what is on {day}", "what's happening {day}", "what's on the calendar {day}", "what do we have {day}", "what's our schedule {day}"]
+        },
+        {
+          "name": "MealIntent",
+          "slots": [{ "name": "day", "type": "AMAZON.DATE" }],
+          "samples": ["what's for dinner", "what's for dinner {day}", "what are we eating {day}", "what's the meal plan {day}"]
+        },
+        {
+          "name": "ReadListIntent",
+          "slots": [{ "name": "list", "type": "LIST_NAME" }],
+          "samples": ["what's on the {list} list", "what's on my {list} list", "read the {list} list", "what's on the list"]
+        },
+        {
+          "name": "AddToListIntent",
+          "slots": [{ "name": "item", "type": "LIST_ITEM" }, { "name": "list", "type": "LIST_NAME" }],
+          "samples": ["add {item}", "add {item} to the {list} list", "add {item} to my {list} list", "put {item} on the {list} list", "we need {item}"]
+        },
+        {
+          "name": "ChoresIntent",
+          "samples": ["what chores do I have", "what are my chores", "what do I still have to do", "which chores are left"]
+        },
+        {
+          "name": "CompleteChoreIntent",
+          "slots": [{ "name": "chore", "type": "CHORE_NAME" }],
+          "samples": ["I finished {chore}", "I did {chore}", "mark {chore} done", "{chore} is done", "I'm done with {chore}"]
+        },
+        {
+          "name": "AnnounceIntent",
+          "slots": [{ "name": "message", "type": "AMAZON.SearchQuery" }],
+          "samples": ["announce {message}", "tell everyone {message}", "make an announcement {message}"]
+        },
+        {
+          "name": "AnnounceRoomIntent",
+          "slots": [{ "name": "room", "type": "ROOM_NAME" }, { "name": "message", "type": "ANNOUNCEMENT" }],
+          "samples": ["tell the {room} {message}", "announce in the {room} {message}", "announce to the {room} {message}"]
+        }
+      ],
+      "types": [
+        { "name": "LIST_NAME", "values": [{ "name": { "value": "grocery", "synonyms": ["groceries", "shopping"] } }, { "name": { "value": "to do", "synonyms": ["todo", "to-do"] } }, { "name": { "value": "packing" } }] },
+        { "name": "LIST_ITEM", "values": [{ "name": { "value": "milk" } }, { "name": { "value": "eggs" } }, { "name": { "value": "bread" } }, { "name": { "value": "bananas" } }, { "name": { "value": "paper towels" } }, { "name": { "value": "dish soap" } }, { "name": { "value": "dog food" } }] },
+        { "name": "CHORE_NAME", "values": [{ "name": { "value": "feed the dog" } }, { "name": { "value": "dishes" } }, { "name": { "value": "take out the bins" } }, { "name": { "value": "make my bed" } }, { "name": { "value": "homework" } }] },
+        { "name": "ROOM_NAME", "values": [{ "name": { "value": "kitchen" } }, { "name": { "value": "living room" } }, { "name": { "value": "upstairs" } }, { "name": { "value": "playroom" } }, { "name": { "value": "office" } }] },
+        { "name": "ANNOUNCEMENT", "values": [{ "name": { "value": "dinner is ready" } }, { "name": { "value": "time to leave" } }, { "name": { "value": "come downstairs please" } }, { "name": { "value": "bedtime in ten minutes" } }] }
+      ]
+    }
+  }
+}

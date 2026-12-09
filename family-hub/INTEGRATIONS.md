@@ -8,6 +8,7 @@ Each integration reports honestly. Its status becomes `connected` only after a r
 | Google Calendar (two-way) | Tested against a fake API; live verification **blocked** | A Google Cloud OAuth client (owner action) |
 | Open-Meteo weather + geocoding | Implemented; live verification pending | Outbound HTTPS to `api.open-meteo.com`, `geocoding-api.open-meteo.com`. No key. |
 | Intercom relay (STUN/TURN) | Optional; not configured. Same-network calls are tested | `NEXT_PUBLIC_ICE_SERVERS` (see below) |
+| Amazon Alexa (Echo) skill | Tested with signed test requests and a local linking flow; live use **blocked** | A free Amazon developer account (owner) and Family Hub at a public HTTPS address (needs your approval) |
 | Microsoft 365, CalDAV, Home Assistant, Gmail | Not started | — |
 
 ## Google Calendar setup (owner)
@@ -41,4 +42,21 @@ NEXT_PUBLIC_ICE_SERVERS=[{"urls":"stun:stun.example.org:3478"},{"urls":"turn:tur
 ```
 
 Self-hosting `coturn` next to the app costs nothing extra. Hosted TURN services may charge. Choose one and approve it before it is added. A TURN credential placed here is visible to signed-in browsers, so use a credential limited to TURN, never a password used anywhere else. Live verification across networks is **blocked** until a relay is configured.
+
+## Amazon Alexa (owner)
+Talk to Family Hub from any Echo: "Alexa, ask Family Hub what's on today", "…what's for dinner", "…what's on the grocery list", "…add milk to the grocery list", "…what chores do I have", "…I finished feed the dog", "…announce dinner is ready", "…tell the kitchen dinner is ready".
+
+**What you need:** a free Amazon developer account, and Family Hub reachable at a public HTTPS address with a certificate from a trusted authority (Alexa can't reach a home network address). Publishing Family Hub publicly is your decision; nothing is exposed until you deploy it.
+
+**Set up the skill** (developer.amazon.com → Alexa → Create skill):
+1. Name *Family Hub*, type **Custom**, hosting **Provision your own**. Keep it in development; you don't need to publish it to the store for your own household's accounts.
+2. *Interaction model → JSON editor:* paste `integrations/alexa/interaction-model.en-US.json`, then Save and Build.
+3. *Endpoint:* HTTPS, `https://YOUR-HOST/api/alexa`, certificate type "My development endpoint has a certificate from a trusted certificate authority".
+4. *Account linking:* turn it on; **Auth Code Grant**; Web Authorization URI `https://YOUR-HOST/oauth/alexa/authorize`; Access Token URI `https://YOUR-HOST/api/alexa/token`; choose a Client ID and a long random Client Secret; Client Authentication Scheme **HTTP Basic**; scope `family`.
+5. Put these in Family Hub's environment and restart: `ALEXA_CLIENT_ID`, `ALEXA_CLIENT_SECRET` (the values you chose), `ALEXA_SKILL_ID` (the skill's ID, `amzn1.ask.skill…`), and `ALEXA_REDIRECT_URIS` (the *Alexa Redirect URLs* the account-linking page lists, comma-separated).
+6. In the Alexa app on each person's phone: *More → Skills → Your Skills → Dev* → Family Hub → **Enable** and sign in. Each Echo acts as the person who linked it, with their permissions. Linked accounts appear (and can be unlinked) in Settings → Integrations.
+
+**Privacy and security:** every request is checked as Amazon requires: certificate URL, certificate chain to a trusted root, signature over the request, fresh timestamp and the skill ID. Unsigned or altered requests are refused. Tokens are stored only as hashes; access tokens last one hour and refresh tokens rotate. Echos sit in shared rooms, so Alexa only reads shared calendars (and adults-only ones for adults), and never reads private events or private calendars.
+
+**What Amazon doesn't allow:** a skill can't make an Echo speak on its own (only in reply to someone talking to it), can't change an Echo's volume, and can't be an announcement target. Use the wall displays for spoken announcements.
 

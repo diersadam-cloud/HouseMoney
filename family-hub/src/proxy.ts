@@ -10,6 +10,8 @@ export async function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const supabaseWs = supabaseUrl.replace(/^http/, "ws");
+  // Alexa account linking finishes by redirecting the consent form back to Amazon.
+  const alexaOrigins = (process.env.ALEXA_REDIRECT_URIS ?? "").split(",").map((u) => { try { return new URL(u.trim()).origin; } catch { return ""; } }).filter(Boolean);
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -21,7 +23,7 @@ export async function proxy(request: NextRequest) {
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://accounts.google.com",
+    ["form-action 'self' https://accounts.google.com", ...new Set(alexaOrigins)].join(" "),
     "frame-ancestors 'none'",
     ...(process.env.APP_ENV === "production" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
