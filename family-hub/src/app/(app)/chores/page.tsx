@@ -42,7 +42,7 @@ export default async function ChoresPage() {
             {[...board.people].sort((a, b) => b.balance - a.balance).map((p) => (
               <li key={p.id} className="flex items-center gap-3">
                 <MemberAvatar name={p.name} color={p.color} emoji={p.emoji} size="sm" />
-                <span className="flex-1 font-semibold">{p.name}</span>
+                <span className="flex-1 font-semibold">{p.name}{p.streak > 1 && <span className="ml-2 text-sm font-normal text-muted">🔥 {p.streak} days in a row</span>}</span>
                 <span className="font-display text-lg"><Star className="mr-1 inline h-4 w-4 text-warm" />{p.balance}</span>
               </li>
             ))}

@@ -1279,6 +1279,11 @@ isOneToOne: true
               "balance": number,"earned": number,"member_id": string,"spent": number
             }[]
                            },
+"chore_streaks":
+{ Args: { "p_household_id": string }; Returns: {
+              "best_streak": number,"current_streak": number,"member_id": string
+            }[]
+                           },
 "claim_device_pairing":
 { Args: { "p_auth_user_id": string,"p_code": string,"p_user_agent"?: string }; Returns: string
                            },

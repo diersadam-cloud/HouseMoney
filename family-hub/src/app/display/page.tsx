@@ -46,6 +46,8 @@ export default async function DisplayPage() {
         : []}
       active={ctx.isDevice && ctx.member ? { id: ctx.member.id, name: ctx.member.display_name } : null}
       intercom={intercom ? { rooms: intercom.rooms.filter((r) => r.id !== ctx.deviceId), canSend: ctx.can("intercom", "create"), people: ctx.members.filter((m) => m.kind === "person" && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name })) } : null}
+      today={dash.today}
+      birthdaysToday={dash.birthdays.filter((b) => b.daysAway === 0).map((b) => ({ id: b.member.id, name: b.member.display_name, color: b.member.color, emoji: b.member.avatar_emoji, turning: b.turning, pet: b.member.kind === "pet" }))}
       screensaverEvents={todays.map((o) => ({ id: `${o.eventId}:${o.start}`, title: o.title, when: o.allDay ? "All day" : fmtTime(o.start, dash.tz, dash.clock24h), color: o.color }))}
     >
       <DashboardGrid layoutId={dash.layout?.id ?? null} widgets={dash.widgets} rendered={rendered} canEdit={false} kiosk />

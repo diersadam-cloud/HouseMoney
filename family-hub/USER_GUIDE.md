@@ -30,6 +30,9 @@ Go to **Settings → Notifications** and tap **Allow notifications on this devic
 ## Morning briefing
 Tap **Briefing** on a wall display, or **Today's briefing** on Home, to see the day at a glance: weather, birthdays, what's on the calendar, chores still to do, meals, and jobs around the house. An administrator can make a display open it by itself each morning (Settings → Displays → Settings → Morning briefing) and read it aloud. It closes on its own after three minutes. The briefing only shows real information; if there's no forecast, there's no weather section.
 
+## Celebrations
+On someone's birthday, wall displays greet them full screen with confetti once in the morning and keep a birthday banner up all day. Finishing every chore of the day, or a whole routine, sets off confetti too. The 🔥 number next to a name is their streak: days in a row on which they finished every chore assigned to them (days with nothing assigned don't break it). Animations are skipped if the device is set to reduce motion.
+
 ## Routines
 A routine is a picture checklist for one person, like a morning or bedtime routine. Each step is a big tile; tap it when it's done. Finishing every step earns the routine's bonus points, and unticking a step takes them back. Adults create routines under **Chores → Manage chores & rewards → Routines**, choosing the days and the steps (an emoji makes each step easy to recognise). Add the **Routines** widget to a display so kids can tick steps without switching profile.
 

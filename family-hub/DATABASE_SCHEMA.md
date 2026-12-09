@@ -61,6 +61,8 @@ Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`
 
 `save_push_subscription` (moves an endpoint to whoever signs in on that browser), `send_test_notification` (rate-limited). `app.member_has_permission(member, module, action)` resolves another member's permission the same way as `app.has_permission`.
 
+`chore_streaks(household)`: current and best streak per person over the last 90 days (chores count from the day they were created).
+
 ## Important triggers
 - `notifications_push`: every new notification enqueues `push.deliver`. `chore_completions_notify` / `reward_redemptions_notify`: pending approvals notify adults with `chores:manage`.
 - `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.

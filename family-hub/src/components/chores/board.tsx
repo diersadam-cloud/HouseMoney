@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Gift, Hourglass, Star, Undo2, X } from "lucide-react";
+import { Check, Flame, Gift, Hourglass, PartyPopper, Star, Undo2, X } from "lucide-react";
+import { Confetti, useOncePerDay } from "@/components/celebrate/confetti";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/badge";
 import { MemberAvatar } from "@/components/ui/avatar";
@@ -72,18 +73,32 @@ export function TodayBoard({ board, viewer, large }: { board: ChoreBoard; viewer
     ...board.people.map((p) => ({ key: p.id, person: p as Person | null, chores: board.dueToday.filter((c) => c.assigneeId === p.id) })),
     { key: "anyone", person: null, chores: board.dueToday.filter((c) => !c.assigneeId) },
   ].filter((g) => g.chores.length);
+  const allDone = board.dueToday.length > 0 && board.dueToday.every((c) => c.done);
   if (!groups.length) return <p className="py-6 text-center text-muted">No chores today.</p>;
   return (
+    <>
+    <AllDone today={board.today} allDone={allDone} />
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {groups.map((g) => (
         <section key={g.key} aria-label={g.person ? `${g.person.name}'s chores` : "Anyone can do these"} className="min-w-0 rounded-3xl bg-elevated p-4">
           <h3 className="mb-3 flex items-center gap-2 font-display text-lg">
-            {g.person ? <><MemberAvatar name={g.person.name} color={g.person.color} emoji={g.person.emoji} size="sm" />{g.person.name}<span className="ml-auto text-sm font-semibold text-muted"><Star className="mr-1 inline h-4 w-4 text-warm" />{g.person.balance}</span></> : "Anyone"}
+            {g.person ? <><MemberAvatar name={g.person.name} color={g.person.color} emoji={g.person.emoji} size="sm" />{g.person.name}<span className="ml-auto flex items-center gap-3 text-sm font-semibold text-muted">{g.person.streak > 1 && <span title={`${g.person.streak} days in a row`} aria-label={`${g.person.streak}-day streak`}><Flame className="mr-0.5 inline h-4 w-4 text-warm" />{g.person.streak}</span>}<span><Star className="mr-1 inline h-4 w-4 text-warm" />{g.person.balance}</span></span></> : "Anyone"}
           </h3>
           <ul className="space-y-2">{g.chores.map((c) => <ChoreCard key={c.id} c={c} people={board.people} viewer={viewer} large={large} />)}</ul>
         </section>
       ))}
     </div>
+    </>
+  );
+}
+
+function AllDone({ today, allDone }: { today: string; allDone: boolean }) {
+  const [fire, stop] = useOncePerDay("all-chores", allDone, today);
+  return (
+    <>
+      {fire && <Confetti onDone={stop} />}
+      {allDone && <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl bg-ok-soft p-3 font-semibold text-ok"><PartyPopper className="h-5 w-5" />Every chore is done today. Amazing work, everyone!</p>}
+    </>
   );
 }
 

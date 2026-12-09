@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Delete, Expand, LogOut, Newspaper, Radio, Shrink, UserRound, WifiOff } from "lucide-react";
 import { BriefingOverlay } from "@/components/briefing/briefing-view";
+import { BirthdayBanner, BirthdayTakeover, type BirthdayToday } from "@/components/celebrate/birthday";
 import { IntercomPanel, type PanelPerson, type PanelRoom } from "@/components/intercom/intercom-panel";
 import { LiveRefresh } from "@/components/shell/live-refresh";
 import { MemberAvatar } from "@/components/ui/avatar";
@@ -22,6 +23,7 @@ export function KioskShell(props: {
   settings: DeviceSettings; refreshRequestedAt: string | null; profiles: Profile[]; active: { id: string; name: string } | null;
   screensaverEvents: { id: string; title: string; when: string; color: string }[]; children: React.ReactNode;
   intercom: { rooms: PanelRoom[]; people: PanelPerson[]; canSend: boolean } | null;
+  birthdaysToday: BirthdayToday[]; today: string;
 }) {
   const { settings: s, tz } = props;
   const router = useRouter();
@@ -125,6 +127,7 @@ export function KioskShell(props: {
         <header className="mb-4 flex items-center gap-3">
           <p className="font-display text-2xl">{props.householdName}</p>
           {status === "offline" && <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning"><WifiOff className="h-4 w-4" />Offline — showing last update</span>}
+          <BirthdayBanner people={props.birthdaysToday} />
           <span className="flex-1" />
           <Button variant="secondary" onClick={() => setBriefing(true)}><Newspaper className="h-5 w-5" />Briefing</Button>
           {props.intercom && (
@@ -147,6 +150,7 @@ export function KioskShell(props: {
         {props.children}
       </div>
 
+      {props.isDevice && <BirthdayTakeover people={props.birthdaysToday} today={props.today} />}
       <BriefingOverlay open={briefing} autoSpeak={briefingSpoken && s.briefingSpeak} onClose={closeBriefing} />
 
       {props.intercom && (

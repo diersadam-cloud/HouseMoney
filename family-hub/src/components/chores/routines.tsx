@@ -6,17 +6,19 @@ import { MemberAvatar } from "@/components/ui/avatar";
 import { checkStep } from "@/modules/chores/actions";
 import type { BoardRoutine, ChoreBoard } from "@/lib/chores/data";
 import type { Viewer } from "./board";
+import { Confetti, useOncePerDay } from "@/components/celebrate/confetti";
 import { cn } from "@/lib/utils";
 
 const TIME_LABEL: Record<string, string> = { morning: "Morning", afternoon: "After school", evening: "Bedtime", any: "Any time" };
 
-export function RoutineCard({ r, person, viewer, large }: { r: BoardRoutine; person?: ChoreBoard["people"][number]; viewer: Viewer; large?: boolean }) {
+export function RoutineCard({ r, person, viewer, large, today }: { r: BoardRoutine; person?: ChoreBoard["people"][number]; viewer: Viewer; large?: boolean; today: string }) {
   const router = useRouter();
   const [err, setErr] = useState<string>();
   const [, start] = useTransition();
   const [steps, toggle] = useOptimistic(r.steps, (cur, id: string) => cur.map((s) => (s.id === id ? { ...s, checked: !s.checked } : s)));
   const can = viewer.canEdit && (!viewer.memberId || viewer.memberId === r.memberId || viewer.canManage);
   const done = steps.every((s) => s.checked);
+  const [fire, stop] = useOncePerDay(`routine:${r.id}`, done, today);
   return (
     <section aria-label={`${person?.name ?? ""} ${r.title}`.trim()} className={cn("min-w-0 rounded-3xl p-4", done ? "bg-ok-soft" : "bg-elevated")} data-testid={`routine-${r.title}`}>
       <h3 className={cn("mb-3 flex items-center gap-2 font-display", large ? "text-2xl" : "text-lg")}>
@@ -38,6 +40,7 @@ export function RoutineCard({ r, person, viewer, large }: { r: BoardRoutine; per
           </li>
         ))}
       </ol>
+      {fire && <Confetti onDone={stop} />}
       {done && <p role="status" className="mt-3 flex items-center gap-2 font-semibold text-ok"><PartyPopper className="h-5 w-5" />All done!{r.bonusPoints > 0 && ` +${r.bonusPoints} points`}</p>}
       {err && <p role="alert" className="mt-2 text-sm text-danger">{err}</p>}
     </section>
@@ -49,7 +52,7 @@ export function RoutinesBoard({ board, viewer, large }: { board: ChoreBoard; vie
   if (!today.length) return <p className="py-4 text-center text-muted">No routines today.</p>;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {today.map((r) => <RoutineCard key={r.id} r={r} person={board.people.find((p) => p.id === r.memberId)} viewer={viewer} large={large} />)}
+      {today.map((r) => <RoutineCard key={r.id} r={r} person={board.people.find((p) => p.id === r.memberId)} viewer={viewer} large={large} today={board.today} />)}
     </div>
   );
 }

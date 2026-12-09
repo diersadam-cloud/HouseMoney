@@ -19,7 +19,7 @@ export interface ChoreBoard {
   routines: BoardRoutine[];
   dueToday: BoardChore[];
   all: BoardChore[];
-  people: { id: string; name: string; color: string; emoji: string | null; balance: number; earned: number }[];
+  people: { id: string; name: string; color: string; emoji: string | null; balance: number; earned: number; streak: number; bestStreak: number }[];
   pending: { id: string; choreTitle: string; memberId: string; date: string; points: number }[];
   rewards: { id: string; title: string; emoji: string | null; cost: number; active: boolean }[];
   redemptions: { id: string; rewardTitle: string; memberId: string; cost: number; status: string; requestedAt: string }[];
@@ -31,7 +31,7 @@ export async function loadChoreBoard(ctx: AppContext): Promise<ChoreBoard> {
   const supabase = await createUserClient();
   const hh = ctx.household.id;
   const today = todayIn(ctx.household.timezone);
-  const [{ data: chores }, { data: comps }, { data: points }, { data: rewards }, { data: reds }, { data: routines }, { data: checks }, { data: rdone }] = await Promise.all([
+  const [{ data: chores }, { data: comps }, { data: points }, { data: rewards }, { data: reds }, { data: routines }, { data: checks }, { data: rdone }, { data: streaks }] = await Promise.all([
     supabase.from("chores").select("id,title,emoji,points,assignee_member_id,requires_approval,frequency,weekdays,start_date,description,active").eq("household_id", hh).order("position").order("created_at"),
     supabase.from("chore_completions").select("id,chore_id,member_id,occurrence_date,status,points,marked_by_device").eq("household_id", hh).neq("status", "rejected")
       .or(`occurrence_date.eq.${today},status.eq.pending`).limit(500),
@@ -41,7 +41,9 @@ export async function loadChoreBoard(ctx: AppContext): Promise<ChoreBoard> {
     supabase.from("routines").select("id,title,emoji,member_id,time_of_day,weekdays,bonus_points,active, routine_steps(id,title,emoji,position)").eq("household_id", hh).order("position").order("created_at"),
     supabase.from("routine_step_checks").select("step_id").eq("household_id", hh).eq("date", today),
     supabase.from("routine_completions").select("routine_id").eq("household_id", hh).eq("date", today),
+    supabase.rpc("chore_streaks", { p_household_id: hh }),
   ]);
+  const streakOf = new Map((streaks ?? []).map((s) => [s.member_id, s]));
   const checked = new Set((checks ?? []).map((c) => c.step_id));
   const finished = new Set((rdone ?? []).map((c) => c.routine_id));
   const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
@@ -66,7 +68,7 @@ export async function loadChoreBoard(ctx: AppContext): Promise<ChoreBoard> {
     all,
     dueToday: all.filter((c) => c.active && choreDueOn({ frequency: c.frequency, weekdays: c.weekdays, start_date: c.startDate }, today)),
     people: ctx.members.filter((m) => m.kind === "person" && m.is_active && m.role !== "display")
-      .map((m) => ({ id: m.id, name: m.display_name, color: m.color, emoji: m.avatar_emoji, balance: Number(pts.get(m.id)?.balance ?? 0), earned: Number(pts.get(m.id)?.earned ?? 0) })),
+      .map((m) => ({ id: m.id, name: m.display_name, color: m.color, emoji: m.avatar_emoji, balance: Number(pts.get(m.id)?.balance ?? 0), earned: Number(pts.get(m.id)?.earned ?? 0), streak: streakOf.get(m.id)?.current_streak ?? 0, bestStreak: streakOf.get(m.id)?.best_streak ?? 0 })),
     pending: (comps ?? []).filter((p) => p.status === "pending")
       .map((p) => ({ id: p.id, choreTitle: byId.get(p.chore_id)?.title ?? "Chore", memberId: p.member_id, date: p.occurrence_date, points: p.points })),
     rewards: rewards ?? [],

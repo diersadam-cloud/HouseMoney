@@ -131,3 +131,10 @@
 
 @keyframes fh-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .fh-fade-in { animation: fh-fade-in 0.25s ease-out both; }
+
+@keyframes fh-confetti-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(var(--rot)); opacity: 1; }
+  100% { transform: translate3d(var(--drift), 110vh, 0) rotate(calc(var(--rot) + 720deg)); opacity: 0.9; }
+}
+.fh-confetti { animation-name: fh-confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1); animation-fill-mode: both; }
+@media (prefers-reduced-motion: reduce) { .fh-confetti { display: none; } }

@@ -130,6 +130,13 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Celebrations
+| Feature | Status | Notes |
+|---|---|---|
+| Birthday takeover on displays (full screen, age, confetti) once per day per display, then an all-day banner | Tested | e2e `celebrations.spec.ts`. Pets get the greeting without an age. |
+| Chore streaks (days in a row with every assigned chore done; empty days don't break it; today can't break it) with best streak | Tested | DB `streaks.test.ts`. Shown as 🔥 on the chores board and points list. |
+| Confetti when every chore of the day is done and when a routine is finished (once per day per screen; off with reduced motion) | Tested | e2e (chores). |
+
 ### Push notifications
 | Feature | Status | Notes |
 |---|---|---|
