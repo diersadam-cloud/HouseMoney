@@ -130,6 +130,14 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Install on phones and computers (PWA)
+| Feature | Status | Notes |
+|---|---|---|
+| iPhone/iPad "Add to Home Screen": standalone full-screen app, PNG home-screen icon, 15 splash screens, translucent status bar with notch padding | Tested (served assets and tags) | e2e `pwa.spec.ts`. Push on iPhone works only after installing to the Home Screen (iOS 16.4+), and the Notifications page explains this. Not yet tried on a physical iPhone. |
+| Android/desktop install: manifest with PNG and maskable icons, shortcuts | Tested | e2e. |
+| Android app launcher icons from the same artwork | Implemented | `node scripts/generate-pwa-assets.mjs` regenerates every icon and splash screen. |
+| Layout adapts to phone, tablet and desktop | Tested | e2e phone checks every module page for overflow. |
+
 ### Offline displays
 | Feature | Status | Notes |
 |---|---|---|

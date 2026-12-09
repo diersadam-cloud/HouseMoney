@@ -138,3 +138,8 @@
 }
 .fh-confetti { animation-name: fh-confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1); animation-fill-mode: both; }
 @media (prefers-reduced-motion: reduce) { .fh-confetti { display: none; } }
+
+/* Installed on an iPhone (translucent status bar): keep content clear of the notch. */
+@media (display-mode: standalone) {
+  body { padding-top: env(safe-area-inset-top); }
+}

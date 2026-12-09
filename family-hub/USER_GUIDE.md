@@ -32,6 +32,13 @@ Administrators can add **automatic announcements**: a bedtime call, what's for b
 ## Lists
 Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
 
+## Install Family Hub on your phone
+- **iPhone or iPad:** open Family Hub in Safari, tap **Share → Add to Home Screen**, then open it from the new icon. It runs full screen like an app, and phone notifications can be turned on from there (Settings → Notifications).
+- **Android phone:** in Chrome, tap the menu → **Install app** (or *Add to Home screen*).
+- **Computer:** in Chrome or Edge, use the install icon in the address bar.
+
+Everything stays in sync across phones, computers and wall displays within a few seconds.
+
 ## Notifications on your phone
 Go to **Settings → Notifications** and tap **Allow notifications on this device**. You'll get event reminders, intercom messages sent to you, and (for adults) chores and rewards waiting for approval, even when Family Hub is closed. Each device has its own switches for what it receives. Tap **Send a test** to check it works. On iPhone and iPad, first add Family Hub to your Home Screen (Share → Add to Home Screen) and open it from there. Private reminders show only "Private reminder" on the lock screen.
 

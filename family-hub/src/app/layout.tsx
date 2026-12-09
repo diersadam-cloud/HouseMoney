@@ -5,13 +5,16 @@ import "./globals.css";
 import { getContext } from "@/lib/session";
 import { appearance, parseHouseholdSettings } from "@/lib/settings";
 import { ServiceWorkerRegister } from "@/components/shell/sw-register";
+import { startupImages } from "@/lib/pwa/splash";
 
 export const metadata: Metadata = {
   title: { default: "Family Hub", template: "%s · Family Hub" },
   description: "Your household, organized.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, title: "Family Hub", statusBarStyle: "default" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/pwa/apple-touch-icon.png" },
+  // iPhone/iPad "Add to Home Screen": standalone, full-screen app with its own icon and splash screens.
+  appleWebApp: { capable: true, title: "Family Hub", statusBarStyle: "black-translucent", startupImage: startupImages },
+  formatDetection: { telephone: false },
   robots: { index: false, follow: false },
 };
 
