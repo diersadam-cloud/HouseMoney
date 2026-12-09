@@ -130,6 +130,15 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Push notifications
+| Feature | Status | Notes |
+|---|---|---|
+| Every notification (reminders, person-addressed intercom messages, chore and reward approvals, tests) is queued for Web Push by a database trigger and delivered by the worker | Tested | DB `push.test.ts` with a fake push service: right people and devices, categories, adults-only for sensitive, honest "skipped" reasons, 404/410 disables a device. |
+| Real encryption and VAPID signing | Tested | Unit `push.test.ts` builds a real aes128gcm request with generated keys. |
+| Settings → Notifications: turn on per device, per-device categories, send a test, remove a device; iPhone "Add to Home Screen" guidance | Tested | e2e `push.spec.ts` (a subscription saved through the same database function; headless Chromium can't register with a push service). |
+| Delivery to a real phone or browser | **Live verification Blocked** | Needs a normal browser and outbound access to the browser vendor's push service (blocked in this sandbox). Generate keys with `pnpm push:keys`. |
+| Lock-screen privacy: sensitive notifications show only "Private reminder" | Tested | Unit. |
+
 ### Routines
 | Feature | Status | Notes |
 |---|---|---|

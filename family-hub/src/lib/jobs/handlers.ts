@@ -1,4 +1,5 @@
 import "server-only";
+import { deliverPush, vapidConfig, webPushSender } from "@/lib/push/deliver";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { loadOccurrences } from "@/lib/calendar/queries";
@@ -109,6 +110,13 @@ export const handlers: Record<string, Handler> = {
   },
 
   /** Closes calls left ringing/active by a closed tab or lost connection. */
+  "push.deliver": async (payload, { admin }) => {
+    const id = String(payload.notification_id ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new PermanentJobError("bad notification id");
+    const cfg = vapidConfig();
+    return deliverPush(admin, id, cfg ? webPushSender(cfg) : null);
+  },
+
   "intercom.expire_calls": async (_p, { admin, now }) => {
     const t = now().getTime();
     const { data: missed } = await admin.from("intercom_calls").update({ status: "missed", ended_at: new Date(t).toISOString() }).eq("status", "ringing").lt("created_at", new Date(t - 60_000).toISOString()).select("id");

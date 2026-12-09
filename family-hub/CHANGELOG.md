@@ -6,12 +6,14 @@
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
 - Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
+- Push notifications: reminders, intercom messages and approval requests on phones and computers through the browser's free Web Push (keys generated locally with `pnpm push:keys`), with per-device categories, a test button and lock-screen privacy for sensitive reminders. Adults are now notified when a chore or reward waits for approval.
 - Routines: picture checklists per child (e.g. Morning: brush teeth → get dressed → backpack) ticked off on the display, with bonus points that join the chores ledger, a Routines widget and an editor under Manage chores & rewards.
 - Morning briefing: weather, birthdays, today's events, chores, meals and house jobs in one view, opened by itself on displays at a set time (optionally read aloud), with a Briefing button on displays and a page for members.
 - Phone navigation shows four main items plus a "More" menu page.
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).
 - Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Chores: unit `chores-schedule.test.ts` (5), DB `chores.test.ts` (8, incl. SQL/TS schedule parity), e2e `chores.spec.ts`. Meals: unit `allergies.test.ts` and `meals-week.test.ts`, DB `meals.test.ts` (4), e2e `meals.spec.ts`; the phone test now checks every module page for sideways overflow. Totals: 62 unit, 64 database, 8 end-to-end.
 ### Fixed
+- The dev server no longer reloads pages in a loop after a restart (Turbopack's persistent dev cache is off).
 - Long chore names no longer push the chores page wider than a phone screen; rewards no longer overlap their cost on narrow cards.
 - Realtime subscriptions could join before the browser session's token was applied, authenticating with the publishable key. Realtime then rejected column filters and live updates silently stopped. Clients now set the session token first (`realtimeReady()`).
 - Turbopack is pinned to `family-hub/` so the repository's other lockfile doesn't change the workspace root.

@@ -35,6 +35,6 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - Next 16 uses `src/proxy.ts` (not middleware). Scripts that import `server-only` code need `tsx --conditions=react-server`.
 - Supabase local ports are 553xx (see `supabase/config.toml`). After a migration, run `pnpm db:types`.
 - PostgREST bulk inserts with differing keys need `{ defaultToNull: false }`.
-- E2E reuses a running dev server on :3000. If pages reload in a loop ("Compiled in 2ms" repeating), stop the server, `rm -rf .next`, restart. Many e2e reruns can also exhaust the in-memory pairing rate limit, so restart the dev server.
+- E2E reuses a running dev server on :3000. Turbopack's persistent dev cache is off (`next.config.ts`) because it caused reload loops after restarts; if a loop ever returns, `rm -rf .next`. Many e2e reruns can also exhaust the in-memory pairing rate limit, so restart the dev server.
 - New tables need explicit `service_role` grants too (the foundation's `grant all` only covered tables that existed then); otherwise worker jobs fail silently.
 - Browser Realtime: subscribe via `realtimeReady()` (`src/lib/supabase/browser.ts`) so the session token is set before joining.

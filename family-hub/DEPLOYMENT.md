@@ -34,6 +34,9 @@ docker compose up -d --build
 ## 3. Google Calendar (optional)
 See INTEGRATIONS.md. Add the redirect URI `https://<host>/api/integrations/google/callback`.
 
+## 4. Push notifications (optional, free)
+Run `pnpm push:keys` once and put the three printed values (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) in the app's and worker's environment. The public key is baked into the browser bundle at build time, so rebuild after setting it. Keep the private key secret and keep the same keys afterwards: changing them means everyone has to turn notifications on again. Push needs HTTPS (or `localhost`) and outbound access from the worker to the browser vendors' push services. No account or payment is involved.
+
 ## Environment variables
 See `.env.example` (each one is documented there). The app refuses to start with missing required variables and names them in the error, never printing values.
 

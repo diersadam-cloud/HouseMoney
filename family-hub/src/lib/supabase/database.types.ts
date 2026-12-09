@@ -941,6 +941,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"categories": (string)[],"created_at": string,"disabled_at": string | null,"endpoint": string,"failure_count": number,"household_id": string,"id": string,"last_success_at": string | null,"member_id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"categories"?: (string)[],"created_at"?: string,"disabled_at"?: string | null,"endpoint": string,"failure_count"?: number,"household_id": string,"id"?: string,"last_success_at"?: string | null,"member_id": string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"categories"?: (string)[],"created_at"?: string,"disabled_at"?: string | null,"endpoint"?: string,"failure_count"?: number,"household_id"?: string,"id"?: string,"last_success_at"?: string | null,"member_id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_subscriptions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recipe_ingredients": {
                   Row: {
                     "category": string | null,"household_id": string,"id": string,"name": string,"position": number,"quantity": string | null,"recipe_id": string
@@ -1366,8 +1392,14 @@ isOneToOne: true
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_household_id": string,"p_p256dh": string,"p_user_agent": string }; Returns: string
+                           },
 "send_intercom_message":
 { Args: { "p_body": string,"p_device_ids": (string)[],"p_household_id": string,"p_member_ids": (string)[],"p_priority"?: string,"p_speak"?: boolean,"p_target_all": boolean }; Returns: string
+                           },
+"send_test_notification":
+{ Args: { "p_household_id": string }; Returns: string
                            },
 "set_event_members":
 { Args: { "p_event_id": string,"p_member_ids": (string)[] }; Returns: undefined

@@ -27,6 +27,7 @@ Family Hub has no public REST API. People interact through server components and
 - `modules/lists`: `createList`, `updateList`, `setListArchived`, `deleteList` (requires the typed list name), `addItem`, `updateItem`, `toggleItem`, `deleteItem`, `clearCompleted`
 - `modules/chores`: `saveChore`, `setChoreActive`, `deleteChore`, `completeChore`, `undoCompletion`, `reviewCompletion`, `saveReward`, `setRewardActive`, `requestReward`, `reviewRedemption`, `saveRoutine` (keeps today's ticks if the steps are unchanged), `setRoutineActive`, `deleteRoutine`, `checkStep`
 - `modules/meals`: `saveRecipe` (replaces the ingredient list), `deleteRecipe`, `saveMeal`, `deleteMeal`, `addPlanToList`
+- `modules/push`: `savePushSubscription`, `removePushSubscription`, `setPushCategories`, `sendTestPush` (once per 30 s)
 - `modules/admin`: `setRolePermission`, `requeueJob`
 - `modules/notifications`: `markNotificationRead`
 
@@ -44,5 +45,6 @@ See DATABASE_SCHEMA.md → Key RPCs. All are `security definer` with `search_pat
 | `calendar.reminders` | – | every minute |
 | `weather.refresh_all` | – | every 30 min |
 | `health.check_all` | – | every 15 min |
+| `push.deliver` | `{notification_id}` | enqueued by a trigger on every new notification |
 | `intercom.expire_calls` | – | every 2 min; ringing > 60 s → missed, active > 2 h → ended |
 | `maintenance.cleanup` | – | daily (operational data; intercom history after 30 days) |

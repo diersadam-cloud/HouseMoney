@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // The repo root holds an unrelated app with its own lockfile; keep Turbopack scoped here.
   turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // The persistent dev cache left stale state after restarts and caused endless reloads.
+  experimental: { serverActions: { bodySizeLimit: "2mb" }, turbopackFileSystemCacheForDev: false },
 };
 export default nextConfig;

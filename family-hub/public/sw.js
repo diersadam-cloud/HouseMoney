@@ -4,7 +4,7 @@
  * fallback page are cached. Navigations go to the network; when it is unreachable
  * the offline page is shown. A display that is already open keeps its last render.
  */
-const VERSION = "fh-v1";
+const VERSION = "fh-v2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -33,4 +33,25 @@ self.addEventListener("fetch", (event) => {
       return res;
     }));
   }
+});
+
+// Web Push. The server sends {title, body, url, tag, urgent}; only same-origin paths are opened.
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "Family Hub", body: event.data ? event.data.text() : "" }; }
+  const url = typeof d.url === "string" && d.url.startsWith("/") && !d.url.startsWith("//") ? d.url : "/notifications";
+  event.waitUntil(self.registration.showNotification(d.title || "Family Hub", {
+    body: d.body || "", tag: d.tag, renotify: Boolean(d.tag), requireInteraction: Boolean(d.urgent),
+    icon: "/icon.svg", badge: "/icon.svg", data: { url },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/notifications", self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+    const same = wins.find((w) => w.url.startsWith(self.location.origin));
+    if (same) return same.focus().then(() => same.navigate(url));
+    return self.clients.openWindow(url);
+  }));
 });
