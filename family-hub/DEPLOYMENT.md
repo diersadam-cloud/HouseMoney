@@ -16,6 +16,7 @@ In the Supabase dashboard:
 - Auth → URL configuration: set the Site URL to `NEXT_PUBLIC_APP_URL` and add `…/auth/confirm` to the redirect URLs.
 - Auth → Email: configure SMTP for confirmation emails, or disable confirmation for a private install.
 - Keep "Expose new tables" off. Realtime is enabled by migration 5.
+- Storage: the migrations create the private bucket `household-files` (20 MB per file; PDF, JPEG, PNG, WebP). It has no policies for API roles on purpose: files are served only through the app after a permission check. Self-hosted Supabase must run the Storage service. Server actions accept uploads up to 21 MB (`next.config.ts`); a reverse proxy in front must allow that body size.
 
 ## 2a. Docker (self-hosted)
 ```bash

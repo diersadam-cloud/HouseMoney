@@ -271,8 +271,16 @@ Last updated: 2026-12-07.
 - Meals: see the section above.
 - Push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
-## Phase 3 — Home maintenance & inventory (Not started)
-Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.
+## Phase 3 — Home maintenance & inventory
+### Documents and warranties
+| Feature | Status | Notes |
+|---|---|---|
+| Documents with kind (warranty, manual, receipt, insurance, medical, school, ID, other), item, bought/ends dates, notes, everyone/adults-only | Tested | DB `documents.test.ts`; e2e `documents.spec.ts`. Adults-only hidden from teens, children and displays. |
+| File upload (PDF, JPEG, PNG, WebP, up to 20 MB) into a private bucket; type checked from the bytes; replace; open/download through a permission-checked route | Tested | Unit `documents-files.test.ts`; e2e (disguised HTML refused, other household gets 404, old file removed on replace). Bucket has no API-role access. |
+| Expiry reminders to adults (once per stage) and an "Ending soon" banner | Tested | DB test of `run_document_reminders` (job `documents.reminders`, every 6 h). |
+| Delete with confirmation removes the file; audited | Tested | e2e. |
+| Owner export: details in the JSON export, files as a ZIP | Tested | e2e checks the ZIP contents byte for byte. |
+| Asset inventory (beyond "item" on a document) | Not started | |
 
 ## Phase 4 — Home Assistant
 ### Smart home (Home Assistant)

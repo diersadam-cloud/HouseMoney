@@ -605,6 +605,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"documents": {
+                  Row: {
+                    "category": string,"created_at": string,"created_by_member": string | null,"expires_on": string | null,"file_name": string | null,"file_path": string | null,"household_id": string,"id": string,"item_name": string | null,"mime_type": string | null,"notes": string | null,"purchased_on": string | null,"remind_days_before": number,"size_bytes": number | null,"title": string,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"created_at"?: string,"created_by_member"?: string | null,"expires_on"?: string | null,"file_name"?: string | null,"file_path"?: string | null,"household_id": string,"id"?: string,"item_name"?: string | null,"mime_type"?: string | null,"notes"?: string | null,"purchased_on"?: string | null,"remind_days_before"?: number,"size_bytes"?: number | null,"title": string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"created_by_member"?: string | null,"expires_on"?: string | null,"file_name"?: string | null,"file_path"?: string | null,"household_id"?: string,"id"?: string,"item_name"?: string | null,"mime_type"?: string | null,"notes"?: string | null,"purchased_on"?: string | null,"remind_days_before"?: number,"size_bytes"?: number | null,"title"?: string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_exceptions": {
                   Row: {
                     "cancelled": boolean,"created_at": string,"description": string | null,"ends_at": string | null,"event_id": string,"external_id": string | null,"household_id": string,"id": string,"location": string | null,"original_start": string,"starts_at": string | null,"title": string | null,"updated_at": string
@@ -1951,6 +1977,9 @@ isOneToOne: true
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
 "run_audio_watch":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"run_document_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_maintenance_reminders":

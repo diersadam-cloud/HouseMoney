@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { requirePermission } from "@/lib/session";
+import { buttonVariants } from "@/components/ui/button";
 import { createUserClient } from "@/lib/supabase/server";
 import { parseHouseholdSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/shell/page-header";
@@ -17,7 +19,8 @@ export default async function HousePage() {
   const people = ctx.members.filter((m) => m.kind === "person" && m.is_active && m.role !== "display").map((m) => ({ id: m.id, name: m.display_name }));
   return (
     <>
-      <PageHeader title="House care" subtitle="Recurring jobs around the house, with reminders before they're due." />
+      <PageHeader title="House care" subtitle="Recurring jobs around the house, with reminders before they're due."
+        actions={<Link href="/house/documents" className={buttonVariants({ variant: "secondary" })}>Documents &amp; warranties</Link>} />
       <MaintenanceBoard tasks={tasks} today={todayIn(ctx.household.timezone)} people={people} currency={parseHouseholdSettings(ctx.household.settings).currency}
         canCreate={ctx.can("home", "create")} canEdit={ctx.can("home", "edit")} canDelete={ctx.can("home", "delete")} />
     </>

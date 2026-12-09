@@ -27,6 +27,9 @@ Your profile on a display lasts a few minutes. Tap **Done** when finished; it al
 ## Babysitters and guests
 In **Settings → Guests & babysitters**, fill in the house info once: who to call, the Wi-Fi, bedtimes and anything worth knowing. Then create a **pass** for the babysitter, choose how long it works (3 hours to 7 days) and what it shows, and text them the link. They open it on their phone with no account. They see the contacts (tap to call), the kids' allergies and bedtimes, the Wi-Fi, today's and tomorrow's shared events, and meals. **Turn off** stops the link straight away. Private events are never shown. Anyone with the link can open it until it expires, so only send it to the person it's for.
 
+## Documents and warranties
+**House care → Documents & warranties** keeps manuals, receipts, warranties and important papers in one place. Add a title, what it's for, the dates and, if you like, a PDF or a photo (up to 20 MB). Adults can mark a document *adults only*. Family Hub reminds adults before a warranty or document runs out (30 days by default). Deleting a document also deletes its file.
+
 ## Smart home
 If your household uses Home Assistant, **Smart home** shows the lights, locks, thermostats and scenes an admin has chosen, grouped by room. Tap to turn things on or off, run a scene or nudge the thermostat. Children don't see devices marked adults only, and only adults can unlock a door or open a garage. If Home Assistant can't be reached, you'll see the last known state and the buttons are turned off.
 

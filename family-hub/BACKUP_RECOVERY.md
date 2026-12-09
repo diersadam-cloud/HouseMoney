@@ -2,8 +2,9 @@
 
 ## What to protect
 1. **Postgres** (all household data).
-2. **`TOKEN_ENCRYPTION_KEY`**. Without it, stored OAuth tokens and feed URLs can't be decrypted, and people must reconnect integrations (no other data is lost).
-3. Your `.env` / deployment secrets.
+2. **Storage bucket `household-files`** (document files and photos). `pg_dump` does not include the files themselves.
+3. **`TOKEN_ENCRYPTION_KEY`**. Without it, stored OAuth tokens and feed URLs can't be decrypted, and people must reconnect integrations (no other data is lost).
+4. Your `.env` / deployment secrets.
 
 ## Backups
 - **Supabase Cloud:** daily backups are included on paid plans; point-in-time recovery is an add-on. On the free tier, schedule your own dumps (below).
@@ -12,7 +13,8 @@
   pg_dump "$DATABASE_URL" --format=custom --no-owner --file family-hub-$(date +%F).dump
   ```
   Include `--schema=auth` if you want logins to survive a move. Otherwise people sign up again and are re-invited.
-- **Household export (any host):** Settings → Your data → *Export household data* gives a JSON file of everything the household stored, without secrets. Use it for portability or as an extra copy.
+- **Household export (any host):** Settings → Your data → *Export household data* gives a JSON file of everything the household stored, without secrets. Use it for portability or as an extra copy. *Export document files (ZIP)* downloads every stored document file, named by document id so it matches the JSON.
+- **Files:** copy the `household-files` bucket with the Storage S3 API (e.g. `aws s3 sync s3://household-files ./household-files --endpoint-url <project>/storage/v1/s3`) or use the ZIP export.
 
 ## Restore
 1. Create a new Supabase project or database and apply migrations: `npx supabase db push`.

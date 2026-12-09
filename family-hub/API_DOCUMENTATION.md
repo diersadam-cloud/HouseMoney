@@ -64,3 +64,11 @@ See DATABASE_SCHEMA.md → Key RPCs. All are `security definer` with `search_pat
 | `push.deliver` | `{notification_id}` | enqueued by a trigger on every new notification |
 | `intercom.expire_calls` | – | every 2 min; ringing > 60 s → missed, active > 2 h → ended |
 | `maintenance.cleanup` | – | daily (operational data; intercom history after 30 days) |
+
+## Documents
+- `GET /api/documents/<id>` — the file, if the caller can see the document (RLS). `?download=1` sends it as an attachment.
+- `GET /api/export/files` — owners/admins: ZIP of every stored document file (`files/<document id>-<name>`).
+- Server actions: `saveDocument(id | null, FormData)` (fields + optional `file`), `deleteDocument(id)` in `src/modules/house/document-actions.ts`.
+
+## Smart home
+Server actions in `src/modules/smarthome/actions.ts`: `connectHomeAssistant`, `listHaEntities`, `addSmartEntities`, `updateSmartEntity`, `removeSmartEntity`, `controlSmartEntity(id, op, value?)`, `checkHomeAssistant`.

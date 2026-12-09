@@ -54,7 +54,10 @@ export default async function SettingsOverview() {
       {admin && !ctx.isDevice && (
         <Card className="mb-6 flex flex-wrap items-center gap-4 p-6">
           <div className="min-w-0 flex-1"><h2 className="text-xl">Your data</h2><p className="text-sm text-muted">Download everything this household has stored (JSON) — for backups or moving to another server. Connection secrets are never included.</p></div>
-          <a href="/api/export" download className="inline-flex h-12 items-center rounded-full border border-line bg-card px-6 font-semibold hover:bg-ink/5">Export household data</a>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/export" download className="inline-flex h-12 items-center rounded-full border border-line bg-card px-6 font-semibold hover:bg-ink/5">Export household data</a>
+            <a href="/api/export/files" download className="inline-flex h-12 items-center rounded-full border border-line bg-card px-6 font-semibold hover:bg-ink/5">Export document files (ZIP)</a>
+          </div>
         </Card>
       )}
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

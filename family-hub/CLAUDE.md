@@ -28,7 +28,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `src/components/intercom` + `src/lib/intercom` — intercom provider (receiver), call hook (WebRTC), panel; `src/app/(app)/intercom`.
 - `src/lib/chores` (schedule mirror of `app.chore_due_on`, board loader) + `src/modules/chores` + `src/components/chores`.
 - `src/lib/meals` (week maths, allergy matching) + `src/modules/meals` + `src/components/meals`.
-- `src/modules/house` + `src/components/house` — house care (maintenance).
+- `src/modules/house` + `src/components/house` — house care (maintenance) and documents (`document-actions.ts`, `src/lib/documents/files.ts`; files in the private `household-files` bucket, served by `/api/documents/[id]`).
 - `src/modules/lists` + `src/components/lists`; `src/lib/nav.ts` decides which menu items a person sees.
 - `src/lib/devices` (policy merge/schedules, native bridge, speaker) + `src/components/kiosk/device-agent.tsx` (runs on displays) + `src/components/settings/device-control.tsx` (admin).
 - `android/` — Capacitor project; native code in `android/app/src/main/java/app/familyhub/display/` (plugin, kiosk, volume guard, boot receiver). Build with `ANDROID_HOME=/opt/android-sdk pnpm android:build`; JVM tests `pnpm android:test`. `capacitor-shell/` is the offline placeholder page.
@@ -37,6 +37,7 @@ Family Hub lives in `family-hub/` inside the HouseMoney repository. The reposito
 - `scripts/run-worker.ts` — worker loop; `scripts/dev-fixtures.ts` — local demo household.
 
 ## Gotchas
+- Local Storage needs the `storage-api` image; if a pull is rate-limited, retry later (`docker pull supabase/storage-api:<tag>`).
 - Next 16 uses `src/proxy.ts` (not middleware). Scripts that import `server-only` code need `tsx --conditions=react-server`.
 - Supabase local ports are 553xx (see `supabase/config.toml`). After a migration, run `pnpm db:types`.
 - PostgREST bulk inserts with differing keys need `{ defaultToNull: false }`.

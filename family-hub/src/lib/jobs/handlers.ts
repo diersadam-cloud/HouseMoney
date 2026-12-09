@@ -205,6 +205,12 @@ export const handlers: Record<string, Handler> = {
     return `${data ?? 0} reminders`;
   },
 
+  "documents.reminders": async (_p, { admin }) => {
+    const { data, error } = await admin.rpc("run_document_reminders");
+    if (error) throw new Error(error.message);
+    return `${data ?? 0} reminders`;
+  },
+
   "push.deliver": async (payload, { admin }) => {
     const id = String(payload.notification_id ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new PermanentJobError("bad notification id");

@@ -37,6 +37,10 @@ Assets: family schedules (including children's), locations, contact details, con
 - A pass is a 192-bit random token shown once; only its SHA-256 hash is stored. The guest page hashes the link's token and asks a service-role function for that pass. It returns only the chosen sections, and nothing once the pass has expired (at most 7 days) or been turned off.
 - No private events, and no adults-only calendars. The page is rate-limited, not indexed, and creating or revoking a pass is audited. In the app, the Wi-Fi password and contacts are adults-only.
 
+## Files (documents)
+- The `household-files` bucket is private with no Storage policies for API roles, so browsers can't list, read or write it directly. Uploads go through a server action that checks permissions (RLS on `documents`), decides the type from the file's first bytes (PDF/JPEG/PNG/WebP only; SVG and HTML refused), and stores it under a random key, never the user's file name.
+- Downloads go through `/api/documents/<id>`, which reads the row as the caller (RLS) before streaming the file with `nosniff`, a sandboxing CSP and `private, no-store`.
+
 ## Smart home (Home Assistant)
 - The address and long-lived token are encrypted together; the token is never sent to a browser or included in the export. Only admins (`integrations:manage`) can connect or choose devices.
 - Only operations listed in `src/lib/smarthome/ops.ts` can be sent, one entity at a time; the entity must be visible to the caller under RLS. Unlocking and opening covers need an adult, whatever the entity's setting, and unlocking asks for confirmation. Adults-only entities are invisible to children and to displays without an adult profile. Every control is audited.
