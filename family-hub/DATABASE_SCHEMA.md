@@ -42,6 +42,9 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | routine_step_checks / routine_completions | Today's ticked steps; one completion (bonus snapshot) per routine per day | read `chores:view`; writes only via `check_routine_step` |
 | push_subscriptions | A person's browser push endpoint and keys, per-device categories, success/failure tracking | own rows only (`user_id = auth.uid()`); endpoint and keys are never readable through the API; writes via `save_push_subscription` |
 | maintenance_tasks / maintenance_logs | House jobs (interval, next due, reminder lead time, assignee) and their done history with cost | read `home:view`; create/edit/delete with `home:*`; done via `complete_maintenance` |
+| announcements | Spoken announcement: text, priority, targets (all / devices / rooms), schedule, expiry, voice/speed/chime/volume, source (manual, schedule, rule kinds), unique `source_key` | read with `intercom:view` (or by a target device); created via `send_spoken_announcement` |
+| announcement_deliveries | One per target device: queued → delivered → playing → played / skipped_quiet / failed / expired, with detail | target device and `intercom:view`; status via `ack_announcement` |
+| announcement_rules | Automatic announcements (bedtime, meal, chore, maintenance, event, custom), time or minutes before, weekdays, targets, priority | read `intercom:view`; write `intercom:manage` |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -67,6 +70,8 @@ Meals RPC: `add_meal_plan_to_list(household, from, to, list)` needs `meals:view`
 `chore_streaks(household)`: current and best streak per person over the last 90 days (chores count from the day they were created).
 
 `complete_maintenance(task, done_on?, notes?, cost_cents?)` logs and advances the next due date. `run_maintenance_reminders()` (service role) creates due/overdue notifications, deduped per task, due date and person.
+
+Announcement RPCs: `send_spoken_announcement` (targets, schedule up to 60 days, dedupe key; dispatches now or queues `announcement.dispatch`), `cancel_announcement` (sender or manager, before it plays), `ack_announcement` (forward-only), `dispatch_announcement` (service role). `intercom_rooms` now also returns each display's room.
 
 ## Important triggers
 - `notifications_push`: every new notification enqueues `push.deliver`. `chore_completions_notify` / `reward_redemptions_notify`: pending approvals notify adults with `chores:manage`.

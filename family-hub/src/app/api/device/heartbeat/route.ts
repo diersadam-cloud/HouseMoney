@@ -18,8 +18,10 @@ export async function POST(request: NextRequest) {
   const policy = row.policy as { household?: unknown; device?: unknown };
   const { data: commands } = row.revoked ? { data: [] } : await supabase.from("device_commands")
     .select("id,kind,payload,created_at,expires_at").eq("device_id", row.device_id).eq("status", "pending").gt("expires_at", new Date().toISOString()).order("created_at").limit(20);
+  const { data: deliveries } = row.revoked ? { data: [] } : await supabase.from("announcement_deliveries")
+    .select("id,status, announcements(text,priority,voice,rate,chime,volume,expires_at)").eq("device_id", row.device_id).in("status", ["queued", "delivered"]).limit(20);
   return NextResponse.json({
     ok: true, paired: !row.revoked, refreshRequestedAt: row.refresh_requested_at, serverTime: new Date().toISOString(),
-    deviceId: row.device_id, policy: resolvePolicy(policy?.household, policy?.device), commands: commands ?? [],
+    deviceId: row.device_id, policy: resolvePolicy(policy?.household, policy?.device), commands: commands ?? [], announcements: deliveries ?? [],
   }, { headers: { "Cache-Control": "no-store" } });
 }

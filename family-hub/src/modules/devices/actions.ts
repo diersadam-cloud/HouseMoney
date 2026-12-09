@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { createUserClient, PROFILE_COOKIE } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getContext, getUserId, isDeviceLogin } from "@/lib/session";
-import { rateLimit } from "@/lib/security/rate-limit";
+import { isLimited, rateLimit, recordFailure } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
 import { deviceSettingsSchema } from "@/lib/settings";
 import { devicePolicySchema } from "@/lib/devices/policy";
@@ -31,17 +31,19 @@ export async function createPairing(name: string, layoutId: string | null): Prom
  */
 export async function claimPairing(_: FormState, form: FormData): Promise<FormState> {
   const ip = await clientIp();
-  const rl = rateLimit(`pair:${ip}`, 10, 15 * 60_000);
-  if (!rl.ok) return { error: "Too many attempts. Wait a few minutes and try again." };
+  // Only wrong or expired codes count towards the limit (brute-force protection); successful pairings don't.
+  const key = `pair:${ip}`;
+  if (isLimited(key, 10).limited) return { error: "Too many attempts. Wait a few minutes and try again." };
+  const fail = (error: string) => { recordFailure(key, 15 * 60_000); return { error }; };
   const code = String(form.get("code") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (!/^[A-Z0-9]{8}$/.test(code)) return { error: "Enter the 8-character code shown in Settings → Displays." };
+  if (!/^[A-Z0-9]{8}$/.test(code)) return fail("Enter the 8-character code shown in Settings → Device management.");
   if (await getUserId()) {
     if (!(await isDeviceLogin())) return { error: "This browser is signed in to an account. Sign out first, then pair." };
     await (await createUserClient()).auth.signOut().catch(() => undefined); // stale revoked-display session
   }
   const admin = createAdminClient();
   const { data: valid } = await admin.rpc("pairing_code_valid", { p_code: code });
-  if (!valid) return { error: "That code is invalid or expired. Create a new one in Settings → Displays." };
+  if (!valid) return fail("That code is invalid or expired. Create a new one in Settings → Device management.");
   const email = `device-${randomUUID()}@devices.familyhub.invalid`;
   const password = randomBytes(36).toString("base64url");
   const { data: created, error: e1 } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { kind: "device" } });
@@ -50,7 +52,7 @@ export async function claimPairing(_: FormState, form: FormData): Promise<FormSt
   const { error: e2 } = await admin.rpc("claim_device_pairing", { p_code: code, p_auth_user_id: created.user.id, p_user_agent: ua.slice(0, 400) });
   if (e2) {
     await admin.auth.admin.deleteUser(created.user.id);
-    return { error: "That code is invalid or expired. Create a new one in Settings → Displays." };
+    return fail("That code is invalid or expired. Create a new one in Settings → Device management.");
   }
   const supabase = await createUserClient();
   const { error: e3 } = await supabase.auth.signInWithPassword({ email, password });
@@ -238,4 +240,11 @@ export async function sendCommand(deviceIds: string[], kind: (typeof COMMANDS)[n
   if (error) return { error: error.message };
   revalidatePath("/settings/devices");
   return { sent: data ?? 0 };
+}
+
+export async function ackAnnouncement(deliveryId: string, status: "delivered" | "playing" | "played" | "skipped_quiet" | "failed" | "expired", detail: string | null = null): Promise<{ error?: string }> {
+  if (!z.uuid().safeParse(deliveryId).success) return { error: "Invalid request." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("ack_announcement", { p_delivery_id: deliveryId, p_status: status, p_detail: detail ?? undefined });
+  return error ? { error: error.message } : {};
 }

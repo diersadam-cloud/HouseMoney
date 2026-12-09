@@ -5,6 +5,7 @@ import { ackCommand } from "@/modules/devices/actions";
 import { DEFAULT_POLICY, clamp, localMinutes, targetBrightness, targetVolume, type DevicePolicy } from "@/lib/devices/policy";
 import { isNativeApp, nativeDevice, readState } from "@/lib/devices/native";
 import { speakAnnouncement } from "@/lib/devices/speaker";
+import { AnnouncementBanner, useAnnouncementPlayer, type Delivery } from "./announcement-player";
 
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 const POLICY_KEY = "fh-device-policy";
@@ -28,6 +29,9 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
   const refreshSeen = useRef(refreshRequestedAt);
   const lastSync = useRef<string | null>(null);
   const beatRef = useRef<() => Promise<void>>(async () => {});
+  const player = useAnnouncementPlayer(state.deviceId, state.policy, tz);
+  const enqueueRef = useRef(player.enqueue);
+  useEffect(() => { enqueueRef.current = player.enqueue; }, [player.enqueue]);
 
   // Commands run once even if they arrive by Realtime and heartbeat, or after a reload.
   const run = useRef(async (c: Command, policy: DevicePolicy) => {
@@ -95,7 +99,7 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
         const st = await readState(APP_VERSION);
         const r = await fetch("/api/device/heartbeat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: APP_VERSION, state: { ...st, lastSyncAt: lastSync.current } }) });
         if (r.status === 401) { window.location.replace("/pair?revoked=1"); return; }
-        const j = (await r.json()) as { paired: boolean; refreshRequestedAt: string | null; policy: DevicePolicy; commands: Command[]; deviceId: string; serverTime: string };
+        const j = (await r.json()) as { paired: boolean; refreshRequestedAt: string | null; policy: DevicePolicy; commands: Command[]; announcements: Delivery[]; deviceId: string; serverTime: string };
         if (!j.paired) { window.location.replace("/pair?revoked=1"); return; }
         if (j.refreshRequestedAt && j.refreshRequestedAt !== refreshSeen.current) { window.location.reload(); return; }
         localStorage.setItem(POLICY_KEY, JSON.stringify(j.policy));
@@ -103,6 +107,7 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
         if (!alive) return;
         setState({ policy: j.policy, deviceId: j.deviceId, lastSyncAt: j.serverTime, online: true });
         for (const c of j.commands) await run.current(c, j.policy);
+        enqueueRef.current(j.announcements ?? [], j.policy);
       } catch {
         if (alive) setState((s) => ({ ...s, online: false }));
       }
@@ -143,5 +148,5 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
     return () => clearInterval(t);
   }, [state.policy, tz]);
 
-  return <AgentContext.Provider value={state}>{children}</AgentContext.Provider>;
+  return <AgentContext.Provider value={state}>{children}<AnnouncementBanner current={player.current} /></AgentContext.Provider>;
 }

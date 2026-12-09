@@ -29,7 +29,7 @@ describe("intercom", () => {
     const { data, error } = await teen.client.rpc("intercom_rooms", { p_household_id: h.householdId });
     expect(error).toBeNull();
     expect(data!.map((r) => r.name).sort()).toEqual(["test-Den", "test-Kitchen"]);
-    expect(Object.keys(data![0]!).sort()).toEqual(["allow_dropin", "id", "last_seen_at", "name", "online"]);
+    expect(Object.keys(data![0]!).sort()).toEqual(["allow_dropin", "id", "last_seen_at", "name", "online", "room"]);
     // Teens can't read the devices table itself.
     expect((await teen.client.from("devices").select("id").eq("household_id", h.householdId)).data).toEqual([]);
     // Other households can't list them.

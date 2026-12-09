@@ -21,6 +21,11 @@ See everyone's profile, birthdays and allergies. You can edit your own profile a
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 
+## Spoken announcements
+Go to **Intercom → Spoken announcements** to have the household's tablets say something out loud. Type the message and choose where it plays: all tablets, a room, or particular tablets. Choose a priority and press **Announce now**, or pick a time to schedule it. Under *Voice, chime and volume* you can change the speech speed or voice, turn off the chime, or play it at a set volume (on the Android app the previous volume comes back afterwards). The list underneath shows what happened on each tablet: played, held back for quiet hours, too late, or failed. Urgent announcements play even during quiet hours.
+
+Administrators can add **automatic announcements**: a bedtime call, what's for breakfast, lunch or dinner, chores people still have, house jobs that are due, or a reminder before events. They only say what's true. If nothing is planned or due, they stay silent. Private events and events on private or adults-only calendars are never read aloud.
+
 ## Lists
 Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
 

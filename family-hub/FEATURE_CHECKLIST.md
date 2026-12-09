@@ -130,6 +130,16 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Spoken announcements
+| Feature | Status | Notes |
+|---|---|---|
+| Text-to-speech to all tablets, rooms or single devices; now or scheduled (job queue); priority; voice, speed, chime; temporary volume with the previous level restored | Tested (browser displays) | DB `announcements.test.ts`; e2e `announcements.spec.ts`. The temporary volume and restore run on the Android app only (a browser can't change system volume); not yet verified on hardware. |
+| Per-device delivery and playback status (received, playing, played, quiet hours, too late, failed) | Tested | Status only moves forward; only the target device can report it. |
+| Quiet hours per device (urgent always plays); stale announcements after an outage are skipped, not replayed | Tested | e2e (quiet hours vs urgent); DB (expiry). |
+| Duplicate protection (unique key; each device plays a delivery once even across reloads) | Tested | DB + device-side de-duplication. |
+| Automatic announcements: bedtime, today's meals, chores still to do, house jobs due, events starting soon (shared, non-private events only), custom | Tested | DB runs the worker job: once per day, real data only, silent when there's nothing to say, private events never spoken. |
+| Bluetooth speakers | See Android row | Plays through whatever output the tablet uses; the Android app reports Bluetooth outputs. |
+
 ### Device management
 | Feature | Status | Notes |
 |---|---|---|

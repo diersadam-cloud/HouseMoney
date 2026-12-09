@@ -1,4 +1,6 @@
 import "server-only";
+import { choreText, dueTimeRules, eventText, localNow, maintenanceText, mealText, type Rule } from "@/lib/announcements/rules";
+import { choreDueOn, type ChoreFrequency } from "@/lib/chores/schedule";
 import { deliverPush, vapidConfig, webPushSender } from "@/lib/push/deliver";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -110,6 +112,73 @@ export const handlers: Record<string, Handler> = {
   },
 
   /** Closes calls left ringing/active by a closed tab or lost connection. */
+  "announcement.dispatch": async (p, { admin }) => {
+    const id = String(p.announcement_id ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new PermanentJobError("bad announcement id");
+    const { data, error } = await admin.rpc("dispatch_announcement", { p_id: id });
+    if (error) throw new Error(error.message);
+    return `${data ?? 0} device(s)`;
+  },
+
+  /** Automatic spoken announcements (bedtime, meals, chores, house jobs, event reminders). */
+  "announcements.rules": async (_p, { admin, now }) => {
+    const t = now();
+    const { data: rules } = await admin.from("announcement_rules").select("*").eq("active", true);
+    const byHousehold = new Map<string, NonNullable<typeof rules>>();
+    for (const r of rules ?? []) byHousehold.set(r.household_id, [...(byHousehold.get(r.household_id) ?? []), r]);
+    let sent = 0;
+    for (const [hh, list] of byHousehold) {
+      const { data: house } = await admin.from("households").select("timezone").eq("id", hh).single();
+      if (!house) continue;
+      const ln = localNow(t, house.timezone);
+      const speak = async (r: (typeof list)[number], text: string, key: string, source: string) => {
+        const { data: a } = await admin.from("announcements").insert({
+          household_id: hh, text: text.slice(0, 500), priority: r.priority, target_all: r.target_all, target_device_ids: r.target_device_ids, target_rooms: r.target_rooms,
+          scheduled_for: t.toISOString(), expires_at: new Date(t.getTime() + 30 * 60_000).toISOString(), source: source as never, source_key: key,
+        }).select("id").maybeSingle(); // a duplicate key inserts nothing
+        if (a) { await admin.rpc("dispatch_announcement", { p_id: a.id }); sent++; }
+      };
+      for (const r of dueTimeRules(list.map((x) => ({ ...x, time: x.time?.slice(0, 5) ?? null })) as Rule[], ln)) {
+        let text: string | null = null;
+        if (r.kind === "bedtime" || r.kind === "custom") text = r.text;
+        else if (r.kind === "meal") {
+          const { data } = await admin.from("meal_plan_entries").select("slot,title, recipes(title)").eq("household_id", hh).eq("date", ln.date);
+          text = mealText((data ?? []).map((m) => ({ slot: m.slot, title: m.recipes?.title ?? m.title ?? "" })), ln.minutes);
+        } else if (r.kind === "chore") {
+          const [{ data: chores }, { data: done }, { data: people }] = await Promise.all([
+            admin.from("chores").select("id,title,assignee_member_id,frequency,weekdays,start_date").eq("household_id", hh).eq("active", true).not("assignee_member_id", "is", null),
+            admin.from("chore_completions").select("chore_id").eq("household_id", hh).eq("occurrence_date", ln.date).neq("status", "rejected"),
+            admin.from("members").select("id,display_name").eq("household_id", hh).eq("is_active", true),
+          ]);
+          const finished = new Set((done ?? []).map((d) => d.chore_id));
+          const left = (chores ?? []).filter((c) => !finished.has(c.id) && choreDueOn({ frequency: c.frequency as ChoreFrequency, weekdays: c.weekdays, start_date: c.start_date }, ln.date));
+          text = choreText((people ?? []).map((p) => ({ name: p.display_name, left: left.filter((c) => c.assignee_member_id === p.id).map((c) => c.title) })));
+        } else if (r.kind === "maintenance") {
+          const { data } = await admin.from("maintenance_tasks").select("title,next_due").eq("household_id", hh).eq("active", true).lte("next_due", ln.date);
+          text = maintenanceText((data ?? []).map((m) => ({ title: m.title, overdue: m.next_due < ln.date })));
+        }
+        if (text) await speak(list.find((x) => x.id === r.id)!, text, `rule:${r.id}:${ln.date}`, r.kind);
+        await admin.from("announcement_rules").update({ last_fired_on: ln.date }).eq("id", r.id);
+      }
+      // Event reminders: only shared calendars and non-private events are spoken aloud.
+      const eventRules = list.filter((r) => r.kind === "event" && r.minutes_before && r.weekdays.includes(ln.weekday));
+      if (eventRules.length) {
+        const maxBefore = Math.max(...eventRules.map((r) => r.minutes_before!));
+        const { occurrences, calendars } = await loadOccurrences(admin, hh, t, new Date(t.getTime() + (maxBefore + 2) * 60_000));
+        const shared = new Set(calendars.filter((c) => c.visibility === "household").map((c) => c.id));
+        for (const r of eventRules) {
+          const lo = t.getTime() + (r.minutes_before! - 1) * 60_000, hi = t.getTime() + (r.minutes_before! + 1) * 60_000;
+          for (const o of occurrences) {
+            const s = new Date(o.start).getTime();
+            if (o.allDay || o.visibility === "private" || !shared.has(o.calendarId) || s < lo || s >= hi) continue;
+            await speak(r, eventText(o.title, r.minutes_before!), `event:${r.id}:${o.eventId}:${o.start}`, "event");
+          }
+        }
+      }
+    }
+    return `${sent} announcement(s)`;
+  },
+
   "maintenance.reminders": async (_p, { admin }) => {
     const { data, error } = await admin.rpc("run_maintenance_reminders");
     if (error) throw new Error(error.message);

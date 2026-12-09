@@ -5,7 +5,85 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_logs": {
+            "announcement_deliveries": {
+                  Row: {
+                    "announcement_id": string,"detail": string | null,"device_id": string,"household_id": string,"id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"detail"?: string | null,"device_id": string,"household_id": string,"id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "announcement_id"?: string,"detail"?: string | null,"device_id"?: string,"household_id"?: string,"id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_deliveries_announcement_id_fkey"
+      columns: ["announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcement_deliveries_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcement_deliveries_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcement_rules": {
+                  Row: {
+                    "active": boolean,"created_at": string,"household_id": string,"id": string,"kind": string,"label": string,"last_fired_on": string | null,"minutes_before": number | null,"priority": string,"target_all": boolean,"target_device_ids": (string)[],"target_rooms": (string)[],"text": string | null,"time": string | null,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"household_id": string,"id"?: string,"kind": string,"label": string,"last_fired_on"?: string | null,"minutes_before"?: number | null,"priority"?: string,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_rooms"?: (string)[],"text"?: string | null,"time"?: string | null,"weekdays"?: (number)[]
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"household_id"?: string,"id"?: string,"kind"?: string,"label"?: string,"last_fired_on"?: string | null,"minutes_before"?: number | null,"priority"?: string,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_rooms"?: (string)[],"text"?: string | null,"time"?: string | null,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_rules_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "chime": boolean | null,"created_at": string,"created_by_member": string | null,"expires_at": string,"household_id": string,"id": string,"priority": string,"rate": number | null,"scheduled_for": string,"source": string,"source_key": string | null,"status": string,"target_all": boolean,"target_device_ids": (string)[],"target_rooms": (string)[],"text": string,"voice": string | null,"volume": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chime"?: boolean | null,"created_at"?: string,"created_by_member"?: string | null,"expires_at": string,"household_id": string,"id"?: string,"priority"?: string,"rate"?: number | null,"scheduled_for"?: string,"source"?: string,"source_key"?: string | null,"status"?: string,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_rooms"?: (string)[],"text": string,"voice"?: string | null,"volume"?: number | null
+                  }
+                  Update: {
+                    "chime"?: boolean | null,"created_at"?: string,"created_by_member"?: string | null,"expires_at"?: string,"household_id"?: string,"id"?: string,"priority"?: string,"rate"?: number | null,"scheduled_for"?: string,"source"?: string,"source_key"?: string | null,"status"?: string,"target_all"?: boolean,"target_device_ids"?: (string)[],"target_rooms"?: (string)[],"text"?: string,"voice"?: string | null,"volume"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_device_id": string | null,"actor_member_id": string | null,"actor_user_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity_id": string | null,"entity_type": string,"household_id": string | null,"id": number
                   }
@@ -1382,6 +1460,9 @@ isOneToOne: true
             "accept_invitation":
 { Args: { "p_display_name"?: string,"p_token": string }; Returns: string
                            },
+"ack_announcement":
+{ Args: { "p_delivery_id": string,"p_detail"?: string,"p_status": string }; Returns: undefined
+                           },
 "ack_device_command":
 { Args: { "p_command_id": string,"p_result"?: Json,"p_status": string }; Returns: undefined
                            },
@@ -1395,6 +1476,9 @@ isOneToOne: true
 { Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
               "all_day": boolean,"cancelled_starts": (string)[],"end_date": string,"ends_at": string,"event_id": string,"member_ids": (string)[],"rrule": string,"start_date": string,"starts_at": string,"timezone": string
             }[]
+                           },
+"cancel_announcement":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "check_routine_step":
 { Args: { "p_checked"?: boolean,"p_step_id": string }; Returns: boolean
@@ -1471,6 +1555,9 @@ isOneToOne: true
               "device_id": string,"household_id": string,"policy": Json,"refresh_requested_at": string,"revoked": boolean
             }[]
                            },
+"dispatch_announcement":
+{ Args: { "p_id": string }; Returns: number
+                           },
 "end_intercom_call":
 { Args: { "p_call_id": string,"p_status"?: string }; Returns: undefined
                            },
@@ -1485,7 +1572,7 @@ isOneToOne: true
                            },
 "intercom_rooms":
 { Args: { "p_household_id": string }; Returns: {
-              "allow_dropin": boolean,"id": string,"last_seen_at": string,"name": string,"online": boolean
+              "allow_dropin": boolean,"id": string,"last_seen_at": string,"name": string,"online": boolean,"room": string
             }[]
                            },
 "invitation_preview":
@@ -1541,6 +1628,9 @@ isOneToOne: true
                            },
 "send_intercom_message":
 { Args: { "p_body": string,"p_device_ids": (string)[],"p_household_id": string,"p_member_ids": (string)[],"p_priority"?: string,"p_speak"?: boolean,"p_target_all": boolean }; Returns: string
+                           },
+"send_spoken_announcement":
+{ Args: { "p_chime"?: boolean,"p_dedupe_key"?: string,"p_device_ids"?: (string)[],"p_household_id": string,"p_priority"?: string,"p_rate"?: number,"p_rooms"?: (string)[],"p_scheduled_for"?: string,"p_target_all"?: boolean,"p_text": string,"p_voice"?: string,"p_volume"?: number }; Returns: string
                            },
 "send_test_notification":
 { Args: { "p_household_id": string }; Returns: string

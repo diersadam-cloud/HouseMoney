@@ -6,6 +6,7 @@
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
 - Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
+- Spoken announcements: text-to-speech to all tablets, rooms or single devices, now or scheduled, with priority, voice, speed, chime, temporary volume, quiet hours, duplicate protection and per-device playback status; automatic announcements for bedtime, meals, chores, house jobs and upcoming events.
 - Device management (admin-only): telemetry from each display, rooms, remote commands with real acknowledgements, and household-wide or per-device settings for volume, screen, kiosk mode and announcements. Displays run a device agent that applies the settings and caches them for offline use.
 - House care: recurring house jobs with reminders before they're due and when overdue, done-with-cost history, a House care widget and briefing section. New household currency setting.
 - Celebrations: birthday takeover with confetti on displays, chore streaks (🔥 days in a row), and confetti when all chores or a routine are finished.
@@ -16,6 +17,8 @@
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).
 - Tests: DB `intercom.test.ts` (10) and e2e `intercom.spec.ts` (real WebRTC call between two browser contexts). DB `lists.test.ts` (3) and e2e `lists.spec.ts`. Chores: unit `chores-schedule.test.ts` (5), DB `chores.test.ts` (8, incl. SQL/TS schedule parity), e2e `chores.spec.ts`. Meals: unit `allergies.test.ts` and `meals-week.test.ts`, DB `meals.test.ts` (4), e2e `meals.spec.ts`; the phone test now checks every module page for sideways overflow. Totals: 62 unit, 64 database, 8 end-to-end.
 ### Fixed
+- Pairing rate limits now count only wrong or expired codes, so pairing many displays doesn't lock you out.
+- A display that has just restarted applies its latest settings (such as quiet hours) before playing queued announcements.
 - The briefing's Read aloud button no longer causes a server/browser mismatch when the page loads.
 - The dev server no longer reloads pages in a loop after a restart (Turbopack's persistent dev cache is off).
 - Long chore names no longer push the chores page wider than a phone screen; rewards no longer overlap their cost on narrow cards.

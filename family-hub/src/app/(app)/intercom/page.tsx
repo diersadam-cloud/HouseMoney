@@ -1,4 +1,6 @@
-import { Megaphone, PhoneCall } from "lucide-react";
+import Link from "next/link";
+import { Megaphone, PhoneCall, Volume2 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { requirePermission } from "@/lib/session";
 import { createUserClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/shell/page-header";
@@ -30,7 +32,8 @@ export default async function IntercomPage() {
 
   return (
     <>
-      <PageHeader title="Intercom" subtitle="Call a room, or send an announcement to displays and phones around the house." />
+      <PageHeader title="Intercom" subtitle="Call a room, or send an announcement to displays and phones around the house."
+        actions={<Link href="/intercom/announcements" className={buttonVariants({ variant: "secondary" })}><Volume2 className="h-4 w-4" />Spoken announcements</Link>} />
       <Card className="p-5 sm:p-6">
         <IntercomPanel rooms={rooms.filter((r) => r.id !== ctx.deviceId)} people={people} canSend={ctx.can("intercom", "create")}
           canDropIn={Boolean(ctx.member && ADULT.has(ctx.role))} />
