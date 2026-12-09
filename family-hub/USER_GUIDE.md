@@ -24,6 +24,9 @@ Wall displays keep a copy of the next week's calendar, today's chores and routin
 ## Shared displays
 Your profile on a display lasts a few minutes. Tap **Done** when finished; it also ends by itself when no one touches the screen. The screen dims at night and shows a clock screensaver when idle.
 
+## Pantry
+**Meals → Pantry** keeps track of what you have, in the pantry, fridge or freezer. Anything you tick off a grocery list is added automatically. When something runs out, tap **Running low** and it goes on the grocery list. **What can we make?** ranks your saved recipes by how many ingredients you already have and can add the missing ones to the list. Matching goes by ingredient names, so check before you start cooking.
+
 ## Spoken announcements
 Go to **Intercom → Spoken announcements** to have the household's tablets say something out loud. Type the message and choose where it plays: all tablets, a room, or particular tablets. Choose a priority and press **Announce now**, or pick a time to schedule it. Under *Voice, chime and volume* you can change the speech speed or voice, turn off the chime, or play it at a set volume (on the Android app the previous volume comes back afterwards). The list underneath shows what happened on each tablet: played, held back for quiet hours, too late, or failed. Urgent announcements play even during quiet hours.
 

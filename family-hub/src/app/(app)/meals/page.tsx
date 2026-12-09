@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Refrigerator } from "lucide-react";
 import { requirePermission } from "@/lib/session";
 import { createUserClient } from "@/lib/supabase/server";
 import { parseHouseholdSettings } from "@/lib/settings";
@@ -43,6 +43,7 @@ export default async function MealsPage({ searchParams }: { searchParams: Promis
           <Link href="/meals" className={buttonVariants({ variant: "secondary" })}>This week</Link>
           <Link href={`/meals?week=${addDaysYmd(start, 7)}`} className={buttonVariants({ variant: "secondary", size: "icon" })} aria-label="Next week"><ChevronRight className="h-5 w-5" /></Link>
           <Link href="/meals/recipes" className={buttonVariants({ variant: "secondary" })}><BookOpen className="h-4 w-4" />Recipes</Link>
+          <Link href="/meals/pantry" className={buttonVariants({ variant: "secondary" })}><Refrigerator className="h-4 w-4" />Pantry</Link>
         </>} />
       <MealPlanner days={days.map((d) => ({ date: d, label: fmt(d), isToday: d === now }))} entries={plan} recipes={recipes ?? []} groceryLists={lists ?? []}
         canCreate={ctx.can("meals", "create")} canEdit={ctx.can("meals", "edit")} canAddToList={ctx.can("lists", "edit")} />

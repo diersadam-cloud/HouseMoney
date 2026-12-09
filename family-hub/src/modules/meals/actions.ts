@@ -105,3 +105,58 @@ export async function addPlanToList(from: string, to: string, listId: string): P
   refresh();
   return { added: data ?? 0 };
 }
+
+// ---------------------------------------------------------------------------
+// Pantry
+// ---------------------------------------------------------------------------
+const pantrySchema = z.object({
+  name: z.string().trim().min(1, "Name the item").max(100),
+  quantity: opt(40),
+  category: opt(40),
+  location: z.enum(["pantry", "fridge", "freezer", "other"]),
+});
+
+export async function savePantryItem(id: string | null, input: unknown): Promise<Result> {
+  const ctx = await getContext();
+  if (!ctx?.can("meals", "edit")) return { error: "You don't have permission to change the pantry." };
+  const v = pantrySchema.safeParse(input);
+  if (!v.success) return { error: v.error.issues[0]?.message ?? "Check the item." };
+  const supabase = await createUserClient();
+  const { error } = id
+    ? await supabase.from("pantry_items").update(v.data).eq("id", id)
+    : await supabase.from("pantry_items").insert({ household_id: ctx.household.id, ...v.data });
+  if (error) return { error: /duplicate|unique/i.test(error.message) ? "That's already in the pantry." : friendly(error.message) };
+  revalidatePath("/meals/pantry");
+  return {};
+}
+
+export async function deletePantryItem(id: string): Promise<Result> {
+  if (!uuid.safeParse(id).success) return { error: "Invalid item." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.from("pantry_items").delete().eq("id", id);
+  if (error) return { error: friendly(error.message) };
+  revalidatePath("/meals/pantry");
+  return {};
+}
+
+/** Marks an item as running low and puts it on the chosen grocery list. */
+export async function runningLow(name: string, listId: string): Promise<Result<{ added: number }>> {
+  const ctx = await getContext();
+  if (!ctx || !uuid.safeParse(listId).success || !name.trim()) return { error: "Invalid request." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("add_to_grocery_list", { p_household_id: ctx.household.id, p_list_id: listId, p_names: [name], p_mark_low: true });
+  if (error) return { error: friendly(error.message) };
+  revalidatePath("/meals/pantry");
+  revalidatePath(`/lists/${listId}`);
+  return { added: data ?? 0 };
+}
+
+export async function addNamesToList(names: string[], listId: string): Promise<Result<{ added: number }>> {
+  const ctx = await getContext();
+  if (!ctx || !uuid.safeParse(listId).success || !names.length || names.length > 100) return { error: "Invalid request." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("add_to_grocery_list", { p_household_id: ctx.household.id, p_list_id: listId, p_names: names });
+  if (error) return { error: friendly(error.message) };
+  revalidatePath(`/lists/${listId}`);
+  return { added: data ?? 0 };
+}

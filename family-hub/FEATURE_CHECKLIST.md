@@ -120,6 +120,14 @@ Last updated: 2026-12-07.
 | Chores dashboard widget with Done buttons (works on profile-less displays) | Tested | e2e. |
 | Manual point adjustments, streaks, chore reminders | Not started | Reminders would use the job queue like calendar reminders. |
 
+### Pantry
+| Feature | Status | Notes |
+|---|---|---|
+| Pantry items by place (pantry, fridge, freezer), add/remove | Tested | e2e `pantry.spec.ts`; DB `pantry.test.ts`. |
+| Grocery items ticked off are stocked automatically (and clear "running low") | Tested | DB + e2e. Only grocery lists; to-do lists don't stock the pantry. |
+| "Running low" adds the item to a grocery list once (remembering its aisle) | Tested | DB + e2e. |
+| "What can we make?": recipes ranked by ingredients at home (word matching; staples ignored; running-low items don't count), add missing to the list | Tested | Unit `pantry.test.ts`; e2e. |
+
 ### Meals
 | Feature | Status | Notes |
 |---|---|---|

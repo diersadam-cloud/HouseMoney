@@ -48,6 +48,7 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | announcements | Spoken announcement: text, priority, targets (all / devices / rooms), schedule, expiry, voice/speed/chime/volume, source (manual, schedule, rule kinds), unique `source_key` | read with `intercom:view` (or by a target device); created via `send_spoken_announcement` |
 | announcement_deliveries | One per target device: queued → delivered → playing → played / skipped_quiet / failed / expired, with detail | target device and `intercom:view`; status via `ack_announcement` |
 | announcement_rules | Automatic announcements (bedtime, meal, chore, maintenance, event, custom), time or minutes before, weekdays, targets, priority | read `intercom:view`; write `intercom:manage` |
+| pantry_items | What's at home: name (unique per household, case-insensitive), amount, aisle, place, running low | read `meals:view`; write `meals:edit`; stocked by a trigger when grocery items are ticked; `add_to_grocery_list` RPC |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)

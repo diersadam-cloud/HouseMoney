@@ -1213,6 +1213,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pantry_items": {
+                  Row: {
+                    "category": string | null,"created_at": string,"household_id": string,"id": string,"location": string,"low": boolean,"name": string,"quantity": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"created_at"?: string,"household_id": string,"id"?: string,"location"?: string,"low"?: boolean,"name": string,"quantity"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"location"?: string,"low"?: boolean,"name"?: string,"quantity"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pantry_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profile_sessions": {
                   Row: {
                     "created_at": string,"device_id": string,"ended_at": string | null,"expires_at": string,"id": string,"member_id": string,"token_hash": string
@@ -1566,6 +1586,9 @@ isOneToOne: true
                            },
 "add_meal_plan_to_list":
 { Args: { "p_from": string,"p_household_id": string,"p_list_id": string,"p_to": string }; Returns: number
+                           },
+"add_to_grocery_list":
+{ Args: { "p_household_id": string,"p_list_id": string,"p_mark_low"?: boolean,"p_names": (string)[] }; Returns: number
                            },
 "alexa_add_list_item":
 { Args: { "p_item": string,"p_list_name": string,"p_member_id": string }; Returns: string
