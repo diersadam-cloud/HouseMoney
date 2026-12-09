@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ListChecks, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
+import { Bell, ListChecks, Sparkles, Cake, CalendarDays, CalendarRange, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Hourglass, MapPin, Moon, Sun, TriangleAlert, Users } from "lucide-react";
 import { Card, CardHeader, EmptyState } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import type { WidgetConfig } from "@/lib/dashboard/registry";
 import { ClockFace } from "./clock";
 import { MarkReadButton } from "./mark-read";
 import { TickButton } from "@/components/lists/tick-button";
+import { ChoreCard } from "@/components/chores/board";
 
 const ICONS: Record<WeatherIcon, React.ComponentType<{ className?: string }>> = { sun: Sun, moon: Moon, partly: CloudSun, cloud: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
 
@@ -29,6 +30,7 @@ export function Widget({ w, d }: { w: WidgetConfig; d: DashboardData }) {
     case "countdowns": return <CountdownsWidget d={d} />;
     case "notifications": return <NotificationsWidget d={d} />;
     case "lists": return <ListsWidget d={d} />;
+    case "chores": return <ChoresWidget d={d} />;
   }
 }
 
@@ -318,6 +320,27 @@ function ListsWidget({ d }: { d: DashboardData }) {
               </ul>
             </section>
           ))}
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+function ChoresWidget({ d }: { d: DashboardData }) {
+  const b = d.chores;
+  const left = b ? b.dueToday.filter((c) => !c.done) : [];
+  const shown = b ? [...left, ...b.dueToday.filter((c) => c.done)].slice(0, 12) : [];
+  return (
+    <Shell>
+      <CardHeader title="Chores" icon={<Sparkles className="h-4 w-4" />} action={<Link href="/chores" className="text-sm font-semibold text-accent">{left.length ? `${left.length} left` : "Open"}</Link>} />
+      {!b || shown.length === 0 ? <EmptyState title="No chores today" /> : (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 no-scrollbar">
+          <ul className="space-y-2">
+            {shown.map((c) => {
+              const who = b.people.find((p) => p.id === c.assigneeId);
+              return <ChoreCard key={c.id} c={who ? { ...c, title: `${c.title} · ${who.name}` } : c} people={b.people} viewer={d.choreViewer} />;
+            })}
+          </ul>
         </div>
       )}
     </Shell>

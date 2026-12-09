@@ -121,6 +121,88 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"chore_completions": {
+                  Row: {
+                    "chore_id": string,"completed_at": string,"household_id": string,"id": string,"marked_by_device": string | null,"marked_by_member": string | null,"member_id": string,"occurrence_date": string,"points": number,"reviewed_at": string | null,"reviewed_by_member": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chore_id": string,"completed_at"?: string,"household_id": string,"id"?: string,"marked_by_device"?: string | null,"marked_by_member"?: string | null,"member_id": string,"occurrence_date": string,"points": number,"reviewed_at"?: string | null,"reviewed_by_member"?: string | null,"status": string
+                  }
+                  Update: {
+                    "chore_id"?: string,"completed_at"?: string,"household_id"?: string,"id"?: string,"marked_by_device"?: string | null,"marked_by_member"?: string | null,"member_id"?: string,"occurrence_date"?: string,"points"?: number,"reviewed_at"?: string | null,"reviewed_by_member"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chore_completions_chore_id_fkey"
+      columns: ["chore_id"]
+isOneToOne: false
+      referencedRelation: "chores"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chore_completions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chore_completions_marked_by_device_fkey"
+      columns: ["marked_by_device"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chore_completions_marked_by_member_fkey"
+      columns: ["marked_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chore_completions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chore_completions_reviewed_by_member_fkey"
+      columns: ["reviewed_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chores": {
+                  Row: {
+                    "active": boolean,"assignee_member_id": string | null,"created_at": string,"created_by_member": string | null,"description": string | null,"due_time": string | null,"emoji": string | null,"frequency": string,"household_id": string,"id": string,"points": number,"position": number,"requires_approval": boolean,"start_date": string,"title": string,"updated_at": string,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"assignee_member_id"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"description"?: string | null,"due_time"?: string | null,"emoji"?: string | null,"frequency"?: string,"household_id": string,"id"?: string,"points"?: number,"position"?: number,"requires_approval"?: boolean,"start_date"?: string,"title": string,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Update: {
+                    "active"?: boolean,"assignee_member_id"?: string | null,"created_at"?: string,"created_by_member"?: string | null,"description"?: string | null,"due_time"?: string | null,"emoji"?: string | null,"frequency"?: string,"household_id"?: string,"id"?: string,"points"?: number,"position"?: number,"requires_approval"?: boolean,"start_date"?: string,"title"?: string,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chores_assignee_member_id_fkey"
+      columns: ["assignee_member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chores_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chores_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dashboard_layouts": {
                   Row: {
                     "columns": number,"created_at": string,"household_id": string,"id": string,"is_default": boolean,"name": string,"orientation": string,"updated_at": string
@@ -827,6 +909,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reward_redemptions": {
+                  Row: {
+                    "cost": number,"household_id": string,"id": string,"member_id": string,"requested_at": string,"reviewed_at": string | null,"reviewed_by_member": string | null,"reward_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost": number,"household_id": string,"id"?: string,"member_id": string,"requested_at"?: string,"reviewed_at"?: string | null,"reviewed_by_member"?: string | null,"reward_id": string,"status": string
+                  }
+                  Update: {
+                    "cost"?: number,"household_id"?: string,"id"?: string,"member_id"?: string,"requested_at"?: string,"reviewed_at"?: string | null,"reviewed_by_member"?: string | null,"reward_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_redemptions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_redemptions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_redemptions_reviewed_by_member_fkey"
+      columns: ["reviewed_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_redemptions_reward_id_fkey"
+      columns: ["reward_id"]
+isOneToOne: false
+      referencedRelation: "rewards"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards": {
+                  Row: {
+                    "active": boolean,"cost": number,"created_at": string,"emoji": string | null,"household_id": string,"id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"cost": number,"created_at"?: string,"emoji"?: string | null,"household_id": string,"id"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"cost"?: number,"created_at"?: string,"emoji"?: string | null,"household_id"?: string,"id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "action": string,"allowed": boolean,"household_id": string,"module": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string
@@ -884,6 +1024,11 @@ isOneToOne: true
               "all_day": boolean,"cancelled_starts": (string)[],"end_date": string,"ends_at": string,"event_id": string,"member_ids": (string)[],"rrule": string,"start_date": string,"starts_at": string,"timezone": string
             }[]
                            },
+"chore_points":
+{ Args: { "p_household_id": string }; Returns: {
+              "balance": number,"earned": number,"member_id": string,"spent": number
+            }[]
+                           },
 "claim_device_pairing":
 { Args: { "p_auth_user_id": string,"p_code": string,"p_user_agent"?: string }; Returns: string
                            },
@@ -911,6 +1056,9 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"complete_chore":
+{ Args: { "p_chore_id": string,"p_date"?: string,"p_member_id"?: string }; Returns: string
+                           },
 "complete_job":
 { Args: { "p_job_id": number,"p_worker": string }; Returns: boolean
                            },
@@ -976,8 +1124,17 @@ isOneToOne: true
 "reply_intercom_message":
 { Args: { "p_message_id": string,"p_reply": string }; Returns: undefined
                            },
+"request_reward":
+{ Args: { "p_member_id"?: string,"p_reward_id": string }; Returns: string
+                           },
 "requeue_dead_job":
 { Args: { "p_job_id": number }; Returns: undefined
+                           },
+"review_chore_completion":
+{ Args: { "p_approve": boolean,"p_completion_id": string }; Returns: undefined
+                           },
+"review_reward_redemption":
+{ Args: { "p_approve": boolean,"p_redemption_id": string }; Returns: undefined
                            },
 "revoke_device":
 { Args: { "p_device_id": string }; Returns: string
@@ -1007,6 +1164,9 @@ isOneToOne: true
                            },
 "transfer_ownership":
 { Args: { "p_household_id": string,"p_new_owner_member_id": string }; Returns: undefined
+                           },
+"undo_chore_completion":
+{ Args: { "p_completion_id": string }; Returns: undefined
                            }
           }
           Enums: {

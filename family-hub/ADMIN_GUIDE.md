@@ -22,6 +22,9 @@ The onboarding wizard walks through the household name and time zone, location (
 - **PINs:** every adult should set one, because shared displays require it. After 5 wrong attempts, the profile is locked for 5 minutes.
 - **Removing** a member deactivates their profile. Their history stays.
 
+## Chores and rewards
+By default adults can create chores and approve them, teens and children can mark their own chores done and ask for rewards, and guests can't see chores. Change this under Permissions → "Chores & rewards". A wall display without a profile can mark chores done for the person they belong to; those always go through approval if the chore needs it.
+
 ## Intercom
 Every paired display is an intercom room unless you turn it off (Displays → Settings → Intercom). *Allow adults to drop in* is off by default. Turn it on only for rooms where everyone in the home is comfortable with it. Each call and drop in is recorded in the audit log. Calls are peer-to-peer audio and never pass through a third-party service. Outside the home network you need a STUN/TURN relay; see INTEGRATIONS.md.
 

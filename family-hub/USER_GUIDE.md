@@ -24,6 +24,13 @@ Your profile on a display lasts a few minutes. Tap **Done** when finished; it al
 ## Lists
 Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone, adults only, or only you. Add items, then tap the circle to tick one off; Family Hub remembers who did it. Grocery items can have a quantity and an aisle, and the list groups items by aisle. Ticked items move to *Done*; *Clear done items* removes them. Add the **Lists** widget to a dashboard to tick things off from the wall display. Children can add and tick items; guests can only look.
 
+## Chores and rewards
+Open **Chores** to see today's jobs for each person and the shared ones anyone can do. Tap **Done** when you've finished. On a shared wall display, a shared chore asks *Who did it?* first. Most chores wait for a grown-up to check them before the points count; an adult can turn that off for a chore. You can undo a chore while it's still waiting.
+
+Points can be spent on **Rewards**. Switch to your profile and tap **Ask**; the points are held until a grown-up approves or rejects the request. Adults can give a reward directly from the *For* menu.
+
+Adults set things up under **Manage chores & rewards**: who does each chore, how many points it's worth, and how often it repeats (every day, certain weekdays, monthly or once). *Pause* stops a chore but keeps its history and points; *Delete* removes the chore and the points it earned.
+
 ## Intercom
 Open **Intercom** (in the menu, or the **Intercom** button on a wall display).
 - **Announce:** type a message, choose *Everyone* or specific rooms and people, and press *Send announcement*. Displays chime and, if *Read aloud* is on, speak it using the display's built-in voice. Anyone who sees it can tap a quick reply such as *On my way*; replies appear under the message on the Intercom page.

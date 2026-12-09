@@ -108,11 +108,24 @@ Last updated: 2026-12-07.
 | Live updates across screens (Realtime) | Implemented | Uses the same refresh path as calendars. |
 | Phone menu: four main items + "More" | Tested | e2e `mobile.spec.ts`. |
 
+### Chores, points and rewards
+| Feature | Status | Notes |
+|---|---|---|
+| Chores: assignee or "anyone", points, repeats daily / on chosen weekdays / monthly / once, optional approval, pause, delete | Tested | DB `chores.test.ts`; e2e `chores.spec.ts`. The schedule rule is mirrored in SQL and TS and checked for parity over 2 years of dates, including month-end and leap days. |
+| Marking done: your own chores; adults for anyone (auto-approved); a shared display for the assignee or a chosen person (always follows the approval rule); today or the past 7 days only; one per chore per day | Tested | DB + e2e (display → "Who did it?"). |
+| Undo (pending, by the doer or the display that marked it; managers any time) | Tested | DB. |
+| Approvals (chores:manage) for chores and reward requests | Tested | DB + e2e. |
+| Points ledger (approved chores minus rewards given or waiting); requests hold points; no overspending (serialised per person) | Tested | DB. |
+| Rewards: create, retire, ask (needs your profile), give (managers) | Tested | DB + e2e. Rewards can't be edited after creation in the UI yet; retire and recreate instead. |
+| Chores dashboard widget with Done buttons (works on profile-less displays) | Tested | e2e. |
+| Manual point adjustments, streaks, chore reminders | Not started | Reminders would use the job queue like calendar reminders. |
+
 ## Phase 2 — AI assistant & family management (In progress)
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
 - Intercom: see the section above.
 - Lists: see the section above.
-- Chores/routines with rewards, meal planning, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
+- Chores: see the section above.
+- Meal planning, push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
 ## Phase 3 — Home maintenance & inventory (Not started)
 Maintenance schedules, asset inventory, warranties, documents, photos/photo frame.

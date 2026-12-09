@@ -30,6 +30,10 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | intercom_calls | Call state and WebRTC signalling (offer/answer SDP), caller, callee display, mode `call`/`dropin`, status | participants only (`caller_user_id` or the callee display's login) or `intercom:manage`; writes via RPC |
 | lists | To-do or grocery list: name, kind, visibility household/adults/private, owner, archived | `app.list_visible`; create needs `lists:create` and a person; rename/archive/delete by the owner or `lists:delete` (`app.can_manage_list`) |
 | list_items | Title, quantity, aisle (`category`), notes, assignee, due date, `done_at` + `done_by_member` (set by trigger), `source` | follow the list; add/tick/remove need `lists:edit` |
+| chores | Title, emoji, points, assignee (null = anyone), `frequency` once/daily/weekly/monthly, `weekdays`, `start_date`, `requires_approval`, `active` | read `chores:view`; insert/update `chores:create`; delete `chores:delete` |
+| chore_completions | Who did which chore on which local date, status pending/approved/rejected, points snapshot, marked by member/device, reviewer. One live row per chore per day | read `chores:view`; writes only through RPCs |
+| rewards | Title, emoji, cost, active | read `chores:view`; write `chores:manage` |
+| reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
 | notifications / notification_deliveries | In-app notifications (`member_id` null = household; `sensitive` hides from non-adults and profile-less displays; `dedupe_key`) | `app.can_see_notification` |
 
 ## Key RPCs (public schema)
@@ -44,6 +48,8 @@ Jobs: `enqueue_due_schedules`*, `claim_jobs`*, `complete_job`*, `fail_job`*, `re
 
 Intercom RPCs: `send_intercom_message`, `reply_intercom_message`, `start_intercom_call` (no self-calls or busy rooms; drop in needs `allow_dropin` + an adult acting member; audited), `answer_intercom_call` (callee display only), `end_intercom_call`, `intercom_rooms` (names, online state and drop-in flag of displays with the intercom on, for anyone with `intercom:view`). `devices` gained `intercom_enabled` (default true) and `allow_dropin` (default false).
 
+Chores RPCs: `complete_chore(chore, date?, member?)` (permission, due-date and window checks; display and on-behalf rules; status from the approval rule), `undo_chore_completion`, `review_chore_completion`, `request_reward` (balance check under a per-person advisory lock; managers' gifts are approved at once), `review_reward_redemption`, `chore_points(household)` (earned, spent incl. held, balance). `app.chore_due_on` mirrors `src/lib/chores/schedule.ts`.
+
 ## Important triggers
 - `guard_member_changes`, `guard_self_update`: no privilege escalation; one owner.
 - `calendar_event_guard`: household consistency; bumps `version` on user edits; resets `sync_state`; prevents moving synced events between calendars.
@@ -53,4 +59,4 @@ Intercom RPCs: `send_intercom_message`, `reply_intercom_message`, `start_interco
 - Audit triggers on members, roles, permissions, devices.
 
 ## Realtime publication
-calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.
+calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items, chores, chore_completions, rewards, reward_redemptions. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.

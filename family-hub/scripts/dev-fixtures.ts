@@ -68,6 +68,14 @@ async function main() {
     { list_id: groceries.id, household_id: hh!, title: "[DEV] Apples", quantity: "6", category: "Produce" },
     { list_id: groceries.id, household_id: hh!, title: "[DEV] Bread", category: "Bakery" },
   ], { defaultToNull: false });
+  const today = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10); // start a week back so chores are due today in any time zone
+  const { error: e4 } = await owner.from("chores").insert([
+    { household_id: hh!, title: "[DEV] Feed Biscuit", emoji: "🐶", points: 2, assignee_member_id: id("Maya"), frequency: "daily", start_date: today },
+    { household_id: hh!, title: "[DEV] Empty the dishwasher", emoji: "🍽️", points: 3, assignee_member_id: id("Leo"), frequency: "weekly", weekdays: [1, 3, 5], start_date: today },
+    { household_id: hh!, title: "[DEV] Take out the bins", emoji: "🗑️", points: 2, frequency: "weekly", weekdays: [2], start_date: today, requires_approval: false },
+  ], { defaultToNull: false });
+  if (e4) throw e4;
+  await owner.from("rewards").insert([{ household_id: hh!, title: "[DEV] Pick the movie", emoji: "🎬", cost: 10 }, { household_id: hh!, title: "[DEV] 30 min extra screen time", emoji: "🎮", cost: 15 }]);
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
   console.log(`  password: ${password}`);

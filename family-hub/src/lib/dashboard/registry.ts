@@ -12,6 +12,7 @@ export const WIDGETS = {
   family: { label: "Family", description: "Everyone's next event", defaultSize: [4, 2], min: [3, 2] },
   birthdays: { label: "Birthdays", description: "Upcoming birthdays", defaultSize: [4, 3], min: [2, 2] },
   countdowns: { label: "Countdowns", description: "Days until events you mark with a countdown", defaultSize: [4, 2], min: [2, 2] },
+  chores: { label: "Chores", description: "Today's chores with a Done button and points", defaultSize: [6, 4], min: [3, 3] },
   lists: { label: "Lists", description: "Open items from your shared lists, tap to tick off", defaultSize: [4, 4], min: [3, 2] },
   notifications: { label: "Reminders", description: "Unread household reminders", defaultSize: [4, 3], min: [3, 2] },
 } as const satisfies Record<string, { label: string; description: string; defaultSize: [number, number]; min: [number, number] }>;
