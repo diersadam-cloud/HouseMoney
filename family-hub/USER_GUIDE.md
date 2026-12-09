@@ -27,6 +27,9 @@ Open **Lists** to make a to-do or grocery list. Choose who can see it: everyone,
 ## Morning briefing
 Tap **Briefing** on a wall display, or **Today's briefing** on Home, to see the day at a glance: weather, birthdays, what's on the calendar, chores still to do, meals, and jobs around the house. An administrator can make a display open it by itself each morning (Settings → Displays → Settings → Morning briefing) and read it aloud. It closes on its own after three minutes. The briefing only shows real information; if there's no forecast, there's no weather section.
 
+## Routines
+A routine is a picture checklist for one person, like a morning or bedtime routine. Each step is a big tile; tap it when it's done. Finishing every step earns the routine's bonus points, and unticking a step takes them back. Adults create routines under **Chores → Manage chores & rewards → Routines**, choosing the days and the steps (an emoji makes each step easy to recognise). Add the **Routines** widget to a display so kids can tick steps without switching profile.
+
 ## Chores and rewards
 Open **Chores** to see today's jobs for each person and the shared ones anyone can do. Tap **Done** when you've finished. On a shared wall display, a shared chore asks *Who did it?* first. Most chores wait for a grown-up to check them before the points count; an adult can turn that off for a chore. You can undo a chore while it's still waiting.
 

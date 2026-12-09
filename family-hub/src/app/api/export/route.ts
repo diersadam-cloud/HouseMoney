@@ -19,7 +19,7 @@ export async function GET() {
     return data ?? [];
   };
   try {
-    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan] = await Promise.all([
+    const [members, calendars, events, exceptions, eventMembers, reminders, layouts, widgets, devices, integrations, rolePermissions, memberPermissions, notifications, intercomMessages, intercomReplies, intercomCalls, lists, listItems, chores, choreCompletions, rewards, rewardRedemptions, recipes, recipeIngredients, mealPlan, routines, routineSteps, routineChecks, routineCompletions] = await Promise.all([
       q("members"), q("calendars", "id,name,color,kind,visibility,owner_member_id,source,read_only,show_on_dashboard,created_at"), q("calendar_events"), q("event_exceptions"),
       q("event_members"), q("event_reminders"), q("dashboard_layouts"), q("dashboard_widgets"),
       q("devices", "id,name,device_type,layout_id,settings,allow_profile_switching,max_profile_role,intercom_enabled,allow_dropin,last_seen_at,revoked_at,created_at"),
@@ -27,6 +27,7 @@ export async function GET() {
       // Call records without the SDP offer/answer (they contain device network addresses).
       q("intercom_messages"), q("intercom_replies"), q("intercom_calls", "id,caller_member_id,caller_device_id,callee_device_id,mode,status,created_at,answered_at,ended_at"),
       q("lists"), q("list_items"), q("chores"), q("chore_completions"), q("rewards"), q("reward_redemptions"), q("recipes"), q("recipe_ingredients"), q("meal_plan_entries"),
+      q("routines"), q("routine_steps"), q("routine_step_checks"), q("routine_completions"),
     ]);
     const body = {
       format: "family-hub-export", version: 1, exported_at: new Date().toISOString(),
@@ -34,6 +35,7 @@ export async function GET() {
       household: ctx.household, members, calendars, calendar_events: events, event_exceptions: exceptions, event_members: eventMembers, event_reminders: reminders,
       dashboard_layouts: layouts, dashboard_widgets: widgets, devices, integrations, role_permissions: rolePermissions, member_permissions: memberPermissions, notifications,
       intercom_messages: intercomMessages, intercom_replies: intercomReplies, intercom_calls: intercomCalls, lists, list_items: listItems, chores, chore_completions: choreCompletions, rewards, reward_redemptions: rewardRedemptions, recipes, recipe_ingredients: recipeIngredients, meal_plan_entries: mealPlan,
+      routines, routine_steps: routineSteps, routine_step_checks: routineChecks, routine_completions: routineCompletions,
     };
     const name = `family-hub-export-${new Date().toISOString().slice(0, 10)}.json`;
     return new NextResponse(JSON.stringify(body, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "no-store" } });

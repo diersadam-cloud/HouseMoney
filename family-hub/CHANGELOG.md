@@ -6,6 +6,7 @@
 - Lists: shared to-do and grocery lists (visibility everyone/adults/only me, quantities, aisles, assignees, tick-off with attribution, clear done, archive), a Lists dashboard widget with tap-to-tick, lists in the export and dev fixtures.
 - Chores: assigned or shared chores with points and repeat schedules, Done from phones and wall displays (with "Who did it?" on shared screens), adult approval, a points ledger, rewards that hold points while waiting, a manage page, a Chores dashboard widget, chores in the export and dev fixtures.
 - Meals: recipe book, weekly meal planner, one-tap "add this week's ingredients" to a grocery list (merged, de-duplicated), allergy warnings from family profiles, a Meals dashboard widget, meals in the export and dev fixtures.
+- Routines: picture checklists per child (e.g. Morning: brush teeth → get dressed → backpack) ticked off on the display, with bonus points that join the chores ledger, a Routines widget and an editor under Manage chores & rewards.
 - Morning briefing: weather, birthdays, today's events, chores, meals and house jobs in one view, opened by itself on displays at a set time (optionally read aloud), with a Briefing button on displays and a page for members.
 - Phone navigation shows four main items plus a "More" menu page.
 - Permission modules `intercom`, `lists`, `chores` and `meals` (defaults mirrored in SQL and TypeScript).

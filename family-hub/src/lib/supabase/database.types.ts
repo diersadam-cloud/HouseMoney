@@ -1071,6 +1071,140 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"routine_completions": {
+                  Row: {
+                    "completed_at": string,"date": string,"household_id": string,"id": string,"member_id": string,"points": number,"routine_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"date": string,"household_id": string,"id"?: string,"member_id": string,"points": number,"routine_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string,"date"?: string,"household_id"?: string,"id"?: string,"member_id"?: string,"points"?: number,"routine_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_completions_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_completions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_completions_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routine_step_checks": {
+                  Row: {
+                    "checked_at": string,"date": string,"household_id": string,"id": string,"marked_by_device": string | null,"marked_by_member": string | null,"routine_id": string,"step_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"date": string,"household_id": string,"id"?: string,"marked_by_device"?: string | null,"marked_by_member"?: string | null,"routine_id": string,"step_id": string
+                  }
+                  Update: {
+                    "checked_at"?: string,"date"?: string,"household_id"?: string,"id"?: string,"marked_by_device"?: string | null,"marked_by_member"?: string | null,"routine_id"?: string,"step_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_step_checks_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_step_checks_marked_by_device_fkey"
+      columns: ["marked_by_device"]
+isOneToOne: false
+      referencedRelation: "devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_step_checks_marked_by_member_fkey"
+      columns: ["marked_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_step_checks_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_step_checks_step_id_fkey"
+      columns: ["step_id"]
+isOneToOne: false
+      referencedRelation: "routine_steps"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routine_steps": {
+                  Row: {
+                    "emoji": string | null,"household_id": string,"id": string,"position": number,"routine_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "emoji"?: string | null,"household_id": string,"id"?: string,"position"?: number,"routine_id": string,"title": string
+                  }
+                  Update: {
+                    "emoji"?: string | null,"household_id"?: string,"id"?: string,"position"?: number,"routine_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_steps_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_steps_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routines": {
+                  Row: {
+                    "active": boolean,"bonus_points": number,"created_at": string,"created_by_member": string | null,"emoji": string | null,"household_id": string,"id": string,"member_id": string,"position": number,"time_of_day": string,"title": string,"updated_at": string,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"bonus_points"?: number,"created_at"?: string,"created_by_member"?: string | null,"emoji"?: string | null,"household_id": string,"id"?: string,"member_id": string,"position"?: number,"time_of_day"?: string,"title": string,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Update: {
+                    "active"?: boolean,"bonus_points"?: number,"created_at"?: string,"created_by_member"?: string | null,"emoji"?: string | null,"household_id"?: string,"id"?: string,"member_id"?: string,"position"?: number,"time_of_day"?: string,"title"?: string,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routines_created_by_member_fkey"
+      columns: ["created_by_member"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routines_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routines_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"weather_cache": {
                   Row: {
                     "fetched_at": string,"household_id": string,"latitude": number,"longitude": number,"payload": NonNullable<Json>,"provider": string
@@ -1110,6 +1244,9 @@ isOneToOne: true
 { Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
               "all_day": boolean,"cancelled_starts": (string)[],"end_date": string,"ends_at": string,"event_id": string,"member_ids": (string)[],"rrule": string,"start_date": string,"starts_at": string,"timezone": string
             }[]
+                           },
+"check_routine_step":
+{ Args: { "p_checked"?: boolean,"p_step_id": string }; Returns: boolean
                            },
 "chore_points":
 { Args: { "p_household_id": string }; Returns: {

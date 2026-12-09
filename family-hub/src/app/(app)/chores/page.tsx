@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Approvals, RewardsShelf, TodayBoard } from "@/components/chores/board";
+import { RoutinesBoard } from "@/components/chores/routines";
 
 export const metadata = { title: "Chores" };
 
@@ -22,6 +23,12 @@ export default async function ChoresPage() {
         <h2 className="mb-4 font-display text-xl">Today</h2>
         <TodayBoard board={board} viewer={viewer} />
       </Card>
+      {board.routines.some((r) => r.dueToday) && (
+        <Card className="mt-6 p-5 sm:p-6">
+          <h2 className="mb-4 font-display text-xl">Routines</h2>
+          <RoutinesBoard board={board} viewer={viewer} />
+        </Card>
+      )}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {viewer.canManage && (
           <Card className="p-5 sm:p-6 lg:col-span-1">

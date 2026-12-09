@@ -14,6 +14,7 @@ import { ClockFace } from "./clock";
 import { MarkReadButton } from "./mark-read";
 import { TickButton } from "@/components/lists/tick-button";
 import { ChoreCard } from "@/components/chores/board";
+import { RoutinesBoard } from "@/components/chores/routines";
 
 const ICONS: Record<WeatherIcon, React.ComponentType<{ className?: string }>> = { sun: Sun, moon: Moon, partly: CloudSun, cloud: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
 
@@ -32,6 +33,7 @@ export function Widget({ w, d }: { w: WidgetConfig; d: DashboardData }) {
     case "lists": return <ListsWidget d={d} />;
     case "chores": return <ChoresWidget d={d} />;
     case "meals": return <MealsWidget d={d} />;
+    case "routines": return <RoutinesWidget d={d} />;
   }
 }
 
@@ -370,6 +372,17 @@ function MealsWidget({ d }: { d: DashboardData }) {
           })}
         </div>
       )}
+    </Shell>
+  );
+}
+
+function RoutinesWidget({ d }: { d: DashboardData }) {
+  return (
+    <Shell>
+      <CardHeader title="Routines" icon={<ListChecks className="h-4 w-4" />} />
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 no-scrollbar">
+        {d.chores ? <RoutinesBoard board={d.chores} viewer={d.choreViewer} large /> : <EmptyState title="No routines" />}
+      </div>
     </Shell>
   );
 }

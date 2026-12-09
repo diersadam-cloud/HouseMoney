@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
-import { deleteChore, saveChore, saveReward, setChoreActive, setRewardActive } from "@/modules/chores/actions";
+import { deleteChore, deleteRoutine, saveChore, saveReward, saveRoutine, setChoreActive, setRewardActive, setRoutineActive } from "@/modules/chores/actions";
 import { describeSchedule, WEEKDAY_LABELS, type ChoreFrequency } from "@/lib/chores/schedule";
-import type { BoardChore, ChoreBoard } from "@/lib/chores/data";
+import type { BoardChore, BoardRoutine, ChoreBoard } from "@/lib/chores/data";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function ChoreForm({ c, people, today, onDone }: { c?: BoardChore; people: ChoreBoard["people"]; today: string; onDone: () => void }) {
@@ -59,6 +60,54 @@ function ChoreForm({ c, people, today, onDone }: { c?: BoardChore; people: Chore
   );
 }
 
+function RoutineForm({ r, people, onDone }: { r?: BoardRoutine; people: ChoreBoard["people"]; onDone: () => void }) {
+  const router = useRouter();
+  const [title, setTitle] = useState(r?.title ?? "Morning");
+  const [emoji, setEmoji] = useState(r?.emoji ?? "");
+  const [memberId, setMemberId] = useState(r?.memberId ?? people[0]?.id ?? "");
+  const [timeOfDay, setTimeOfDay] = useState(r?.timeOfDay ?? "morning");
+  const [weekdays, setWeekdays] = useState<number[]>(r?.weekdays ?? [1, 2, 3, 4, 5]);
+  const [bonus, setBonus] = useState(String(r?.bonusPoints ?? 2));
+  const [steps, setSteps] = useState<{ title: string; emoji: string }[]>(r?.steps.map((s) => ({ title: s.title, emoji: s.emoji ?? "" })) ?? [{ title: "Brush teeth", emoji: "🪥" }, { title: "Get dressed", emoji: "👕" }, { title: "Pack backpack", emoji: "🎒" }]);
+  const [err, setErr] = useState<string>();
+  const [pending, start] = useTransition();
+  const setStep = (i: number, k: "title" | "emoji", v: string) => setSteps(steps.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
+  return (
+    <DialogContent title={r ? "Edit routine" : "New routine"} wide>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => {
+        const res = await saveRoutine(r?.id ?? null, { title, emoji: emoji || null, memberId, timeOfDay, weekdays, bonusPoints: bonus, steps: steps.filter((s) => s.title.trim()).map((s) => ({ title: s.title, emoji: s.emoji || null })) });
+        if (res.error) setErr(res.error); else { onDone(); router.refresh(); }
+      }); }}>
+        {err && <Alert tone="danger">{err}</Alert>}
+        <div className="grid gap-3 sm:grid-cols-[1fr_5rem_1fr]">
+          <Field id="rt-title" label="Routine">{(a) => <Input {...a} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={60} />}</Field>
+          <Field id="rt-emoji" label="Icon" optional>{(a) => <Input {...a} value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} placeholder="☀️" />}</Field>
+          <Field id="rt-who" label="For">{(a) => <Select {...a} value={memberId} onChange={(e) => setMemberId(e.target.value)}>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>}</Field>
+          <Field id="rt-time" label="When">{(a) => <Select {...a} value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)}><option value="morning">Morning</option><option value="afternoon">After school</option><option value="evening">Bedtime</option><option value="any">Any time</option></Select>}</Field>
+          <Field id="rt-bonus" label="Bonus points for finishing">{(a) => <Input {...a} type="number" min={0} max={1000} value={bonus} onChange={(e) => setBonus(e.target.value)} />}</Field>
+        </div>
+        <fieldset><legend className="mb-2 text-sm font-semibold">Days</legend>
+          <div className="flex flex-wrap gap-2">{WEEKDAY_LABELS.map((d, i) => (
+            <button key={d} type="button" aria-pressed={weekdays.includes(i)} onClick={() => setWeekdays((w) => (w.includes(i) ? w.filter((x) => x !== i) : [...w, i]))}
+              className={cn("h-11 w-14 rounded-full border font-semibold", weekdays.includes(i) ? "border-accent bg-accent-soft" : "border-line bg-card text-muted")}>{d}</button>
+          ))}</div>
+        </fieldset>
+        <fieldset><legend className="mb-2 text-sm font-semibold">Steps (in order)</legend>
+          <ol className="space-y-2">{steps.map((s, i) => (
+            <li key={i} className="flex gap-2">
+              <Input aria-label={`Step ${i + 1} icon`} value={s.emoji} onChange={(e) => setStep(i, "emoji", e.target.value)} maxLength={8} className="w-20 flex-none text-center" />
+              <Input aria-label={`Step ${i + 1}`} value={s.title} onChange={(e) => setStep(i, "title", e.target.value)} maxLength={80} className="flex-1" />
+              <button type="button" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} className="flex h-12 w-10 items-center justify-center rounded-xl text-muted hover:bg-ink/5"><X className="h-4 w-4" /></button>
+            </li>
+          ))}</ol>
+          {steps.length < 20 && <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => setSteps([...steps, { title: "", emoji: "" }])}><Plus className="h-4 w-4" />Add step</Button>}
+        </fieldset>
+        <div className="flex justify-end"><Button type="submit" disabled={pending}>{r ? "Save" : "Add routine"}</Button></div>
+      </form>
+    </DialogContent>
+  );
+}
+
 function RewardForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
@@ -88,6 +137,7 @@ export function ManageChores({ board, canDelete, canManage }: { board: ChoreBoar
   const router = useRouter();
   const [editing, setEditing] = useState<BoardChore | "new" | null>(null);
   const [rewardOpen, setRewardOpen] = useState(false);
+  const [routine, setRoutine] = useState<BoardRoutine | "new" | null>(null);
   const [err, setErr] = useState<string>();
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ error?: string }>) => start(async () => { const r = await fn(); if (r.error) setErr(r.error); else { setErr(undefined); router.refresh(); } });
@@ -114,6 +164,25 @@ export function ManageChores({ board, canDelete, canManage }: { board: ChoreBoar
           </ul>
         )}
       </section>
+      <section>
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-xl">Routines</h2><Button onClick={() => setRoutine("new")}><Plus className="h-4 w-4" />New routine</Button></div>
+        {board.routines.length === 0 ? <p className="text-muted">No routines yet. Routines are picture checklists, like a morning routine, that kids tick off on the display.</p> : (
+          <ul className="divide-y divide-line">
+            {board.routines.map((r) => (
+              <li key={r.id} className={cn("flex flex-wrap items-center gap-3 py-3", !r.active && "opacity-60")}>
+                <span aria-hidden className="text-xl">{r.emoji || "☑️"}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{r.title} · {name(r.memberId)} {!r.active && <Badge>Paused</Badge>}</p>
+                  <p className="text-xs text-muted">{r.steps.length} steps · {r.weekdays.length === 7 ? "Every day" : r.weekdays.map((d) => WEEKDAY_LABELS[d]).join(", ")} · {r.bonusPoints} bonus points</p>
+                </div>
+                <Button size="sm" variant="ghost" aria-label={`Edit ${r.title} for ${name(r.memberId)}`} onClick={() => setRoutine(r)}><Pencil className="h-4 w-4" />Edit</Button>
+                <Button size="sm" variant="secondary" disabled={pending} onClick={() => run(() => setRoutineActive(r.id, !r.active))}>{r.active ? "Pause" : "Resume"}</Button>
+                {canDelete && <Button size="sm" variant="ghost" disabled={pending} onClick={() => { if (confirm(`Delete the "${r.title}" routine and its history? Bonus points it earned will be removed.`)) run(() => deleteRoutine(r.id)); }}>Delete</Button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {canManage && (
         <section>
           <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-xl">Rewards</h2><Button onClick={() => setRewardOpen(true)}><Plus className="h-4 w-4" />New reward</Button></div>
@@ -132,6 +201,9 @@ export function ManageChores({ board, canDelete, canManage }: { board: ChoreBoar
       )}
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         {editing && <ChoreForm key={editing === "new" ? "new" : editing.id} c={editing === "new" ? undefined : editing} people={board.people} today={board.today} onDone={() => setEditing(null)} />}
+      </Dialog>
+      <Dialog open={routine !== null} onOpenChange={(o) => !o && setRoutine(null)}>
+        {routine && <RoutineForm key={routine === "new" ? "new" : routine.id} r={routine === "new" ? undefined : routine} people={board.people} onDone={() => setRoutine(null)} />}
       </Dialog>
       <Dialog open={rewardOpen} onOpenChange={setRewardOpen}>{rewardOpen && <RewardForm onDone={() => setRewardOpen(false)} />}</Dialog>
     </div>

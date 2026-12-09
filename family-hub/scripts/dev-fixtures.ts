@@ -88,6 +88,10 @@ async function main() {
     { household_id: hh!, date: inDays(0), slot: "dinner", recipe_id: tacos.id },
     { household_id: hh!, date: inDays(1), slot: "dinner", title: "[DEV] Leftovers" },
   ], { defaultToNull: false });
+  const { data: morning, error: e6 } = await owner.from("routines").insert({ household_id: hh!, member_id: id("Leo"), title: "[DEV] Morning", emoji: "☀️", bonus_points: 2 }).select("id").single();
+  if (e6) throw e6;
+  await owner.from("routine_steps").insert([["Brush teeth", "🪥"], ["Get dressed", "👕"], ["Eat breakfast", "🥣"], ["Pack backpack", "🎒"]]
+    .map(([title, emoji], position) => ({ routine_id: morning.id, household_id: hh!, title, emoji, position })));
   console.log("Dev fixture household created (local only):");
   console.log(`  email:    ${email}`);
   console.log(`  password: ${password}`);

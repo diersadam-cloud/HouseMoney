@@ -130,6 +130,13 @@ Last updated: 2026-12-07.
 | Meals dashboard widget (today and tomorrow) | Tested | e2e. |
 | Recipe import from a website, nutrition, pantry tracking | Not started | Importing pages would need outbound fetching and parsing; not done. |
 
+### Routines
+| Feature | Status | Notes |
+|---|---|---|
+| Picture-step routines per person (morning / after school / bedtime / any), days of the week, bonus points | Tested | DB `routines.test.ts`; e2e `routines.spec.ts`. |
+| Tick steps on a display (the person's profile or a shared display) or phone; finishing awards the bonus once, unticking takes it back; serialised against double awards | Tested | DB + e2e. |
+| Routines dashboard widget with large tiles | Tested | e2e. |
+
 ### Morning briefing
 | Feature | Status | Notes |
 |---|---|---|

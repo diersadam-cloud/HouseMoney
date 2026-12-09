@@ -143,3 +143,74 @@ export async function reviewRedemption(redemptionId: string, approve: boolean): 
   refresh();
   return {};
 }
+
+const routineSchema = z.object({
+  title: z.string().trim().min(1, "Name the routine").max(60),
+  emoji: z.string().trim().max(8).nullable().default(null),
+  memberId: z.uuid({ message: "Choose who the routine is for" }),
+  timeOfDay: z.enum(["morning", "afternoon", "evening", "any"]),
+  weekdays: z.array(z.number().int().min(0).max(6)).min(1, "Choose at least one day").max(7),
+  bonusPoints: z.coerce.number().int().min(0).max(1000),
+  steps: z.array(z.object({ title: z.string().trim().min(1).max(80), emoji: z.string().trim().max(8).nullable().default(null) })).min(1, "Add at least one step").max(20),
+});
+
+/** Saves a routine and replaces its steps. Ticks for today on changed steps are cleared with them. */
+export async function saveRoutine(routineId: string | null, input: unknown): Promise<Result<{ id: string }>> {
+  const ctx = await getContext();
+  if (!ctx?.can("chores", "create")) return { error: "You don't have permission to change routines." };
+  const v = routineSchema.safeParse(input);
+  if (!v.success) return { error: v.error.issues[0]?.message ?? "Check the routine." };
+  if (routineId && !uuid.safeParse(routineId).success) return { error: "Invalid routine." };
+  const supabase = await createUserClient();
+  const row = { member_id: v.data.memberId, title: v.data.title, emoji: v.data.emoji || null, time_of_day: v.data.timeOfDay, weekdays: [...new Set(v.data.weekdays)].sort(), bonus_points: v.data.bonusPoints };
+  let id = routineId;
+  if (id) {
+    const { data, error } = await supabase.from("routines").update(row).eq("id", id).select("id");
+    if (error) return { error: friendly(error.message) };
+    if (!data.length) return { error: "Routine not found." };
+    const { data: existing } = await supabase.from("routine_steps").select("id,title,emoji,position").eq("routine_id", id).order("position");
+    // Keep unchanged steps (and today's ticks); replace the rest.
+    const same = (existing ?? []).length === v.data.steps.length && (existing ?? []).every((s, i) => s.title === v.data.steps[i]!.title && (s.emoji ?? null) === (v.data.steps[i]!.emoji || null));
+    if (same) { refresh(); return { id }; }
+    const del = await supabase.from("routine_steps").delete().eq("routine_id", id);
+    if (del.error) return { error: friendly(del.error.message) };
+  } else {
+    const { data, error } = await supabase.from("routines").insert({ household_id: ctx.household.id, ...row }).select("id").single();
+    if (error) return { error: friendly(error.message) };
+    id = data.id;
+  }
+  const { error } = await supabase.from("routine_steps").insert(
+    v.data.steps.map((s, position) => ({ routine_id: id!, household_id: ctx.household.id, title: s.title, emoji: s.emoji || null, position })), { defaultToNull: false });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return { id: id! };
+}
+
+export async function setRoutineActive(routineId: string, active: boolean): Promise<Result> {
+  if (!uuid.safeParse(routineId).success) return { error: "Invalid routine." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.from("routines").update({ active }).eq("id", routineId).select("id");
+  if (error) return { error: friendly(error.message) };
+  if (!data.length) return { error: "You can't change this routine." };
+  refresh();
+  return {};
+}
+
+export async function deleteRoutine(routineId: string): Promise<Result> {
+  if (!uuid.safeParse(routineId).success) return { error: "Invalid routine." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.from("routines").delete().eq("id", routineId).select("id");
+  if (error) return { error: friendly(error.message) };
+  if (!data.length) return { error: "You can't delete this routine." };
+  refresh();
+  return {};
+}
+
+export async function checkStep(stepId: string, checked: boolean): Promise<Result<{ completed: boolean }>> {
+  if (!uuid.safeParse(stepId).success) return { error: "Invalid step." };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("check_routine_step", { p_step_id: stepId, p_checked: checked });
+  if (error) return { error: friendly(error.message) };
+  refresh();
+  return { completed: Boolean(data) };
+}
