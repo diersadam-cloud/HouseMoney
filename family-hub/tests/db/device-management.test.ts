@@ -94,3 +94,28 @@ describe("offline sync de-duplication", () => {
     expect((await h.owner.client.rpc("claim_sync_action", { p_client_action_id: "action-0002", p_kind: "x" })).error).not.toBeNull(); // people can't
   });
 });
+
+describe("Fully Kiosk Remote Admin poll", () => {
+  it("records each tablet's real reachability; credentials are never readable through the API", async () => {
+    const { handlers } = await import("@/lib/jobs/handlers");
+    const { storeFullyRemote } = await import("@/lib/devices/fully-connection");
+    const { startFakeFullyRemote } = await import("../fixtures/fake-fully");
+    const remote = await startFakeFullyRemote();
+    const h = await newHousehold("fully");
+    const up = await pairDevice(h.owner.client, h.householdId, "Up");
+    const down = await pairDevice(h.owner.client, h.householdId, "Down");
+    await storeFullyRemote(admin, h.householdId, up.deviceId, remote.url, { kind: "token", secret: remote.token });
+    await storeFullyRemote(admin, h.householdId, down.deviceId, "http://127.0.0.1:9", { kind: "token", secret: "x" });
+    try {
+      await handlers["devices.fully_poll"]!({}, { admin, fetcher: fetch, now: () => new Date() }, { household_id: null, id: 0 });
+      const rows = (await h.owner.client.from("device_remote_admin").select("device_id,last_status,last_info").eq("household_id", h.householdId)).data!;
+      expect(rows.find((r) => r.device_id === up.deviceId)).toMatchObject({ last_status: "ok", last_info: { batteryLevel: 64, deviceModel: "[TEST] onn. tablet" } });
+      expect(rows.find((r) => r.device_id === down.deviceId)?.last_status).toBe("unreachable");
+      expect((await h.owner.client.from("device_remote_admin").select("ciphertext")).error).not.toBeNull();
+      expect((await up.client.from("device_remote_admin").select("device_id").eq("household_id", h.householdId)).data).toEqual([]);
+      expect((await h.owner.client.from("device_remote_admin").insert({ device_id: up.deviceId, household_id: h.householdId, base_url: "http://x:1", auth_kind: "token", ciphertext: "x" } as never)).error).not.toBeNull();
+    } finally {
+      await remote.close();
+    }
+  });
+});

@@ -4,6 +4,8 @@ import { realtimeReady } from "@/lib/supabase/browser";
 import { ackCommand } from "@/modules/devices/actions";
 import { DEFAULT_POLICY, clamp, localMinutes, targetBrightness, targetVolume, type DevicePolicy } from "@/lib/devices/policy";
 import { isNativeApp, nativeDevice, readState } from "@/lib/devices/native";
+import { brightnessRaw, fullySetMuted, fullySetVolume, getFully } from "@/lib/devices/fully";
+import { recordServerTime } from "@/lib/devices/clock";
 import { speakAnnouncement } from "@/lib/devices/speaker";
 import { AnnouncementBanner, useAnnouncementPlayer, type Delivery } from "./announcement-player";
 import { OfflineMode } from "./offline-mode";
@@ -44,9 +46,27 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
     localStorage.setItem(DONE_KEY, JSON.stringify([...done].slice(-200)));
     await ackCommand(c.id, "delivered");
     const native = isNativeApp();
+    const fully = native ? null : getFully();
     const p = c.payload ?? {};
     try {
+      // Fully Kiosk Browser: the same commands through its JavaScript interface.
+      if (fully) {
+        switch (c.kind) {
+          case "set_volume": return void (await ackCommand(c.id, "done", { ...fullySetVolume(fully, clamp(Number(p.level), 0, 100)), via: "fully" }));
+          case "mute": case "unmute": return void (await ackCommand(c.id, "done", { ...fullySetMuted(fully, c.kind === "mute"), via: "fully" }));
+          case "set_brightness": { const level = clamp(Number(p.level), 0, 100); fully.setScreenBrightness(brightnessRaw(level)); return void (await ackCommand(c.id, "done", { brightness: level, via: "fully" })); }
+          case "wake": fully.turnScreenOn(); return void (await ackCommand(c.id, "done", { via: "fully" }));
+          case "sleep": await ackCommand(c.id, "done", { via: "fully" }); fully.turnScreenOff(true); return;
+          case "restart_app": await ackCommand(c.id, "done", { via: "fully" }); fully.restartApp(); return;
+          case "reboot": await ackCommand(c.id, "done", { via: "fully", note: "Fully can reboot only rooted, provisioned tablets" }); fully.reboot(); return;
+          case "exit_kiosk": return void (await ackCommand(c.id, "unsupported", { reason: "Unlock Fully's kiosk mode with its PIN, or from Fully Remote Admin" }));
+        }
+      }
       switch (c.kind) {
+        case "sleep": case "restart_app": case "reboot":
+          if (!native) return void (await ackCommand(c.id, "unsupported", { reason: "Needs Fully Kiosk Browser (JavaScript Interface) or Fully Remote Admin" }));
+          if (c.kind === "restart_app") { await ackCommand(c.id, "done"); return window.location.reload(); }
+          return void (await ackCommand(c.id, "unsupported", { reason: "The Family Hub app can't do this; use Fully Kiosk Browser" }));
         case "set_volume": {
           if (!native) return void (await ackCommand(c.id, "unsupported", { reason: "A browser can't change the tablet's volume" }));
           const level = clamp(Number(p.level), 0, 100);
@@ -100,10 +120,12 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
       if (!navigator.onLine) { setState((s) => ({ ...s, online: false })); return; }
       try {
         const st = await readState(APP_VERSION);
+        const t0 = Date.now();
         const r = await fetch("/api/device/heartbeat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: APP_VERSION, state: { ...st, lastSyncAt: lastSync.current } }) });
         if (r.status === 401) { window.location.replace("/pair?revoked=1"); return; }
         const j = (await r.json()) as { paired: boolean; refreshRequestedAt: string | null; policy: DevicePolicy; commands: Command[]; announcements: Delivery[]; deviceId: string; serverTime: string };
         if (!j.paired) { window.location.replace("/pair?revoked=1"); return; }
+        recordServerTime(j.serverTime, t0, Date.now());
         if (j.refreshRequestedAt && j.refreshRequestedAt !== refreshSeen.current) { window.location.reload(); return; }
         localStorage.setItem(POLICY_KEY, JSON.stringify(j.policy));
         lastSync.current = j.serverTime;
@@ -141,10 +163,19 @@ export function DeviceAgent({ tz, refreshRequestedAt, children }: { tz: string; 
 
   // Apply the policy now and every minute (volume schedules, night mode, limits after a restart).
   useEffect(() => {
-    if (!isNativeApp()) return;
+    const fully = isNativeApp() ? null : getFully();
+    if (!isNativeApp() && !fully) return;
+    const last = { volume: -1, brightness: -1 };
     const apply = () => {
       const m = localMinutes(new Date(), tz);
-      void nativeDevice.applyPolicy({ policy: state.policy, targetVolume: targetVolume(state.policy, m).level, targetBrightness: targetBrightness(state.policy, m).level }).catch(() => undefined);
+      const v = targetVolume(state.policy, m).level, b = targetBrightness(state.policy, m).level;
+      if (fully) {
+        // Fully can't lock volume; re-applying each minute puts it back after someone changes it.
+        if (state.policy.volume.lockButtons || v !== last.volume) { try { fullySetVolume(fully, v); last.volume = v; } catch { /* JS interface off */ } }
+        if (b !== last.brightness) { try { fully.setScreenBrightness(brightnessRaw(b)); last.brightness = b; } catch { /* JS interface off */ } }
+        return;
+      }
+      void nativeDevice.applyPolicy({ policy: state.policy, targetVolume: v, targetBrightness: b }).catch(() => undefined);
     };
     apply();
     const t = setInterval(apply, 60_000);

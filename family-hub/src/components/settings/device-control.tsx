@@ -1,12 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BatteryCharging, BatteryMedium, Bell, Bluetooth, Plus, RefreshCw, Sun, Volume2, VolumeX, X, Zap } from "lucide-react";
+import { BatteryCharging, BatteryMedium, Bell, Bluetooth, Moon, Plus, Power, RefreshCw, RotateCcw, Sun, Volume2, VolumeX, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/badge";
 import { DialogContent } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
 import { applyDeviceToAll, saveDevicePolicy, sendCommand, setDeviceRoom } from "@/modules/devices/actions";
+import { fullyRemoteCommand, removeFullyRemote, saveFullyRemote } from "@/modules/devices/fully-actions";
 import { CAPABILITIES, resolvePolicy, type Capability, type DevicePolicy } from "@/lib/devices/policy";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +16,14 @@ export interface ManagedDevice {
   battery_level: number | null; charging: boolean | null; volume_level: number | null; muted: boolean | null; brightness: number | null;
   audio_output: string | null; audio_devices: { name: string; type: string; connected: boolean }[]; capabilities: Partial<Record<Capability, boolean>>;
   reported_at: string | null; last_sync_at: string | null; last_seen_at: string | null; policy: Partial<DevicePolicy>;
+  clock_skew_ms: number | null; ip_address: string | null; browser: string | null; screen_on: boolean | null;
+  remote: { base_url: string; auth_kind: string; last_status: string | null; last_info: Record<string, unknown>; last_checked_at: string | null; last_error: string | null } | null;
 }
 export interface CommandRow { id: string; device_id: string; kind: string; payload: Record<string, unknown>; status: string; result: Record<string, unknown> | null; created_at: string }
 
-const KIND_LABEL: Record<string, string> = { set_volume: "Set volume", mute: "Mute", unmute: "Unmute", set_brightness: "Set brightness", test_sound: "Test sound", speak: "Speak", wake: "Wake screen", reload: "Reload", apply_policy: "Apply settings", exit_kiosk: "Exit kiosk" };
+const KIND_LABEL: Record<string, string> = { set_volume: "Set volume", mute: "Mute", unmute: "Unmute", set_brightness: "Set brightness", test_sound: "Test sound", speak: "Speak", wake: "Wake screen", sleep: "Screen off", restart_app: "Restart browser", reboot: "Reboot tablet", reload: "Reload", apply_policy: "Apply settings", exit_kiosk: "Exit kiosk" };
+const BROWSER: Record<string, string> = { fully: "Fully Kiosk Browser", "android-app": "Family Hub Android app", browser: "Web browser" };
+const skew = (ms: number | null) => (ms == null ? null : Math.abs(ms) < 2000 ? "in sync with the server" : `${Math.round(Math.abs(ms) / 1000)} s ${ms > 0 ? "ahead of" : "behind"} the server (on-screen times are corrected)`);
 const ago = (iso: string | null) => {
   if (!iso) return "never";
   const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
@@ -41,8 +46,14 @@ export function DeviceStatus({ d }: { d: ManagedDevice }) {
       <dd>{d.audio_output ?? unknown}</dd>
       <dt className="text-muted">System</dt>
       <dd>{[d.os_name, d.os_version].filter(Boolean).join(" ") || unknown}{d.model && ` · ${d.model}`}</dd>
-      <dt className="text-muted">App</dt>
-      <dd>{d.platform === "android" ? "Android app" : d.platform === "ios" ? "iPhone/iPad" : "Browser"}{d.app_version && ` · v${d.app_version}`}</dd>
+      <dt className="text-muted">Runs in</dt>
+      <dd>{d.browser ? BROWSER[d.browser] ?? d.browser : d.platform === "ios" ? "iPhone/iPad" : "Browser"}{d.app_version && ` · Family Hub v${d.app_version}`}</dd>
+      <dt className="text-muted">Screen</dt>
+      <dd>{d.screen_on == null ? unknown : d.screen_on ? "On" : "Off"}</dd>
+      <dt className="text-muted">Network address</dt>
+      <dd>{d.ip_address ?? unknown}</dd>
+      <dt className="text-muted">Clock</dt>
+      <dd>{skew(d.clock_skew_ms) ?? unknown}</dd>
       <dt className="text-muted">Last sync</dt>
       <dd>{ago(d.last_sync_at ?? d.last_seen_at)}</dd>
       {d.audio_devices?.length > 0 && <>
@@ -187,7 +198,7 @@ export function RemoteControl({ d, householdPolicy, commands }: { d: ManagedDevi
               <Button variant="secondary" disabled={pending} onClick={() => start(async () => { const r = await setDeviceRoom(d.id, room); setMsg(r.error ? { tone: "danger", text: r.error } : { tone: "ok", text: "Room saved." }); router.refresh(); })}>Save room</Button>
             </div>
             <div className={cn("space-y-2 rounded-2xl border border-line p-3", !caps.volume && "opacity-60")}>
-              <Pct id="dc-vol" label="Set volume now" value={vol} onChange={setVol} hint={caps.volume ? `Allowed range ${effective.volume.min}–${effective.volume.max}%; the device reports the level it actually reached.` : "Not supported on this device (install the Android app)."} />
+              <Pct id="dc-vol" label="Set volume now" value={vol} onChange={setVol} hint={caps.volume ? `Allowed range ${effective.volume.min}–${effective.volume.max}%; the device reports the level it actually reached.` : "Not supported here. Use Fully Kiosk Browser (JavaScript Interface on) or the Family Hub Android app."} />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={pending || !caps.volume} onClick={() => cmd("set_volume", { level: vol })}>Set volume</Button>
                 <Button size="sm" variant="secondary" disabled={pending || !caps.mute} onClick={() => cmd("mute")}><VolumeX className="h-4 w-4" />Mute</Button>
@@ -195,11 +206,14 @@ export function RemoteControl({ d, householdPolicy, commands }: { d: ManagedDevi
               </div>
             </div>
             <div className={cn("space-y-2 rounded-2xl border border-line p-3", !caps.brightness && "opacity-60")}>
-              <Pct id="dc-bright" label="Set brightness now" value={bright} onChange={setBright} hint={caps.brightness ? undefined : "Not supported on this device (install the Android app)."} />
+              <Pct id="dc-bright" label="Set brightness now" value={bright} onChange={setBright} hint={caps.brightness ? undefined : "Not supported here. Use Fully Kiosk Browser (JavaScript Interface on) or the Family Hub Android app."} />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={pending || !caps.brightness} onClick={() => cmd("set_brightness", { level: bright })}><Sun className="h-4 w-4" />Set brightness</Button>
                 <Button size="sm" variant="secondary" disabled={pending || !caps.wake} onClick={() => cmd("wake")}><Zap className="h-4 w-4" />Wake screen</Button>
+                <Button size="sm" variant="secondary" disabled={pending || !caps.sleep} onClick={() => cmd("sleep")}><Moon className="h-4 w-4" />Screen off</Button>
                 <Button size="sm" variant="secondary" disabled={pending} onClick={() => cmd("reload")}><RefreshCw className="h-4 w-4" />Reload</Button>
+                <Button size="sm" variant="secondary" disabled={pending || !caps.restartApp} onClick={() => cmd("restart_app")}><RotateCcw className="h-4 w-4" />Restart browser</Button>
+                <Button size="sm" variant="ghost" className="text-danger" disabled={pending || d.browser !== "fully"} onClick={() => { if (confirm(`Reboot ${d.name}? Fully can only reboot rooted, provisioned tablets.`)) cmd("reboot"); }}><Power className="h-4 w-4" />Reboot</Button>
               </div>
             </div>
             <div className="space-y-2 rounded-2xl border border-line p-3">
@@ -213,6 +227,7 @@ export function RemoteControl({ d, householdPolicy, commands }: { d: ManagedDevi
             </div>
           </div>
         </section>
+        <FullyRemote d={d} />
         <section>
           <h3 className="mb-2 font-semibold">Recent commands</h3>
           {commands.length === 0 ? <p className="text-sm text-muted">None yet.</p> : (
@@ -237,5 +252,66 @@ export function RemoteControl({ d, householdPolicy, commands }: { d: ManagedDevi
         </section>
       </div>
     </DialogContent>
+  );
+}
+
+/**
+ * Server → tablet control through Fully Kiosk's Remote Admin (port 2323). Works when the page is frozen or
+ * the screen is off, and gives an independent reachability check.
+ */
+function FullyRemote({ d }: { d: ManagedDevice }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(!d.remote);
+  const [url, setUrl] = useState(d.remote?.base_url ?? (d.ip_address ? `http://${d.ip_address}:2323` : ""));
+  const [kind, setKind] = useState<"token" | "password">((d.remote?.auth_kind as "token" | "password") ?? "token");
+  const [secret, setSecret] = useState("");
+  const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string }>();
+  const [pending, start] = useTransition();
+  const act = (fn: () => Promise<{ error?: string; message?: string }>, after?: () => void) => start(async () => {
+    const r = await fn();
+    setMsg(r.error ? { tone: "danger", text: r.error } : { tone: "ok", text: r.message ?? "Done." });
+    if (!r.error) after?.();
+    router.refresh();
+  });
+  const info = d.remote?.last_info ?? {};
+  const shown = ["batteryLevel", "isPlugged", "screenOn", "isScreenOn", "screenBrightness", "appVersionName", "deviceModel", "androidVersion", "ip4", "kioskLocked", "isInForeground", "startUrl", "currentPage"].filter((k) => info[k] !== undefined);
+  return (
+    <section className="space-y-3 rounded-2xl border border-line p-4" data-testid="fully-remote">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-semibold">Fully Kiosk Remote Admin</h3>
+        {d.remote && <Badge tone={d.remote.last_status === "ok" ? "ok" : d.remote.last_status ? "danger" : "neutral"}>{d.remote.last_status === "ok" ? "Reachable" : d.remote.last_status === "auth_failed" ? "Wrong token/password" : d.remote.last_status === "unreachable" ? "Not reachable" : d.remote.last_status ?? "Not checked yet"}</Badge>}
+        {d.remote?.last_checked_at && <span className="text-xs text-muted">checked {ago(d.remote.last_checked_at)}</span>}
+      </div>
+      {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+      {d.remote?.last_error && d.remote.last_status !== "ok" && <p className="text-sm text-danger">{d.remote.last_error}</p>}
+      {editing ? (
+        <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); act(() => saveFullyRemote(d.id, { baseUrl: url, authKind: kind, secret }), () => { setEditing(false); setSecret(""); }); }}>
+          <Field id={`fr-url-${d.id}`} label="Tablet address">{(a) => <Input {...a} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://192.168.1.31:2323" required />}</Field>
+          <Field id={`fr-kind-${d.id}`} label="Sign in with">{(a) => <Select {...a} value={kind} onChange={(e) => setKind(e.target.value as "token" | "password")}><option value="token">API token (Fully 62+)</option><option value="password">Remote Admin password</option></Select>}</Field>
+          <Field id={`fr-secret-${d.id}`} label={kind === "token" ? "API token" : "Password"}>{(a) => <Input {...a} type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="off" required />}</Field>
+          <div className="flex gap-2 sm:col-span-3">
+            <Button type="submit" size="sm" disabled={pending}>{pending ? "Checking…" : "Connect"}</Button>
+            {d.remote && <Button size="sm" variant="secondary" onClick={() => setEditing(false)}>Cancel</Button>}
+          </div>
+          <p className="text-xs text-muted sm:col-span-3">In Fully: Settings → Remote Administration → enable <em>Remote Admin</em> and <em>Remote Admin from Local Network</em>, then create an API token (or set a password). Stored encrypted; never shown again.</p>
+        </form>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" disabled={pending} onClick={() => act(() => fullyRemoteCommand(d.id, "getDeviceInfo"))}><RefreshCw className="h-4 w-4" />Check now</Button>
+            <Button size="sm" variant="secondary" disabled={pending} onClick={() => act(() => fullyRemoteCommand(d.id, "screenOn"))}><Zap className="h-4 w-4" />Screen on</Button>
+            <Button size="sm" variant="secondary" disabled={pending} onClick={() => act(() => fullyRemoteCommand(d.id, "screenOff"))}><Moon className="h-4 w-4" />Screen off</Button>
+            <Button size="sm" variant="secondary" disabled={pending} onClick={() => act(() => fullyRemoteCommand(d.id, "loadStartUrl"))}><RefreshCw className="h-4 w-4" />Reload start page</Button>
+            <Button size="sm" variant="secondary" disabled={pending} onClick={() => act(() => fullyRemoteCommand(d.id, "restartApp"))}><RotateCcw className="h-4 w-4" />Restart Fully</Button>
+            <Button size="sm" variant="ghost" className="text-danger" disabled={pending} onClick={() => { if (confirm(`Reboot ${d.name}? This works only on rooted, provisioned tablets.`)) act(() => fullyRemoteCommand(d.id, "rebootDevice")); }}><Power className="h-4 w-4" />Reboot tablet</Button>
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(true)}>Change</Button>
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => { if (confirm("Remove Fully Remote Admin access for this display?")) act(() => removeFullyRemote(d.id)); }}><X className="h-4 w-4" />Remove</Button>
+          </div>
+          {shown.length > 0 && (
+            <dl className="grid grid-cols-2 gap-x-4 text-sm sm:grid-cols-3">{shown.map((k) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd>{String(info[k])}</dd></div>)}</dl>
+          )}
+        </>
+      )}
+    </section>
   );
 }

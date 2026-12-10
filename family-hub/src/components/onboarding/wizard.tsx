@@ -108,9 +108,9 @@ function LocationStep({ household, onBack, onNext }: { household: Household; onB
   const [state, action, pending] = useActionState(saveLocation, null);
   return (
     <form action={action}>
-      <StepHeader title="Where is home?">Used only for local weather and weather-related reminders. A city is enough.</StepHeader>
+      <StepHeader title="Where is home?">Optional, for your records. Everything stays on your home network.</StepHeader>
       {state?.error && <Alert tone="danger" className="mb-5">{state.error}</Alert>}
-      {state?.ok && state.message && <Alert tone={household.latitude ? "ok" : "warning"} className="mb-5">{state.message}</Alert>}
+      {state?.ok && state.message && <Alert tone="ok" className="mb-5">{state.message}</Alert>}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="city" label="City" optional>{(a) => <Input {...a} name="city" defaultValue={household.city ?? ""} />}</Field>
         <Field id="region" label="State / region" optional>{(a) => <Input {...a} name="region" defaultValue={household.region ?? ""} />}</Field>
@@ -220,11 +220,11 @@ function FinishStep({ members, household, onBack }: { members: Member[]; househo
   const items = [
     { done: true, label: `${household.name} created` },
     { done: members.length > 1, label: `${members.length} ${members.length === 1 ? "profile" : "profiles"} added` },
-    { done: household.latitude !== null, label: household.latitude !== null ? "Weather location set" : "Weather location not set (add it in Settings)" },
+    { done: true, label: "Weather comes from Home Assistant once it is connected (Smart home)" },
   ];
   return (
     <div>
-      <StepHeader title="You're all set">Next, you can connect Google Calendar, pair a wall display, and invite other adults — all from Settings.</StepHeader>
+      <StepHeader title="You're all set">Next, you can pair a wall display, add the people in your home, and connect Home Assistant — all from Settings.</StepHeader>
       <ul className="space-y-3">
         {items.map((i) => (
           <li key={i.label} className="flex items-center gap-3 text-lg">

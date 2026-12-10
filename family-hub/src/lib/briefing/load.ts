@@ -1,7 +1,7 @@
 import "server-only";
 import type { AppContext } from "@/lib/session";
 import { loadDashboard } from "@/lib/dashboard/data";
-import { describeCode } from "@/lib/weather/codes";
+import { describeCondition } from "@/lib/weather/codes";
 import { fmtDay, fmtTime, localDateKey } from "@/lib/format";
 import { buildBriefing, type Briefing } from "./build";
 
@@ -19,9 +19,9 @@ export async function loadBriefing(ctx: AppContext): Promise<Briefing> {
     todayLabel: fmtDay(d.now, d.tz, { weekday: "long", month: "long", day: "numeric" }),
     hour,
     weather: w ? {
-      label: describeCode(w.current.weather_code, w.current.is_day === 1).label, current: w.current.temperature_2m,
-      high: w.daily.temperature_2m_max[0]!, low: w.daily.temperature_2m_min[0]!, unit: w.current_units.temperature_2m,
-      rainChance: w.daily.precipitation_probability_max[0] ?? null,
+      label: describeCondition(w.current.condition).label, current: w.current.temperature,
+      high: w.daily.find((x) => x.date === d.today)?.high ?? null, low: w.daily.find((x) => x.date === d.today)?.low ?? null, unit: w.units.temperature,
+      rainChance: w.daily.find((x) => x.date === d.today)?.precipitationProbability ?? null,
     } : null,
     events: todays.map((o) => ({ title: o.title, time: o.allDay ? null : fmtTime(o.start, d.tz, d.clock24h) })),
     chores: b ? b.people.map((p) => {

@@ -110,3 +110,23 @@ export async function revokeInvite(id: string): Promise<{ error?: string }> {
   revalidatePath("/family");
   return error ? { error: error.message } : {};
 }
+
+/**
+ * Sets a new password for someone's login (there's no email on the home network for reset links).
+ * Admins only; only the owner can reset another admin's or the owner's password. Audited.
+ */
+export async function resetPassword(memberId: string, password: string): Promise<{ error?: string }> {
+  const ctx = await getContext();
+  if (!ctx?.member || ctx.isDevice || !ctx.can("members", "manage")) return { error: "Only administrators can reset passwords." };
+  if (!z.uuid().safeParse(memberId).success) return { error: "Invalid person." };
+  if (password.length < 10 || password.length > 72) return { error: "Use 10 to 72 characters." };
+  const target = ctx.members.find((m) => m.id === memberId);
+  if (!target?.user_id) return { error: "This person doesn't have a login." };
+  if ((target.role === "owner" || target.role === "admin") && ctx.role !== "owner" && target.id !== ctx.member.id) return { error: "Only the owner can reset an administrator's password." };
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.updateUserById(target.user_id, { password });
+  if (error) return { error: "The password couldn't be changed." };
+  await admin.from("audit_logs").insert({ household_id: ctx.household.id, actor_user_id: ctx.userId, actor_member_id: ctx.member.id, action: "member.password_reset", entity_type: "member", entity_id: target.id, details: {} });
+  return {};
+}

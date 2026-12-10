@@ -228,7 +228,7 @@ export async function applyDeviceToAll(deviceId: string): Promise<{ error?: stri
   return {};
 }
 
-const COMMANDS = ["set_volume", "mute", "unmute", "set_brightness", "test_sound", "speak", "wake", "reload", "apply_policy", "exit_kiosk"] as const;
+const COMMANDS = ["set_volume", "mute", "unmute", "set_brightness", "test_sound", "speak", "wake", "reload", "apply_policy", "exit_kiosk", "sleep", "restart_app", "reboot"] as const;
 export async function sendCommand(deviceIds: string[], kind: (typeof COMMANDS)[number], payload: Record<string, unknown> = {}): Promise<{ error?: string; sent?: number }> {
   if (!(await manager())) return { error: "Only administrators can manage devices." };
   const v = z.object({ ids: z.array(z.uuid()).min(1).max(50), kind: z.enum(COMMANDS), level: z.number().int().min(0).max(100).optional(), text: z.string().max(500).optional() })

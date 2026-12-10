@@ -6,7 +6,7 @@ export interface BriefingInput {
   householdName: string;
   todayLabel: string; // e.g. "Wednesday, December 9"
   hour: number; // local hour, for the greeting
-  weather: { label: string; current: number; high: number; low: number; unit: string; rainChance: number | null } | null;
+  weather: { label: string; current: number | null; high: number | null; low: number | null; unit: string; rainChance: number | null } | null;
   events: { title: string; time: string | null }[]; // time null = all day
   chores: { person: string; left: number; titles: string[] }[];
   anyoneChores: number;
@@ -27,7 +27,8 @@ export function buildBriefing(i: BriefingInput): Briefing {
   if (i.weather) {
     const w = i.weather;
     const rain = w.rainChance != null && w.rainChance >= 30 ? ` ${w.rainChance}% chance of rain.` : "";
-    const line = `${w.label}, ${Math.round(w.current)}${w.unit} now. High ${Math.round(w.high)}${w.unit}, low ${Math.round(w.low)}${w.unit}.${rain}`;
+    const t = (n: number) => `${Math.round(n)}${w.unit}`;
+    const line = [w.current != null ? `${w.label}, ${t(w.current)} now.` : `${w.label}.`, w.high != null ? `High ${t(w.high)}${w.low != null ? `, low ${t(w.low)}` : ""}.` : ""].filter(Boolean).join(" ") + rain;
     sections.push({ key: "weather", title: "Weather", lines: [line] });
     speech.push(`Weather: ${line}`);
   }

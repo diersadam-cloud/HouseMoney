@@ -11,7 +11,6 @@ export function allowedNav(ctx: AppContext): string[] {
   if (ctx.can("lists", "view")) allowed.push("lists");
   if (ctx.can("meals", "view")) allowed.push("meals");
   if (ctx.can("home", "view")) allowed.push("house");
-  if (ctx.can("assistant", "view") && ctx.member && !ctx.isDevice) allowed.push("assistant");
   if (ctx.can("photos", "view")) allowed.push("photos");
   if (ctx.can("smarthome", "view")) allowed.push("smarthome");
   if (ctx.can("intercom", "view")) allowed.push("intercom");

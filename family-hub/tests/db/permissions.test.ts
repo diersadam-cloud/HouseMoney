@@ -112,10 +112,10 @@ describe("roles, guards and secrets", () => {
     expect(child.error).toBeNull();
   });
 
-  it("PIN hashes, integration secrets, OAuth states and profile sessions are not readable via the API", async () => {
+  it("PIN hashes, integration secrets and profile sessions are not readable via the API", async () => {
     const h = await newHousehold("secrets");
     await h.owner.client.rpc("set_member_pin", { p_member_id: h.ownerMemberId, p_pin: "1234" });
-    for (const t of ["member_pins", "integration_secrets", "oauth_states", "profile_sessions"]) {
+    for (const t of ["member_pins", "integration_secrets", "profile_sessions"]) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r = await (h.owner.client as any).from(t).select("*");
       expect(r.data ?? [], t).toHaveLength(0);
@@ -189,9 +189,8 @@ describe("calendar visibility", () => {
     const del = await teen.client.from("calendar_events").delete().eq("id", own.data!.id).select();
     expect(del.data ?? []).toHaveLength(0);
 
-    // Read-only external calendar (created by the server/sync engine)
-    const { data: integ } = await admin.from("integrations").insert({ household_id: h.householdId, provider: "ics", display_name: "School" }).select().single();
-    const { data: ro } = await admin.from("calendars").insert({ household_id: h.householdId, name: "School", source: "ics", integration_id: integ!.id, read_only: true }).select().single();
+    // Read-only calendar (set by the server)
+    const { data: ro } = await admin.from("calendars").insert({ household_id: h.householdId, name: "School", read_only: true }).select().single();
     const w = await h.owner.client.from("calendar_events").insert(eventRow(h.householdId, ro!.id, h.ownerMemberId));
     expect(w.error).toBeTruthy();
   });
@@ -206,16 +205,7 @@ describe("calendar visibility", () => {
     expect(stale.data).toHaveLength(0);
   });
 
-  it("user edits on a writable Google calendar enqueue exactly one push job; sync-engine writes do not", async () => {
-    const h = await newHousehold("push");
-    const { data: integ } = await admin.from("integrations").insert({ household_id: h.householdId, provider: "google_calendar", display_name: "G", member_id: h.ownerMemberId, status: "connected" }).select().single();
-    const { data: cal } = await admin.from("calendars").insert({ household_id: h.householdId, name: "G", source: "google", integration_id: integ!.id, external_id: "primary" }).select().single();
-    const { data: ev } = await h.owner.client.from("calendar_events").insert(eventRow(h.householdId, cal!.id, h.ownerMemberId)).select().single();
-    expect(ev!.sync_state).toBe("pending_push");
-    await admin.from("calendar_events").update({ title: "From Google", sync_state: "synced" }).eq("id", ev!.id);
-    const { data: jobs } = await admin.from("jobs").select("kind,payload").eq("household_id", h.householdId).eq("kind", "calendar.push_event");
-    expect(jobs).toHaveLength(1);
-  });
+
 });
 
 describe("display devices and profile switching", () => {

@@ -1,6 +1,7 @@
 "use client";
 import { playChime } from "@/lib/intercom/webrtc";
 import { isNativeApp, nativeDevice } from "./native";
+import { fullySpeak, getFully, STREAM_MUSIC, STREAM_TTS } from "./fully";
 
 export interface SpeakOptions { text: string; voice?: string | null; rate?: number; chime?: boolean; urgent?: boolean; volume?: number | null }
 export interface SpeakResult { played: boolean; via: "native" | "browser" | "none"; volumeBefore: number | null; volumeRestored: boolean; error?: string }
@@ -21,12 +22,29 @@ export async function speakAnnouncement(o: SpeakOptions): Promise<SpeakResult> {
       return { played: false, via: "native", volumeBefore: null, volumeRestored: false, error: (e as Error).message };
     }
   }
+  const fully = getFully();
+  if (fully) {
+    try {
+      // Raise the speech volume for the announcement, then put both streams back (devices differ in which one TTS uses).
+      const before = o.volume != null ? { music: fully.getAudioVolume(STREAM_MUSIC), tts: fully.getAudioVolume(STREAM_TTS) } : null;
+      if (o.volume != null) { fully.setAudioVolume(o.volume, STREAM_MUSIC); fully.setAudioVolume(o.volume, STREAM_TTS); }
+      if (o.chime !== false) { playChime(o.urgent); await wait(800); }
+      const ok = await fullySpeak(fully, o.text);
+      if (before) { fully.setAudioVolume(before.music, STREAM_MUSIC); fully.setAudioVolume(before.tts, STREAM_TTS); }
+      return { played: ok, via: "native", volumeBefore: before?.music ?? null, volumeRestored: before != null };
+    } catch (e) {
+      return { played: false, via: "native", volumeBefore: null, volumeRestored: false, error: (e as Error).message };
+    }
+  }
   if (!("speechSynthesis" in window)) return { played: false, via: "none", volumeBefore: null, volumeRestored: false, error: "This browser can't speak" };
   if (o.chime !== false) { playChime(o.urgent); await wait(800); }
   return new Promise<SpeakResult>((resolve) => {
     const u = new SpeechSynthesisUtterance(o.text);
     u.rate = o.rate ?? 1;
-    if (o.voice) { const v = speechSynthesis.getVoices().find((x) => x.voiceURI === o.voice || x.name === o.voice); if (v) u.voice = v; }
+    // Network voices send the text to an online service; only on-device voices are used.
+    const local = speechSynthesis.getVoices().filter((x) => x.localService);
+    const v = (o.voice ? local.find((x) => x.voiceURI === o.voice || x.name === o.voice) : null) ?? local.find((x) => x.default) ?? local[0];
+    if (v) u.voice = v;
     // A browser can't change the tablet's volume; it can only play quieter than the system level.
     if (o.volume != null) u.volume = Math.max(0, Math.min(1, o.volume / 100));
     let done = false;
@@ -42,5 +60,5 @@ export async function speakAnnouncement(o: SpeakOptions): Promise<SpeakResult> {
 
 export function browserVoices(): { id: string; name: string; lang: string }[] {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
-  return speechSynthesis.getVoices().map((v) => ({ id: v.voiceURI, name: v.name, lang: v.lang }));
+  return speechSynthesis.getVoices().filter((v) => v.localService).map((v) => ({ id: v.voiceURI, name: v.name, lang: v.lang }));
 }

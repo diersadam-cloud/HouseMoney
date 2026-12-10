@@ -15,7 +15,16 @@ export const FAKE_HA_STATES: FakeState[] = [
   { entity_id: "climate.test_hall", state: "heat", attributes: { friendly_name: "[TEST] Thermostat", current_temperature: 19.5, temperature: 20, min_temp: 7, max_temp: 30 } },
   { entity_id: "scene.test_movie_night", state: "2026-01-01T00:00:00Z", attributes: { friendly_name: "[TEST] Movie night" } },
   { entity_id: "sensor.test_outside", state: "4.2", attributes: { friendly_name: "[TEST] Outside", unit_of_measurement: "°C", access_token: "should-not-be-cached" } },
+  { entity_id: "weather.test_home", state: "partlycloudy", attributes: { friendly_name: "[TEST] Home weather", temperature: 6.5, apparent_temperature: 4, humidity: 81, wind_speed: 14, temperature_unit: "°C", wind_speed_unit: "km/h" } },
 ];
+/** Daily forecast returned by weather.get_forecasts (two days, starting today, at local noon UTC-ish). */
+export const fakeForecast = () => {
+  const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10) + "T12:00:00+00:00";
+  return [
+    { datetime: day(0), condition: "rainy", temperature: 9, templow: 3, precipitation_probability: 70 },
+    { datetime: day(1), condition: "sunny", temperature: 11, templow: 2, precipitation_probability: 0 },
+  ];
+};
 
 export async function startFakeHomeAssistant(token = `test-ha-token-${Math.random().toString(36).slice(2)}`): Promise<FakeHa> {
   const states = new Map(FAKE_HA_STATES.map((s) => [s.entity_id, structuredClone(s)]));
@@ -25,7 +34,9 @@ export async function startFakeHomeAssistant(token = `test-ha-token-${Math.rando
     if (req.headers.authorization !== `Bearer ${token}`) return send(401, { message: "Unauthorized" });
     if (req.method === "GET" && req.url === "/api/") return send(200, { message: "API running." });
     if (req.method === "GET" && req.url === "/api/states") return send(200, [...states.values()]);
-    const m = req.url?.match(/^\/api\/services\/([a-z_]+)\/([a-z_]+)$/);
+    const one = req.url?.match(/^\/api\/states\/([a-z_]+\.[a-z0-9_]+)$/);
+    if (req.method === "GET" && one) { const st = states.get(one[1]!); return st ? send(200, st) : send(404, { message: "Entity not found." }); }
+    const m = req.url?.match(/^\/api\/services\/([a-z_]+)\/([a-z_]+)(\?return_response)?$/);
     if (req.method === "POST" && m) {
       let raw = "";
       req.on("data", (c) => (raw += c));
@@ -33,6 +44,10 @@ export async function startFakeHomeAssistant(token = `test-ha-token-${Math.rando
         const data = JSON.parse(raw || "{}") as Record<string, unknown>;
         const [, domain, service] = m;
         calls.push({ domain: domain!, service: service!, data });
+        if (domain === "weather" && service === "get_forecasts") {
+          if (!m[3]) return send(400, { message: "Service call requires responses but caller did not ask for responses" });
+          return send(200, { changed_states: [], service_response: { [String(data.entity_id)]: { forecast: fakeForecast() } } });
+        }
         const s = states.get(String(data.entity_id));
         if (!s) return send(400, { message: "Entity not found" });
         const next: Record<string, string> = { turn_on: "on", turn_off: "off", lock: "locked", unlock: "unlocked", open_cover: "open", close_cover: "closed" };

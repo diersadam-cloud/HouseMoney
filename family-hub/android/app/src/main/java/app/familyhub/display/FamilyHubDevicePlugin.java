@@ -388,6 +388,8 @@ public class FamilyHubDevicePlugin extends Plugin {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.getString("lang", "en-US"));
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            // Never send audio off the device: only use an installed offline language pack.
+            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             sr.setRecognitionListener(new RecognitionListener() {
                 private boolean done = false;
                 private void finish(String text, String error) {
@@ -403,7 +405,7 @@ public class FamilyHubDevicePlugin extends Plugin {
                 @Override public void onError(int code) {
                     finish(null, code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "I didn't catch that"
                         : code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Microphone permission was not granted"
-                        : code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Speech recognition needs a connection on this tablet"
+                        : code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || code == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ? "Install the offline speech pack for this language in Android settings"
                         : "Speech recognition failed (" + code + ")");
                 }
                 @Override public void onReadyForSpeech(Bundle b) {}

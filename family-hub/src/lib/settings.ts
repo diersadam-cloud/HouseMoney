@@ -39,6 +39,7 @@ export const householdSettingsSchema = z.object({
     .default({ defaultReminderMinutes: 30, dayStartHour: 7, dayEndHour: 21 }),
   quietHours: z.object({ start: hhmm.default("21:00"), end: hhmm.default("07:00") }).default({ start: "21:00", end: "07:00" }),
   currency: z.string().regex(/^[A-Z]{3}$/).default("USD"), // ISO 4217, for costs and allowance
+  weatherEntity: z.string().regex(/^weather\.[a-z0-9_]+$/).nullable().default(null), // Home Assistant weather entity; null = first one found
 });
 export type HouseholdSettings = z.infer<typeof householdSettingsSchema>;
 

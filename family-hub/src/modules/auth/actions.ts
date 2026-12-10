@@ -30,11 +30,9 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   }
   const supabase = await createUserClient();
   const next = safeNext(form.get("next"));
-  const { data, error } = await supabase.auth.signUp({
-    ...parsed.data,
-    options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm?next=${encodeURIComponent(next)}` },
-  });
+  // No mail server on the home network: accounts are confirmed when created (GOTRUE_MAILER_AUTOCONFIRM).
+  const { data, error } = await supabase.auth.signUp(parsed.data);
   if (error) return { error: error.message.includes("registered") ? "An account with this email already exists. Sign in instead." : "We couldn't create the account. Try again." };
-  if (!data.session) return { ok: true, message: "Check your email to confirm your address, then sign in." };
+  if (!data.session) return { error: "The account was created but couldn't be signed in. Ask the household admin to check the server's sign-up settings." };
   redirect(next === "/" ? "/onboarding" : next);
 }

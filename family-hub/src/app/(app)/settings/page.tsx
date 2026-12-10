@@ -4,7 +4,6 @@ import { requireContext } from "@/lib/session";
 import { createUserClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
-import { googleConfigured } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Settings" };
@@ -22,7 +21,7 @@ export default async function SettingsOverview() {
   const checklist = [
     { done: Boolean(ctx.household.latitude), label: "Set your location for weather", href: "/settings/household" },
     { done: ctx.members.length > 1, label: "Add family members", href: "/family" },
-    { done: (integrations ?? 0) > 0, label: googleConfigured() ? "Connect Google Calendar or a calendar feed" : "Add a calendar feed (Google needs server credentials — see INTEGRATIONS.md)", href: "/settings/calendars" },
+    { done: (integrations ?? 0) > 0, label: "Connect Home Assistant for smart-home controls and weather (optional)", href: "/smart-home" },
     { done: adults.every((m) => (pins ?? []).includes(m.id)), label: "Give every adult a PIN for shared displays", href: "/family" },
     { done: (devices ?? 0) > 0, label: "Pair a wall display", href: "/settings/devices" },
   ];

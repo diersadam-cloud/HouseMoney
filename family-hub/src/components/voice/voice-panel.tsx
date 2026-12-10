@@ -8,11 +8,6 @@ import { runVoiceCommand, type VoiceResult } from "@/modules/voice/actions";
 import { isNativeApp, nativeDevice } from "@/lib/devices/native";
 import { speakAnnouncement } from "@/lib/devices/speaker";
 
-type Recognition = { lang: string; interimResults: boolean; maxAlternatives: number; start(): void; abort(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
-const browserRecognition = (): (new () => Recognition) | null => {
-  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-};
 
 /** Push-to-talk voice commands with a typed fallback. Replies are shown and spoken. */
 export function VoicePanel({ onClose, speak = true }: { onClose: () => void; speak?: boolean }) {
@@ -24,12 +19,12 @@ export function VoicePanel({ onClose, speak = true }: { onClose: () => void; spe
   const [err, setErr] = useState<string | null>(null);
   const [canListen, setCanListen] = useState(false);
   const [pending, start] = useTransition();
-  const rec = useRef<Recognition | null>(null);
 
   useEffect(() => {
+    // Only the Family Hub Android app can listen: it uses Android's on-device recognizer.
+    // Browser speech recognition sends audio to an online service, so it isn't used.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- feature detection needs the browser
-    setCanListen(isNativeApp() || browserRecognition() !== null);
-    return () => rec.current?.abort();
+    setCanListen(isNativeApp());
   }, []);
 
   const run = useCallback((said: string) => {
@@ -52,25 +47,14 @@ export function VoicePanel({ onClose, speak = true }: { onClose: () => void; spe
       try { run((await nativeDevice.listen({ lang: navigator.language || "en-US" })).text); }
       catch (e) { setErr((e as Error).message); }
       finally { setListening(false); }
-      return;
     }
-    const R = browserRecognition();
-    if (!R) return;
-    const r = new R();
-    rec.current = r;
-    r.lang = navigator.language || "en-US"; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = (e) => run(e.results[0]?.[0]?.transcript ?? "");
-    r.onerror = (e) => setErr(e.error === "not-allowed" ? "The microphone isn't allowed for this page." : e.error === "no-speech" ? "I didn't hear anything." : e.error === "network" ? "Speech recognition needs an internet connection in this browser." : `Speech recognition failed (${e.error}).`);
-    r.onend = () => setListening(false);
-    setListening(true);
-    r.start();
   };
 
   return (
     <div className="space-y-4" data-testid="voice-panel">
       <div className="flex items-center gap-3">
         {canListen ? (
-          <Button size="lg" variant={listening ? "danger" : "primary"} onClick={() => (listening ? rec.current?.abort() : void listen())} aria-label={listening ? "Stop listening" : "Speak a command"}>
+          <Button size="lg" variant={listening ? "danger" : "primary"} disabled={listening} onClick={() => void listen()} aria-label={listening ? "Stop listening" : "Speak a command"}>
             {listening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}{listening ? "Listening…" : "Tap and speak"}
           </Button>
         ) : <p className="text-sm text-muted">This screen can&apos;t listen. Type a command instead.</p>}
@@ -84,7 +68,7 @@ export function VoicePanel({ onClose, speak = true }: { onClose: () => void; spe
       {err && <p role="alert" className="text-danger">{err}</p>}
       {pending && <p className="text-muted">…</p>}
       {reply && !pending && <p role="status" className="font-display text-2xl" data-testid="voice-reply">{reply.say}</p>}
-      <p className="text-xs text-muted">Speech is turned into text by this device&apos;s browser or Android speech service, which may send audio to its provider (for example Google). Typed commands stay in Family Hub.</p>
+      <p className="text-xs text-muted">Speaking works in the Family Hub Android app, using the tablet&apos;s offline speech recognition. Everywhere else, type the command.</p>
     </div>
   );
 }

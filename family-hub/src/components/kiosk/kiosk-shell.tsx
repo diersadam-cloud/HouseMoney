@@ -20,6 +20,7 @@ import { inWindow, type DeviceSettings } from "@/lib/settings";
 import { endProfileSession, startProfileSession } from "@/modules/devices/actions";
 import { cn } from "@/lib/utils";
 import { PhotoFrame } from "./photo-frame";
+import { serverNow } from "@/lib/devices/clock";
 import { VoicePanel, VoiceTimers } from "@/components/voice/voice-panel";
 
 interface Profile { id: string; name: string; color: string; emoji: string | null; role: string; hasPin: boolean }
@@ -74,7 +75,13 @@ function KioskInner(props: {
   const onFrameEmpty = useCallback(() => setFrameFailed(true), []);
 
   // Clock tick for dim/sleep windows and the screensaver.
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
+  // Uses the server's clock (measured each heartbeat): tablets on the home network may not sync their own.
+  useEffect(() => {
+    const tick = () => setNow(serverNow());
+    const t = setInterval(tick, 15_000);
+    window.addEventListener("fh-clock", tick);
+    return () => { clearInterval(t); window.removeEventListener("fh-clock", tick); };
+  }, []);
 
   // Idle detection -> screensaver.
   useEffect(() => {

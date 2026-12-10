@@ -32,7 +32,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <h1 className="text-4xl sm:text-5xl">{greeting(hour)}{ctx.member ? `, ${ctx.member.display_name}` : ""}</h1>
         <Link href="/briefing" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"><Newspaper className="h-4 w-4" />Today&apos;s briefing</Link>
       </header>
-      {welcome && <Alert tone="ok" title="Welcome to Family Hub" className="mb-5">Add events from the Calendar, connect Google Calendar and pair a wall display from Settings.</Alert>}
+      {welcome && <Alert tone="ok" title="Welcome to Family Hub" className="mb-5">Add events from the Calendar and pair a wall display from Settings.</Alert>}
       {denied && <Alert tone="warning" className="mb-5">You don&apos;t have access to that page.</Alert>}
       <DashboardGrid layoutId={d.layout?.id ?? null} widgets={d.widgets} rendered={rendered} canEdit={d.canEditLayout} />
     </>

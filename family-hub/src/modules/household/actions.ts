@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { createUserClient } from "@/lib/supabase/server";
 import { getContext, getUserId } from "@/lib/session";
 import { isValidTimeZone } from "@/lib/calendar/recurrence";
-import { geocode } from "@/lib/weather/geocode";
 import { householdSettingsSchema, parseHouseholdSettings } from "@/lib/settings";
 import type { FormState } from "@/modules/auth/actions";
 
@@ -45,6 +44,9 @@ const location = z.object({
   postalCode: z.string().trim().max(20).optional().default(""),
   country: z.string().trim().toUpperCase().regex(/^([A-Z]{2})?$/, "Use a 2-letter country code").optional().default(""),
   addressLine: z.string().trim().max(200).optional().default(""),
+  // Optional, typed in (no online lookup). Only used to pick the hemisphere for seasonal themes.
+  latitude: z.union([z.literal(""), z.coerce.number().min(-90).max(90)]).optional().default(""),
+  longitude: z.union([z.literal(""), z.coerce.number().min(-180).max(180)]).optional().default(""),
 });
 
 export async function saveLocation(_: FormState, form: FormData): Promise<FormState> {
@@ -53,20 +55,9 @@ export async function saveLocation(_: FormState, form: FormData): Promise<FormSt
   const parsed = location.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: issues(parsed.error) };
   const v = parsed.data;
-  let latitude: number | null = null;
-  let longitude: number | null = null;
-  let message: string | undefined;
-  const query = v.city || v.postalCode;
-  if (query) {
-    const { result, error } = await geocode(query, v.country || undefined);
-    if (result) {
-      latitude = result.latitude;
-      longitude = result.longitude;
-      message = `Weather location set to ${result.name}${result.admin1 ? `, ${result.admin1}` : ""}.`;
-    } else {
-      message = error ? `Saved. We couldn't reach the location service (${error}); weather will start once it's reachable — re-save this step later.` : "Saved, but we couldn't find that place. Check the city name for weather.";
-    }
-  }
+  const latitude = v.latitude === "" ? null : v.latitude;
+  const longitude = v.longitude === "" || latitude === null ? null : v.longitude;
+  const message = "Saved.";
   const supabase = await createUserClient();
   const { error } = await supabase
     .from("households")

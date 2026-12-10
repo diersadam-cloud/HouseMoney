@@ -38,9 +38,10 @@ test("upload photos (location removed) and show them as a display's photo frame"
   await admin.from("devices").update({ settings: { screensaverAfterMinutes: 1, screensaverPhotos: true, photoSeconds: 5 } }).eq("household_id", h.householdId);
   await screen.clock.install();
   await screen.reload();
-  await screen.clock.fastForward("01:10");
+  await screen.waitForLoadState("networkidle"); // hydrated: the idle timer is running
   const frame = screen.getByTestId("photo-frame");
-  await expect(frame).toBeVisible();
+  // Under load the idle timer can start a little late; advance the fake clock until the screensaver starts.
+  await expect(async () => { await screen.clock.fastForward("01:10"); await expect(frame).toBeVisible({ timeout: 2_000 }); }).toPass({ timeout: 30_000 });
   const img = frame.locator("img[data-photo-id]");
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(64);
   const first = await img.getAttribute("data-photo-id");

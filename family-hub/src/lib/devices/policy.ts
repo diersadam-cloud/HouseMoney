@@ -126,6 +126,8 @@ export const CAPABILITIES = {
   brightness: "Set screen brightness",
   brightnessLock: "Lock brightness (Device Owner)",
   wake: "Wake the screen",
+  sleep: "Turn the screen off",
+  restartApp: "Restart the kiosk browser",
   keepOn: "Keep the screen on",
   tts: "Speak announcements",
   voices: "Choose a voice",

@@ -43,6 +43,14 @@ export class HomeAssistantClient {
     if (!Array.isArray(body)) throw new HaError("Unexpected answer from Home Assistant.");
     return body as HaState[];
   }
+  async state(entityId: string): Promise<HaState> {
+    return (await (await this.req(`/api/states/${encodeURIComponent(entityId)}`)).json()) as HaState;
+  }
+  /** Service call that returns data (e.g. weather.get_forecasts); HA answers { changed_states, service_response }. */
+  async callServiceForResponse(domain: string, service: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const body = await (await this.req(`/api/services/${encodeURIComponent(domain)}/${encodeURIComponent(service)}?return_response`, { method: "POST", body: JSON.stringify(data) })).json().catch(() => null) as { service_response?: Record<string, unknown> } | null;
+    return body?.service_response ?? {};
+  }
   async callService(domain: string, service: string, data: Record<string, unknown>): Promise<HaState[]> {
     const body = await (await this.req(`/api/services/${encodeURIComponent(domain)}/${encodeURIComponent(service)}`, { method: "POST", body: JSON.stringify(data) })).json().catch(() => []);
     return Array.isArray(body) ? (body as HaState[]) : [];

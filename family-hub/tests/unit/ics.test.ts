@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { parseIcs, parseDuration, unfold, parseLine } from "@/lib/integrations/ics";
 import { toEventRow } from "@/lib/integrations/external-event";
-import { validateFeedUrl } from "@/lib/integrations/sync";
 
 const fixture = readFileSync(new URL("../fixtures/school.ics", import.meta.url), "utf8");
 
@@ -60,11 +59,3 @@ describe("ICS parsing", () => {
   });
 });
 
-describe("feed URL validation (SSRF guard)", () => {
-  it("accepts https and converts webcal", () => {
-    expect(validateFeedUrl("webcal://example.test/cal.ics").toString()).toBe("https://example.test/cal.ics");
-  });
-  it.each(["http://localhost/x", "https://127.0.0.1/x", "https://10.0.0.5/x", "https://192.168.1.2/x", "https://169.254.169.254/latest", "file:///etc/passwd", "ftp://example.test/x", "https://[::1]/x"])("rejects %s", (u) => {
-    expect(() => validateFeedUrl(u)).toThrow();
-  });
-});

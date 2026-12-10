@@ -16,7 +16,7 @@ export default async function CalendarsSettingsPage() {
   return (
     <>
       <PageHeader title="Calendars" subtitle="Who sees which calendar, and what shows on the dashboard."
-        actions={ctx.can("integrations", "view") && <Button asChild variant="secondary"><Link href="/settings/integrations">Connect Google or an ICS feed</Link></Button>} />
+        actions={ctx.can("integrations", "view") && <Button asChild variant="secondary"><Link href="/settings/integrations">Import an .ics file</Link></Button>} />
       <CalendarSettings calendars={calendars ?? []} members={ctx.members.map((m) => ({ id: m.id, name: m.display_name }))}
         canCreate={ctx.can("calendar", "create")} canManage={ctx.can("calendar", "manage")} myMemberId={ctx.member?.id ?? null} />
     </>

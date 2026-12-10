@@ -44,10 +44,10 @@ function Location({ household }: { household: Household }) {
   return (
     <Card className="p-6">
       <h2 className="mb-1 text-xl">Location</h2>
-      <p className="mb-4 text-sm text-muted">{household.latitude !== null ? `Weather uses ${household.latitude.toFixed(2)}, ${household.longitude!.toFixed(2)}.` : "No weather location yet."}</p>
+      <p className="mb-4 text-sm text-muted">The address is for your own records. Weather comes from Home Assistant. Latitude is optional and only decides which seasons the seasonal look follows (northern or southern hemisphere).</p>
       <form action={action} className="space-y-4">
         {state?.error && <Alert tone="danger">{state.error}</Alert>}
-        {state?.message && <Alert tone={state.message.startsWith("Weather location set") ? "ok" : "warning"}>{state.message}</Alert>}
+        {state?.message && <Alert tone="ok">{state.message}</Alert>}
         <div className="grid gap-4 sm:grid-cols-4">
           <Field id="city" label="City">{(a) => <Input {...a} name="city" defaultValue={household.city ?? ""} />}</Field>
           <Field id="region" label="State / region">{(a) => <Input {...a} name="region" defaultValue={household.region ?? ""} />}</Field>
@@ -55,6 +55,10 @@ function Location({ household }: { household: Household }) {
           <Field id="country" label="Country" error={state?.fieldErrors?.country}>{(a) => <Input {...a} name="country" defaultValue={household.country ?? ""} maxLength={2} />}</Field>
         </div>
         <Field id="addressLine" label="Street address" optional>{(a) => <Input {...a} name="addressLine" defaultValue={household.address_line ?? ""} />}</Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="latitude" label="Latitude" optional hint="e.g. 40.71; negative in the southern hemisphere" error={state?.fieldErrors?.latitude}>{(a) => <Input {...a} name="latitude" inputMode="decimal" defaultValue={household.latitude ?? ""} />}</Field>
+          <Field id="longitude" label="Longitude" optional error={state?.fieldErrors?.longitude}>{(a) => <Input {...a} name="longitude" inputMode="decimal" defaultValue={household.longitude ?? ""} />}</Field>
+        </div>
         <div className="flex justify-end"><Button type="submit" disabled={pending}>Save location</Button></div>
       </form>
     </Card>

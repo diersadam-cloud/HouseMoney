@@ -3,100 +3,91 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Household } from "@/lib/session";
+import { loadHaConnection } from "@/lib/smarthome/connection";
+import { parseHouseholdSettings } from "@/lib/settings";
 
+/**
+ * Weather comes from a Home Assistant `weather.*` entity on the local network (no internet service).
+ * The worker refreshes it every 30 minutes into weather_cache; pages read the cache.
+ */
 type DB = SupabaseClient<Database>;
-export const WEATHER_PROVIDER = "open-meteo";
+export const WEATHER_PROVIDER = "home-assistant";
 const STALE_AFTER_MS = 3 * 3600_000; // older than this is shown as stale, never as current
 
 const forecastSchema = z.object({
-  timezone: z.string(),
+  entityId: z.string(),
+  name: z.string(),
   current: z.object({
-    time: z.string(),
-    temperature_2m: z.number(),
-    apparent_temperature: z.number(),
-    relative_humidity_2m: z.number(),
-    weather_code: z.number(),
-    wind_speed_10m: z.number(),
-    is_day: z.number(),
+    condition: z.string(),
+    temperature: z.number().nullable(),
+    apparentTemperature: z.number().nullable(),
+    humidity: z.number().nullable(),
+    windSpeed: z.number().nullable(),
   }),
-  current_units: z.object({ temperature_2m: z.string(), wind_speed_10m: z.string() }),
-  daily: z.object({
-    time: z.array(z.string()),
-    weather_code: z.array(z.number()),
-    temperature_2m_max: z.array(z.number()),
-    temperature_2m_min: z.array(z.number()),
-    precipitation_probability_max: z.array(z.number().nullable()),
-    sunrise: z.array(z.string()),
-    sunset: z.array(z.string()),
-  }),
+  units: z.object({ temperature: z.string(), windSpeed: z.string().nullable() }),
+  daily: z.array(z.object({ date: z.string(), condition: z.string(), high: z.number().nullable(), low: z.number().nullable(), precipitationProbability: z.number().nullable() })),
 });
 export type Forecast = z.infer<typeof forecastSchema>;
 
 export type WeatherView =
-  | { status: "no_location" }
+  | { status: "not_configured" }
   | { status: "unavailable"; reason: string }
   | { status: "ok" | "stale"; fetchedAt: string; forecast: Forecast; place: string | null };
 
-export function forecastUrl(lat: number, lon: number, units: "imperial" | "metric") {
-  const u = new URL("https://api.open-meteo.com/v1/forecast");
-  u.searchParams.set("latitude", lat.toFixed(4));
-  u.searchParams.set("longitude", lon.toFixed(4));
-  u.searchParams.set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day");
-  u.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset");
-  u.searchParams.set("timezone", "auto");
-  u.searchParams.set("forecast_days", "7");
-  if (units === "imperial") {
-    u.searchParams.set("temperature_unit", "fahrenheit");
-    u.searchParams.set("wind_speed_unit", "mph");
-    u.searchParams.set("precipitation_unit", "inch");
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+
+/** Turns HA's state + get_forecasts response into the cached shape. Pure, for tests. */
+export function toForecast(entityId: string, state: { state: string; attributes: Record<string, unknown> }, forecastResponse: Record<string, unknown>, tz: string): Forecast {
+  const a = state.attributes;
+  const raw = (forecastResponse[entityId] as { forecast?: unknown[] } | undefined)?.forecast ?? [];
+  const byDay = new Map<string, Forecast["daily"][number]>();
+  for (const f of raw as Record<string, unknown>[]) {
+    if (typeof f.datetime !== "string") continue;
+    const date = new Intl.DateTimeFormat("sv-SE", { timeZone: tz }).format(new Date(f.datetime));
+    if (byDay.has(date)) continue;
+    byDay.set(date, { date, condition: typeof f.condition === "string" ? f.condition : "unknown", high: num(f.temperature), low: num(f.templow), precipitationProbability: num(f.precipitation_probability) });
   }
-  return u;
+  return {
+    entityId,
+    name: typeof a.friendly_name === "string" ? a.friendly_name : entityId,
+    current: { condition: state.state, temperature: num(a.temperature), apparentTemperature: num(a.apparent_temperature), humidity: num(a.humidity), windSpeed: num(a.wind_speed) },
+    units: { temperature: typeof a.temperature_unit === "string" ? a.temperature_unit : "°", windSpeed: typeof a.wind_speed_unit === "string" ? a.wind_speed_unit : null },
+    daily: [...byDay.values()].slice(0, 7),
+  };
 }
 
-/** Fetches and validates a forecast. Throws on network/HTTP/shape errors (caller records health). */
-export async function fetchForecast(lat: number, lon: number, units: "imperial" | "metric", fetcher: typeof fetch = fetch): Promise<Forecast> {
-  const res = await fetcher(forecastUrl(lat, lon, units), { signal: AbortSignal.timeout(10_000), cache: "no-store" });
-  if (!res.ok) throw new Error(`Weather provider returned HTTP ${res.status}`);
-  return forecastSchema.parse(await res.json());
-}
-
-/** Service-role refresh for one household (worker + first-load). Records an integration health row. */
-export async function refreshWeather(admin: DB, h: Pick<Household, "id" | "latitude" | "longitude" | "units">, fetcher?: typeof fetch) {
-  if (h.latitude === null || h.longitude === null) return { ok: false as const, reason: "no_location" };
+/** Service-role refresh for one household. Records a health row with the real outcome. */
+export async function refreshWeather(admin: DB, h: Pick<Household, "id" | "timezone" | "settings">, fetcher?: typeof fetch) {
   const started = Date.now();
+  let conn;
+  try { conn = await loadHaConnection(admin, h.id, fetcher); } catch (e) { return { ok: false as const, reason: (e as Error).message }; }
+  if (!conn) return { ok: false as const, reason: "not_configured" };
   try {
-    const forecast = await fetchForecast(h.latitude, h.longitude, h.units as "imperial" | "metric", fetcher);
-    await admin.from("weather_cache").upsert({ household_id: h.id, provider: WEATHER_PROVIDER, latitude: h.latitude, longitude: h.longitude, payload: forecast as never, fetched_at: new Date().toISOString() });
-    await admin.from("integration_health").insert({ household_id: h.id, check_key: "weather", status: "connected", detail: "Forecast retrieved", latency_ms: Date.now() - started });
+    let entityId = parseHouseholdSettings(h.settings).weatherEntity;
+    if (!entityId) entityId = (await conn.client.states()).find((s) => s.entity_id.startsWith("weather."))?.entity_id ?? null;
+    if (!entityId) return { ok: false as const, reason: "Home Assistant has no weather entity" };
+    const state = await conn.client.state(entityId);
+    // Forecasts are optional: older or local-only weather integrations may not provide them.
+    const response = await conn.client.callServiceForResponse("weather", "get_forecasts", { entity_id: entityId, type: "daily" }).catch(() => ({}));
+    const forecast = toForecast(entityId, state, response, h.timezone);
+    await admin.from("weather_cache").upsert({ household_id: h.id, provider: WEATHER_PROVIDER, latitude: null, longitude: null, payload: forecast as never, fetched_at: new Date().toISOString() });
+    await admin.from("integration_health").insert({ household_id: h.id, check_key: "weather", status: "connected", detail: `Read ${entityId} from Home Assistant`, latency_ms: Date.now() - started });
     return { ok: true as const };
   } catch (e) {
     const msg = (e as Error).message.slice(0, 300);
-    await admin.from("integration_health").insert({ household_id: h.id, check_key: "weather", status: "error", detail: msg, corrective_action: "Check the server's internet access to api.open-meteo.com", latency_ms: Date.now() - started });
+    await admin.from("integration_health").insert({ household_id: h.id, check_key: "weather", status: "error", detail: msg, corrective_action: "Check that Home Assistant is running and has a weather entity", latency_ms: Date.now() - started });
     return { ok: false as const, reason: msg };
   }
 }
 
-// Per-process backoff so an offline network doesn't delay every page render.
-const lastInlineFailure = new Map<string, number>();
-
 export async function readWeather(supabase: DB, h: Household): Promise<WeatherView> {
-  if (h.latitude === null || h.longitude === null) return { status: "no_location" };
-  let { data } = await supabase.from("weather_cache").select("payload,fetched_at,latitude,longitude").eq("household_id", h.id).maybeSingle();
-  const moved = data && (Math.abs(data.latitude - h.latitude) > 0.01 || Math.abs(data.longitude - h.longitude) > 0.01);
-  const recentlyFailed = Date.now() - (lastInlineFailure.get(h.id) ?? 0) < 10 * 60_000;
-  if ((!data || moved || Date.now() - new Date(data.fetched_at).getTime() > 30 * 60_000) && !recentlyFailed) {
-    // Refresh inline (bounded by the fetch timeout); the worker also refreshes every 30 minutes.
-    const { createAdminClient } = await import("@/lib/supabase/admin");
-    const r = await refreshWeather(createAdminClient(), h);
-    if (!r.ok) lastInlineFailure.set(h.id, Date.now());
-    if (r.ok) ({ data } = await supabase.from("weather_cache").select("payload,fetched_at,latitude,longitude").eq("household_id", h.id).maybeSingle());
-    else if (!data || moved) return { status: "unavailable", reason: r.reason };
-  } else if (recentlyFailed && (!data || moved)) {
-    return { status: "unavailable", reason: "The weather service was unreachable a few minutes ago" };
+  const { data } = await supabase.from("weather_cache").select("payload,fetched_at").eq("household_id", h.id).maybeSingle();
+  if (!data) {
+    const { count } = await supabase.from("integrations").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("provider", "home_assistant");
+    return count ? { status: "unavailable", reason: "Waiting for the first reading from Home Assistant" } : { status: "not_configured" };
   }
-  if (!data) return { status: "unavailable", reason: "No forecast yet" };
   const parsed = forecastSchema.safeParse(data.payload);
-  if (!parsed.success) return { status: "unavailable", reason: "Cached forecast is invalid" };
+  if (!parsed.success) return { status: "unavailable", reason: "Waiting for the next reading from Home Assistant" };
   const stale = Date.now() - new Date(data.fetched_at).getTime() > STALE_AFTER_MS;
-  return { status: stale ? "stale" : "ok", fetchedAt: data.fetched_at, forecast: parsed.data, place: h.city };
+  return { status: stale ? "stale" : "ok", fetchedAt: data.fetched_at, forecast: parsed.data, place: h.city ?? parsed.data.name };
 }

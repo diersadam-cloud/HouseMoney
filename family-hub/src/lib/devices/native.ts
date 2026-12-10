@@ -6,6 +6,8 @@
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import type { Capability, DevicePolicy } from "./policy";
+import { fullyState, getFully } from "./fully";
+import { clockSkewMs } from "./clock";
 
 export interface NativeState {
   platform: "android" | "ios" | "web" | "desktop";
@@ -14,6 +16,8 @@ export interface NativeState {
   volume?: number | null; muted?: boolean | null; brightness?: number | null;
   audioOutput?: string | null; audioDevices?: { name: string; type: string; connected: boolean }[];
   capabilities: Partial<Record<Capability, boolean>>;
+  browser?: "fully" | "android-app" | "browser";
+  ipAddress?: string | null; screenOn?: boolean | null; fullyVersion?: string; clockSkewMs?: number;
 }
 export interface NativeVoice { id: string; name: string; lang: string }
 
@@ -40,8 +44,10 @@ export const nativeDevice = registerPlugin<FamilyHubDevicePlugin>("FamilyHubDevi
 export async function readState(appVersion: string): Promise<NativeState & { appVersion: string; userAgent: string }> {
   const ua = navigator.userAgent;
   if (isNativeApp()) {
-    try { return { ...(await nativeDevice.getState()), appVersion, userAgent: ua }; } catch { /* fall through to web */ }
+    try { return { ...(await nativeDevice.getState()), browser: "android-app", clockSkewMs: clockSkewMs(), appVersion, userAgent: ua }; } catch { /* fall through to web */ }
   }
+  const fully = getFully();
+  if (fully) return { ...fullyState(fully), browser: "fully", clockSkewMs: clockSkewMs(), appVersion, userAgent: ua };
   let battery: number | null = null, charging: boolean | null = null;
   try {
     const b = await (navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean }> }).getBattery?.();
@@ -51,6 +57,7 @@ export async function readState(appVersion: string): Promise<NativeState & { app
     : /Windows NT/.test(ua) ? ["Windows", ""] : /Mac OS X/.test(ua) ? ["macOS", ""] : /Linux/.test(ua) ? ["Linux", ""] : ["Unknown", ""];
   const platform = /iPhone|iPad/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : "web";
   return {
+    browser: "browser", clockSkewMs: clockSkewMs(),
     platform, osName: os[0], osVersion: os[1], appVersion, userAgent: ua, battery, charging, volume: null, muted: null, brightness: null, audioOutput: null, audioDevices: [],
     // A browser can't change the tablet's hardware volume or brightness; it can speak and keep the screen on.
     capabilities: { tts: "speechSynthesis" in window, voices: "speechSynthesis" in window, keepOn: "wakeLock" in navigator, battery: battery !== null },

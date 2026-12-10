@@ -33,7 +33,7 @@ export function PermissionMatrix({ overrides }: { overrides: { role: string; mod
         <table className="w-full min-w-[640px] text-sm">
           <thead><tr className="border-b border-line text-left text-muted"><th className="p-3 font-semibold">Area</th>{ACTIONS.map((a) => <th key={a} className="p-3 text-center font-semibold capitalize">{a}</th>)}</tr></thead>
           <tbody>
-            {MODULES.map((m) => (
+            {MODULES.filter((m) => m !== "assistant").map((m) => (
               <tr key={m} className="border-b border-line last:border-0">
                 <th scope="row" className="p-3 text-left font-semibold">{MODULE_LABELS[m] ?? m}</th>
                 {ACTIONS.map((a) => {

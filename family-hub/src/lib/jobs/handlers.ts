@@ -1,16 +1,15 @@
 import "server-only";
 import { choreText, dueTimeRules, eventText, localNow, maintenanceText, mealText, type Rule } from "@/lib/announcements/rules";
 import { choreDueOn, type ChoreFrequency } from "@/lib/chores/schedule";
-import { deliverPush, vapidConfig, webPushSender } from "@/lib/push/deliver";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { loadOccurrences } from "@/lib/calendar/queries";
 import { refreshWeather } from "@/lib/weather/service";
 import { parseHouseholdSettings } from "@/lib/settings";
 import { planReminders } from "./reminders";
-import { PermanentSyncError, pushEvent, syncIntegration } from "@/lib/integrations/sync";
 import { loadHaConnection, markHa } from "@/lib/smarthome/connection";
 import { HaError } from "@/lib/smarthome/client";
+import { runFullyRemote } from "@/lib/devices/fully-connection";
 
 type DB = SupabaseClient<Database>;
 export interface JobContext { admin: DB; fetcher: typeof fetch; now: () => Date }
@@ -22,35 +21,6 @@ export class PermanentJobError extends Error {}
 const REMINDER_LOOKBACK_MS = 15 * 60_000;
 
 export const handlers: Record<string, Handler> = {
-  /** Fan out a sync job per active calendar integration. */
-  "calendar.sync_all": async (_p, { admin }) => {
-    const { data } = await admin.from("integrations").select("id,household_id").in("provider", ["google_calendar", "ics"]).in("status", ["connected", "degraded", "error", "config_required"]);
-    const slot = Math.floor(Date.now() / 600_000); // one sync per integration per 10-minute slot
-    for (const i of data ?? []) {
-      await admin.from("jobs").upsert({ household_id: i.household_id, kind: "calendar.sync", payload: { integration_id: i.id }, idempotency_key: `calendar.sync:${i.id}:${slot}` }, { onConflict: "idempotency_key", ignoreDuplicates: true });
-    }
-    return `${data?.length ?? 0} integration(s) scheduled`;
-  },
-
-  "calendar.sync": async (p, { admin, fetcher }) => {
-    try {
-      const r = await syncIntegration(admin, String(p.integration_id), fetcher);
-      return `${r.stats.length} calendar(s) synced`;
-    } catch (e) {
-      if (e instanceof PermanentSyncError) throw new PermanentJobError(e.message);
-      throw e;
-    }
-  },
-
-  "calendar.push_event": async (p, { admin, fetcher }) => {
-    try {
-      return await pushEvent(admin, String(p.event_id), fetcher);
-    } catch (e) {
-      if (e instanceof PermanentSyncError) throw new PermanentJobError(e.message);
-      throw e;
-    }
-  },
-
   /** Creates due reminder notifications (deduplicated) for every household with reminders. */
   "calendar.reminders": async (_p, { admin, now }) => {
     const t = now();
@@ -80,15 +50,18 @@ export const handlers: Record<string, Handler> = {
     return `${created} reminder(s) created`;
   },
 
+  /** Reads the weather entity from each household's Home Assistant (local network). */
   "weather.refresh_all": async (_p, { admin, fetcher }) => {
-    const { data: hs } = await admin.from("households").select("id,latitude,longitude,units").not("latitude", "is", null);
+    const { data: has } = await admin.from("integrations").select("household_id").eq("provider", "home_assistant");
+    const ids = [...new Set((has ?? []).map((h) => h.household_id))];
+    if (!ids.length) return "no Home Assistant connections";
+    const { data: hs } = await admin.from("households").select("id,timezone,settings").in("id", ids);
     let ok = 0, failed = 0;
     for (const h of hs ?? []) {
       if ((await refreshWeather(admin, h, fetcher)).ok) ok++;
       else failed++;
     }
-    if (failed && !ok) throw new Error(`Weather refresh failed for all ${failed} household(s)`);
-    return `${ok} refreshed, ${failed} failed`;
+    return `${ok} refreshed, ${failed} without weather`;
   },
 
   /** Marks integrations stale when they haven't succeeded recently; records weather freshness. */
@@ -108,7 +81,7 @@ export const handlers: Record<string, Handler> = {
     const { data: weather } = await admin.from("weather_cache").select("household_id,fetched_at");
     for (const w of weather ?? []) {
       if (t - new Date(w.fetched_at).getTime() > 3 * 3600_000) {
-        await admin.from("integration_health").insert({ household_id: w.household_id, check_key: "weather", status: "degraded", detail: "Forecast older than 3 hours", corrective_action: "Check the server's internet access to api.open-meteo.com" });
+        await admin.from("integration_health").insert({ household_id: w.household_id, check_key: "weather", status: "degraded", detail: "Weather reading older than 3 hours", corrective_action: "Check that Home Assistant is running and has a weather entity" });
       }
     }
     // Home Assistant has no sync to age out, so ask it directly (GET /api/) and record the real result.
@@ -205,17 +178,20 @@ export const handlers: Record<string, Handler> = {
     return `${data ?? 0} reminders`;
   },
 
+  /** Checks every tablet with Fully Remote Admin configured (reachability + battery/screen info). */
+  "devices.fully_poll": async (_p, { admin, fetcher }) => {
+    const { data: rows } = await admin.from("device_remote_admin").select("device_id, devices!inner(revoked_at)").is("devices.revoked_at", null);
+    let ok = 0, failed = 0;
+    for (const r of rows ?? []) {
+      try { await runFullyRemote(admin, r.device_id, "getDeviceInfo", fetcher); ok++; } catch { failed++; }
+    }
+    return `${ok} tablet(s) reachable, ${failed} not`;
+  },
+
   "documents.reminders": async (_p, { admin }) => {
     const { data, error } = await admin.rpc("run_document_reminders");
     if (error) throw new Error(error.message);
     return `${data ?? 0} reminders`;
-  },
-
-  "push.deliver": async (payload, { admin }) => {
-    const id = String(payload.notification_id ?? "");
-    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new PermanentJobError("bad notification id");
-    const cfg = vapidConfig();
-    return deliverPush(admin, id, cfg ? webPushSender(cfg) : null);
   },
 
   "intercom.expire_calls": async (_p, { admin, now }) => {
@@ -234,7 +210,6 @@ export const handlers: Record<string, Handler> = {
     const t = now().getTime();
     const iso = (days: number) => new Date(t - days * 86400_000).toISOString();
     await admin.from("jobs").delete().eq("status", "succeeded").lt("finished_at", iso(14));
-    await admin.from("oauth_states").delete().lt("expires_at", new Date(t).toISOString());
     await admin.from("device_pairings").delete().is("claimed_at", null).lt("expires_at", iso(1));
     await admin.from("integration_health").delete().lt("checked_at", iso(30));
     await admin.from("calendar_sync_runs").delete().lt("started_at", iso(30));

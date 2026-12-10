@@ -4,7 +4,7 @@ import { Card, CardHeader, EmptyState } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { fmtDay, fmtTime, localDateKey } from "@/lib/format";
-import { describeCode, type WeatherIcon } from "@/lib/weather/codes";
+import { describeCondition, type WeatherIcon } from "@/lib/weather/codes";
 import { addDays, parseYMD, ymdToString } from "@/lib/calendar/recurrence";
 import { cn } from "@/lib/utils";
 import type { DashboardData } from "@/lib/dashboard/data";
@@ -50,37 +50,38 @@ function ClockWidget({ d }: { d: DashboardData }) {
 
 function WeatherWidget({ d, w }: { d: DashboardData; w: WidgetConfig }) {
   const wv = d.weather;
-  if (wv.status === "no_location") {
-    return <Shell><CardHeader title="Weather" icon={<Sun className="h-4 w-4" />} /><EmptyState title="Add your city for local weather"><Link className="font-semibold text-accent underline" href="/settings/household">Set location</Link></EmptyState></Shell>;
+  if (wv.status === "not_configured") {
+    return <Shell><CardHeader title="Weather" icon={<Sun className="h-4 w-4" />} /><EmptyState title="Weather comes from Home Assistant">Connect Home Assistant (with a weather entity) to show it here. <Link className="font-semibold text-accent underline" href="/smart-home">Smart home</Link></EmptyState></Shell>;
   }
   if (wv.status === "unavailable") {
     return <Shell><CardHeader title="Weather" icon={<Cloud className="h-4 w-4" />} /><EmptyState title="Weather is unavailable right now">{wv.reason}</EmptyState></Shell>;
   }
   const c = wv.forecast.current;
-  const { label, icon } = describeCode(c.weather_code, c.is_day === 1);
+  const { label, icon } = describeCondition(c.condition);
   const Icon = ICONS[icon];
-  const unit = wv.forecast.current_units.temperature_2m;
-  const days = wv.forecast.daily.time.slice(0, w.colSpan >= 6 ? 6 : 4);
+  const unit = wv.forecast.units.temperature;
+  const days = wv.forecast.daily.slice(0, w.colSpan >= 6 ? 6 : 4);
+  const deg = (n: number | null) => (n == null ? "–" : `${Math.round(n)}°`);
   return (
     <Shell>
       <CardHeader title={wv.place ?? "Weather"} icon={<MapPin className="h-4 w-4" />} action={wv.status === "stale" ? <Badge tone="warning">Updated {fmtTime(wv.fetchedAt, d.tz)}</Badge> : undefined} />
       <div className="flex items-center gap-4 px-5">
         <Icon className="h-14 w-14 shrink-0 text-warm" />
         <div>
-          <p className="font-display text-5xl tabular leading-none">{Math.round(c.temperature_2m)}°<span className="sr-only">{unit}</span></p>
-          <p className="mt-1 text-muted">{label} · feels {Math.round(c.apparent_temperature)}°</p>
+          <p className="font-display text-5xl tabular leading-none">{deg(c.temperature)}<span className="sr-only">{unit}</span></p>
+          <p className="mt-1 text-muted">{label}{c.apparentTemperature != null ? ` · feels ${deg(c.apparentTemperature)}` : c.humidity != null ? ` · ${Math.round(c.humidity)}% humidity` : ""}</p>
         </div>
       </div>
       <ul className="mt-auto grid gap-1 px-4 pb-4 pt-3" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0,1fr))` }}>
-        {days.map((day, i) => {
-          const dd = describeCode(wv.forecast.daily.weather_code[i]!);
+        {days.map((day) => {
+          const dd = describeCondition(day.condition);
           const DI = ICONS[dd.icon];
-          const pop = wv.forecast.daily.precipitation_probability_max[i];
+          const pop = day.precipitationProbability;
           return (
-            <li key={day} className="flex flex-col items-center gap-1 rounded-xl py-1 text-sm">
-              <span className="font-semibold text-muted">{i === 0 ? "Today" : fmtDay(`${day}T12:00:00Z`, "UTC", { weekday: "short" })}</span>
+            <li key={day.date} className="flex flex-col items-center gap-1 rounded-xl py-1 text-sm">
+              <span className="font-semibold text-muted">{day.date === d.today ? "Today" : fmtDay(`${day.date}T12:00:00Z`, "UTC", { weekday: "short" })}</span>
               <DI className="h-6 w-6" aria-label={dd.label} />
-              <span className="tabular"><strong>{Math.round(wv.forecast.daily.temperature_2m_max[i]!)}°</strong> <span className="text-muted">{Math.round(wv.forecast.daily.temperature_2m_min[i]!)}°</span></span>
+              <span className="tabular"><strong>{deg(day.high)}</strong> <span className="text-muted">{deg(day.low)}</span></span>
               {pop != null && pop >= 30 && <span className="text-xs text-info">{pop}%</span>}
             </li>
           );

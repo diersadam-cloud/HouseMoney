@@ -9,7 +9,7 @@ import { MemberAvatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 import { MemberForm } from "@/components/members/member-form";
-import { createInvite, removeMember, revokeInvite, setPin } from "@/modules/members/actions";
+import { createInvite, removeMember, resetPassword, revokeInvite, setPin } from "@/modules/members/actions";
 import { ROLE_LABELS, type Role } from "@/lib/permissions/defaults";
 import type { Member } from "@/lib/session";
 
@@ -21,6 +21,7 @@ export function FamilyManager({ members, myId, myRole, canCreate, canEdit, canDe
   const router = useRouter();
   const [editing, setEditing] = useState<Member | "person" | "pet" | null>(null);
   const [pinFor, setPinFor] = useState<Member | null>(null);
+  const [pwFor, setPwFor] = useState<Member | null>(null);
   const [inviteFor, setInviteFor] = useState<Member | "new" | null>(null);
   const [error, setError] = useState<string>();
   const [, start] = useTransition();
@@ -55,6 +56,7 @@ export function FamilyManager({ members, myId, myRole, canCreate, canEdit, canDe
           <div className="mt-auto flex flex-wrap gap-2">
             {canEditThis && <Button variant="secondary" size="sm" aria-label={`Edit ${m.display_name}`} onClick={() => setEditing(m)}><Pencil className="h-4 w-4" />Edit</Button>}
             {canPin && <Button variant="secondary" size="sm" onClick={() => setPinFor(m)}><KeyRound className="h-4 w-4" />{withPin.includes(m.id) ? "Change PIN" : "Set PIN"}</Button>}
+            {canManage && m.user_id && (m.role !== "owner" && m.role !== "admin" || myRole === "owner" || m.id === myId) && <Button variant="secondary" size="sm" onClick={() => setPwFor(m)} aria-label={`Reset password for ${m.display_name}`}><KeyRound className="h-4 w-4" />Reset password</Button>}
             {canManage && m.kind === "person" && !m.user_id && m.role !== "child" && <Button variant="secondary" size="sm" onClick={() => setInviteFor(m)}><Mail className="h-4 w-4" />Invite to log in</Button>}
             {canDelete && !self && m.role !== "owner" && (myRole === "owner" || m.role !== "admin") && (
               <Button variant="ghost" size="sm" className="text-danger" onClick={() => { if (confirm(`Remove ${m.display_name} from the household? Their profile is deactivated, not deleted.`)) start(async () => { const r = await removeMember(m.id); setError(r.error); router.refresh(); }); }}>
@@ -108,9 +110,32 @@ export function FamilyManager({ members, myId, myRole, canCreate, canEdit, canDe
           </DialogContent>
         )}
       </Dialog>
+      <PasswordDialog member={pwFor} onClose={() => setPwFor(null)} />
       <PinDialog member={pinFor} hasPin={pinFor ? withPin.includes(pinFor.id) : false} onClose={() => { setPinFor(null); router.refresh(); }} />
       <InviteDialog target={inviteFor} isOwner={myRole === "owner"} onClose={() => { setInviteFor(null); router.refresh(); }} />
     </div>
+  );
+}
+
+function PasswordDialog({ member, onClose }: { member: Member | null; onClose: () => void }) {
+  const [pw, setPw] = useState("");
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string>();
+  const [pending, start] = useTransition();
+  return (
+    <Dialog open={member !== null} onOpenChange={(o) => { if (!o) { setPw(""); setDone(false); setError(undefined); onClose(); } }}>
+      {member && (
+        <DialogContent title={`New password for ${member.display_name}`} description="Family Hub can't email reset links (there's no internet), so set a temporary password here and tell them in person. They can keep using it or ask you to change it again.">
+          {done ? <Alert tone="ok">Password changed. Tell {member.display_name} the new password in person.</Alert> : (
+            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await resetPassword(member.id, pw); if (r.error) setError(r.error); else setDone(true); }); }}>
+              {error && <Alert tone="danger">{error}</Alert>}
+              <Field id="new-password" label="New password" hint="At least 10 characters">{(a) => <Input {...a} value={pw} onChange={(e) => setPw(e.target.value)} type="text" autoComplete="off" minLength={10} maxLength={72} required />}</Field>
+              <Button type="submit" disabled={pending || pw.length < 10}>Set password</Button>
+            </form>
+          )}
+        </DialogContent>
+      )}
+    </Dialog>
   );
 }
 
