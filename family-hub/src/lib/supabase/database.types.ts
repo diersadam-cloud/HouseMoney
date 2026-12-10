@@ -135,6 +135,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_errors": {
+                  Row: {
+                    "detail": NonNullable<Json>,"fingerprint": string,"first_seen": string,"household_id": string | null,"id": number,"last_seen": string,"message": string,"occurrences": number,"path": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "detail"?: NonNullable<Json>,"fingerprint": string,"first_seen"?: string,"household_id"?: string | null,"id"?: never,"last_seen"?: string,"message": string,"occurrences"?: number,"path"?: string | null,"source": string
+                  }
+                  Update: {
+                    "detail"?: NonNullable<Json>,"fingerprint"?: string,"first_seen"?: string,"household_id"?: string | null,"id"?: never,"last_seen"?: string,"message"?: string,"occurrences"?: number,"path"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_errors_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assistant_conversations": {
                   Row: {
                     "created_at": string,"household_id": string,"id": string,"member_id": string,"pending": Json | null,"title": string,"updated_at": string
@@ -1731,6 +1751,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"system_backups": {
+                  Row: {
+                    "error": string | null,"file_name": string | null,"finished_at": string | null,"id": number,"kind": string,"sha256": string | null,"size_bytes": number | null,"started_at": string,"status": string,"target": string | null,"verified": boolean | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"file_name"?: string | null,"finished_at"?: string | null,"id"?: never,"kind"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"started_at"?: string,"status": string,"target"?: string | null,"verified"?: boolean | null
+                  }
+                  Update: {
+                    "error"?: string | null,"file_name"?: string | null,"finished_at"?: string | null,"id"?: never,"kind"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"started_at"?: string,"status"?: string,"target"?: string | null,"verified"?: boolean | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"system_heartbeats": {
+                  Row: {
+                    "component": string,"info": NonNullable<Json>,"last_seen": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "component": string,"info"?: NonNullable<Json>,"last_seen"?: string
+                  }
+                  Update: {
+                    "component"?: string,"info"?: NonNullable<Json>,"last_seen"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"weather_cache": {
                   Row: {
                     "fetched_at": string,"household_id": string,"latitude": number | null,"longitude": number | null,"payload": NonNullable<Json>,"provider": string
@@ -1929,6 +1977,9 @@ isOneToOne: true
 "record_allowance":
 { Args: { "p_amount": number,"p_kind": string,"p_member_id": string,"p_note": string }; Returns: undefined
                            },
+"record_app_error":
+{ Args: { "p_detail": Json,"p_fingerprint": string,"p_household_id": string,"p_message": string,"p_path": string,"p_source": string }; Returns: undefined
+                           },
 "reply_intercom_message":
 { Args: { "p_message_id": string,"p_reply": string }; Returns: undefined
                            },
@@ -1986,6 +2037,11 @@ isOneToOne: true
 "start_profile_session":
 { Args: { "p_member_id": string,"p_pin"?: string }; Returns: {
               "expires_at": string,"member_role": Database["public"]['Enums']["member_role"],"token": string
+            }[]
+                           },
+"system_storage_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "database_bytes": number,"documents_count": number,"events_count": number,"files_bytes": number,"files_count": number,"photos_count": number
             }[]
                            },
 "touch_profile_session":

@@ -188,6 +188,14 @@ export const handlers: Record<string, Handler> = {
     return `${ok} tablet(s) reachable, ${failed} not`;
   },
 
+  /** Keeps monitoring tables bounded (household content is never touched). */
+  "system.prune": async (_p, { admin, now }) => {
+    const iso = (days: number) => new Date(now().getTime() - days * 86400_000).toISOString();
+    await admin.from("app_errors").delete().lt("last_seen", iso(30));
+    await admin.from("system_backups").delete().lt("started_at", iso(365));
+    return "pruned";
+  },
+
   "documents.reminders": async (_p, { admin }) => {
     const { data, error } = await admin.rpc("run_document_reminders");
     if (error) throw new Error(error.message);

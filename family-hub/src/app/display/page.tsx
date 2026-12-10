@@ -8,6 +8,7 @@ import { fmtTime, localDateKey } from "@/lib/format";
 import { activeSeason } from "@/lib/theme/seasons";
 import { parseDeviceSettings, parseHouseholdSettings } from "@/lib/settings";
 import { IntercomProvider } from "@/components/intercom/intercom-provider";
+import { ErrorReporter } from "@/components/shell/error-reporter";
 import { loadIntercom } from "@/lib/intercom/directory";
 
 export const metadata = { title: "Display" };
@@ -57,6 +58,7 @@ export default async function DisplayPage() {
       birthdaysToday={dash.birthdays.filter((b) => b.daysAway === 0).map((b) => ({ id: b.member.id, name: b.member.display_name, color: b.member.color, emoji: b.member.avatar_emoji, turning: b.turning, pet: b.member.kind === "pet" }))}
       screensaverEvents={todays.map((o) => ({ id: `${o.eventId}:${o.start}`, title: o.title, when: o.allDay ? "All day" : fmtTime(o.start, dash.tz, dash.clock24h), color: o.color }))}
     >
+      <ErrorReporter />
       <DashboardGrid layoutId={dash.layout?.id ?? null} widgets={dash.widgets} rendered={rendered} canEdit={false} kiosk />
     </KioskShell>
   );

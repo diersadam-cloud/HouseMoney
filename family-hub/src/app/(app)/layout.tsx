@@ -5,6 +5,7 @@ import { Nav } from "@/components/shell/nav";
 import { Wordmark } from "@/components/brand/logo";
 import { MemberAvatar } from "@/components/ui/avatar";
 import { LiveRefresh } from "@/components/shell/live-refresh";
+import { ErrorReporter } from "@/components/shell/error-reporter";
 import { ProfileSessionKeeper } from "@/components/kiosk/profile-session-keeper";
 import { ROLE_LABELS } from "@/lib/permissions/defaults";
 import { createUserClient } from "@/lib/supabase/server";
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const intercom = ctx.can("intercom", "view") ? await loadIntercom(ctx) : null;
   const page = (
     <div className="mx-auto flex min-h-dvh max-w-[1800px] gap-6 px-4 pb-24 pt-4 sm:px-6 lg:pb-6">
+      <ErrorReporter />
       <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-64 shrink-0 flex-col lg:flex">
         <Link href="/home" className="mb-8 px-2 pt-2"><Wordmark /></Link>
         <Nav variant="side" allowed={allowed} unread={count ?? 0} />
