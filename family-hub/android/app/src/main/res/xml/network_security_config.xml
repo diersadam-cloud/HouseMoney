@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Family Hub runs on a home network with its own certificate authority. The app trusts the
+     system CAs plus CAs the household installed on the tablet (Settings → Security → Install a
+     certificate → CA certificate). Download the CA with the tablet's browser (http://familyhub.home.arpa/ca.crt); the app itself uses HTTPS only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

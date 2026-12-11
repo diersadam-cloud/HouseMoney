@@ -101,7 +101,8 @@ export async function createInvite(role: "admin" | "adult" | "teen" | "guest", m
   const { data, error } = await supabase.rpc("create_invitation", { p_household_id: ctx.household.id, p_role: role, p_member_id: memberId as string, p_email: email as string });
   if (error || !data?.[0]) return { error: error?.message ?? "Could not create the invitation." };
   revalidatePath("/family");
-  return { url: `${process.env.NEXT_PUBLIC_APP_URL}/invite/${data[0].token}`, expiresAt: data[0].expires_at };
+  const { env } = await import("@/lib/env");
+  return { url: `${env().NEXT_PUBLIC_APP_URL}/invite/${data[0].token}`, expiresAt: data[0].expires_at };
 }
 
 export async function revokeInvite(id: string): Promise<{ error?: string }> {

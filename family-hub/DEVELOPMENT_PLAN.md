@@ -7,6 +7,7 @@
 | 3 Home maintenance | Assets & inventory, maintenance schedules (persistent jobs), warranties & documents (Storage), photo frame | Not started |
 | 4 Home Assistant & mail | HA (entities, scenes, presence), Gmail parsing of school/appointment mail into suggested events | HA panel tested against a test double (live blocked); Gmail parsing out of scope for now |
 | 5 Advanced integrations | Microsoft Graph, CalDAV, ICS export feeds, email/SMS delivery | Not started |
+| 7 Offline home server | Isolated network: self-hosted stack, private CA, local DNS/time, Fully Kiosk, admin dashboard, encrypted backups, signed offline updates, power-loss recovery; internet features removed | **Implemented & tested** with offline acceptance tests (real tablets and Home Assistant still to verify on site) |
 | 6 Hardening | Shared rate-limit store, security review, automated backups, observability, performance budgets, accessibility audit | Ongoing |
 
 ## Next steps (in order)

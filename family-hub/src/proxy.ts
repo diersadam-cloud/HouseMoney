@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { serverSupabaseConfig } from "@/lib/supabase/config";
 
 /**
  * Runs before every request: CSP nonce + security headers, and Supabase session
@@ -8,7 +9,8 @@ import { createServerClient } from "@supabase/ssr";
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const cfg = serverSupabaseConfig();
+  const supabaseUrl = cfg.publicUrl;
   const supabaseWs = supabaseUrl.replace(/^http/, "ws");
   const csp = [
     "default-src 'self'",
@@ -33,7 +35,8 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   if (!path.startsWith("/api/worker") && !path.startsWith("/api/health")) {
-    const supabase = createServerClient(supabaseUrl, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    const supabase = createServerClient(cfg.url, cfg.anonKey, {
+      cookieOptions: { name: cfg.cookieName },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(list) {

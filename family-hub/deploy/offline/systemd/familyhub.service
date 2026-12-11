@@ -1,0 +1,18 @@
+# Starts Family Hub at boot (after Docker), e.g. after a power cut. Containers also restart on their own
+# (restart: unless-stopped); this unit makes sure the whole stack, including the LAN services, is up.
+[Unit]
+Description=Family Hub (offline home server)
+Requires=docker.service
+After=docker.service network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/familyhub
+ExecStart=/usr/bin/docker compose --env-file .env --profile lan up -d --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file .env --profile lan stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

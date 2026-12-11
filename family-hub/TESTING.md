@@ -25,5 +25,7 @@ Current results (2026-12-07): unit **82/82**, database **92/92**, e2e **22/22**,
 ## Known flaky test
 - `offline.spec.ts` waits up to 80 s for the display to notice it is offline. Under load late in a full run it failed once in eight full runs (passed on its own 3/3 and in the next full run). If it fails, rerun it alone before investigating.
 
-## Assistant test double
-- `assistant.spec.ts` needs the app started with `ANTHROPIC_API_KEY=test-key-for-local-double ANTHROPIC_BASE_URL=http://127.0.0.1:55990` (Playwright sets these when it starts the server). With a server started without them, the test skips itself.
+## Offline acceptance tests (the deployed stack, no internet)
+`tests/offline/run.sh` installs `deploy/offline` with the production scripts into a scratch folder, seals every Docker network (`compose.test.yml`), proves there is no route out (`check-isolation.sh`), then runs `tests/offline/acceptance.spec.ts`: trusted HTTPS, local DNS and time, a full browser journey (sign-up without email, onboarding, lists, tablet pairing, live update over the local WebSocket, photo storage, a worker-created reminder, the admin dashboard all green), recording every request host. It then tests an encrypted backup and restore, and a **simulated power cut** (SIGKILL to every container and to Docker, then Docker restarted) followed by a recovery check. It needs the images tagged `:test` (OFFLINE_INSTALL.md §12) and runs for about 10 minutes. The browser is started without any proxy and accepts only the server certificate (SPKI pin); the CA chain is verified separately with Node.
+
+Test doubles (never shipped): `tests/fixtures/fake-home-assistant.ts`, `tests/fixtures/fake-fully.ts` (Fully JavaScript-interface stub and Remote Admin REST imitation), and the SNTP responder in `tests/unit/system-health.test.ts`.

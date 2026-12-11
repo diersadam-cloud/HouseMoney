@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+### Changed — offline home server
+- Family Hub now runs only on an isolated home network (no internet at any time): Docker Compose stack with self-hosted Supabase, Caddy HTTPS with a household CA, local DNS (dnsmasq) and time (chrony), nightly `age`-encrypted backups to a USB drive with restore, signed offline install/update bundles with checksum verification and rollback, systemd start at boot, and automatic recovery after power cuts. See OFFLINE_INSTALL.md.
+- Audit of every external dependency: OFFLINE_AUDIT.md.
+- Removed (need the internet): Google Calendar sync, online ICS subscriptions, Open-Meteo weather and location lookup, Web Push, Amazon Alexa, the AI assistant, browser speech recognition, email confirmation. Synced calendars were converted to local calendars with their events.
+- Replacements: `.ics` file import, weather from a Home Assistant entity, in-app and spoken notifications, admin password reset, on-device-only speech in the Android app, tablet clocks corrected from the server.
+- Fully Kiosk Browser: device control and telemetry through its JavaScript interface, and server-side Remote Admin (wake, sleep, reload, restart, reboot, reachability).
+- Administrator dashboard (Settings → System & server): server health, services, DNS/NTP checks, disks, backups, tablets, application errors.
+- The app image no longer contains installation-specific values (runtime API configuration).
+
 ### Added
 - AI assistant (off until an Anthropic API key is configured): private chats that look up the calendar, meals, lists, chores, house jobs and documents as the signed-in person, and propose changes (list items, events, chores, announcements) that run only after a yes; daily cost cap, audit of confirmed actions, chats in the owner export.
 - Voice control on displays: push-to-talk (browser speech recognition, or Android's recognizer in the app) or typed commands for the calendar, dinner, lists, chores, announcements, smart home, timers and navigation; replies are spoken.

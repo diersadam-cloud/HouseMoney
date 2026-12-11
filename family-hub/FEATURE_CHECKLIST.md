@@ -6,6 +6,28 @@ Statuses: **Not started** · **In progress** · **Implemented** (code exists, no
 
 Last updated: 2026-12-07.
 
+# Offline home server (isolated network)
+Family Hub now runs only on a private network with no internet. Audit of every external dependency: OFFLINE_AUDIT.md. Installation: OFFLINE_INSTALL.md.
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Zero internet dependencies at runtime; no analytics, telemetry, cloud auth or CDN | Tested | `tests/offline/run.sh`: every Docker network sealed; `check-isolation.sh` shows app, worker, gateway and backup cannot reach the internet; browser requests recorded and must all go to `familyhub.home.arpa`. Next.js telemetry off. |
+| All assets local (fonts, icons, libraries) | Tested | Fonts via Fontsource (bundled), icons via lucide; acceptance test checks fonts load with no other host contacted. |
+| Local database and authentication | Tested | Self-hosted Postgres, GoTrue, PostgREST, Realtime, Storage in Compose; sign-up without email (auto-confirm); admins reset passwords (Family → Reset password). |
+| Docker Compose deployment | Tested | `deploy/offline/compose.yml`; migrations applied by a `migrate` service with `psql`. |
+| Trusted local HTTPS (private CA) | Tested | `scripts/make-certs.sh`: household CA + server cert (SAN name and IP); Caddy gateway; CA downloadable at `http://familyhub.home.arpa/ca.crt`; acceptance test verifies the chain and that it fails without the CA. |
+| Local DNS and time | Tested | dnsmasq (no upstream) and chrony (`local stratum 8`); acceptance tests query both; dashboard checks both live. Tablet clocks corrected on screen from the server's time each heartbeat. |
+| Fully Kiosk integration (volume, brightness, wake, sleep, restart, reboot where supported) | Tested (test doubles) | See INTEGRATIONS.md. Real tablets not yet verified. |
+| Local Home Assistant | Tested (test double) | Smart-home panel and weather. |
+| Real-time sync between tablets over local WebSockets | Tested | Acceptance test: item added on a phone appears on the paired tablet without reload. |
+| Local notifications, reminders, scheduled tasks | Tested | Worker + Postgres job schedules; acceptance test sees a reminder created by the worker. |
+| Device registration and revocation; admin/adult/child/tablet permissions | Tested | Existing pairing, revocation and role permissions (DB + e2e suites). |
+| Encrypted backups to external storage | Tested | Nightly `age`-encrypted backups to a marked USB drive, verified, retention; restore round trip and missing-drive refusal tested. |
+| Secure offline install and updates | Implemented | Signed bundle (`ssh-keygen -Y` signature + SHA-256 for every file), `install.sh` verifies before loading, pre-update backup, health check and image rollback. Bundle build itself not run in CI. |
+| Automatic recovery after power outages | Tested | Acceptance test SIGKILLs every container and Docker itself, restarts Docker, and checks the stack and data come back. Plus systemd unit and BIOS setting (guide). |
+| Administrator dashboard (server health, devices, storage, backups, errors) | Tested | Settings → System & server; e2e `system.spec.ts`; acceptance test checks every service green on the offline stack. |
+| Features removed because they need the internet | Done | Google Calendar, online ICS subscriptions, Open-Meteo weather and location lookup, Web Push, Amazon Alexa, AI assistant, browser speech recognition, email confirmation. Replacements: `.ics` file import, Home Assistant weather, in-app/spoken notifications, typed voice commands (Android app: on-device recognition), admin password reset. |
+
 ## Phase 1 — Foundation
 
 ### Platform & architecture
@@ -52,16 +74,13 @@ Last updated: 2026-12-07.
 | Conflict warnings, find-a-free-time | Tested | Unit + e2e. |
 | Private events / adults-only / private calendars | Tested | DB tests. |
 | Reminders → in-app notifications (persistent schedule, deduped, privacy-aware) | Tested | `tests/unit/reminders.test.ts`, `tests/db/sync-worker.test.ts`. |
-| Push / email / SMS delivery of reminders | Not started | Only in-app notifications for now (Phase 2). |
+| Push / email / SMS delivery of reminders | Removed | Needs vendor services on the internet. Reminders appear in the bell (live) and as spoken announcements on tablets. |
 
 ### External calendars
 | Feature | Status | Notes |
 |---|---|---|
-| ICS feed subscription (read-only; URL encrypted; SSRF guard) | Tested | Parser unit tests plus DB import/tombstone tests with a fixture feed. **Live verification Blocked:** this sandbox has no general internet access. |
-| Google Calendar OAuth (code + PKCE, single-use state, encrypted tokens, revoke on disconnect) | Implemented | **Blocked:** needs a Google Cloud OAuth client (`GOOGLE_CLIENT_ID/SECRET`) from the owner. |
-| Google two-way sync (incremental sync tokens, 410 resync, recurring overrides, tombstones, push create/update/delete, loop prevention, version bump on remote change) | Tested (fake API) | `tests/db/sync-worker.test.ts`. **Live verification Blocked** (same reason). |
-| Microsoft 365 / Outlook, CalDAV | Not started | Phase 5. Providers are already allowed in the schema. |
-| Unsupported RRULEs from feeds (e.g. BYSETPOS) | Implemented (partial) | Stored as the first occurrence and reported in the sync run/health. They're never silently dropped. |
+| Import an `.ics` file into a new or existing local calendar; re-import updates by UID | Tested | Unit `ics.test.ts`; DB `sync-worker.test.ts`; e2e `offline-replacements.spec.ts`. |
+| Google Calendar sync, online ICS subscriptions | Removed | Need the internet. Calendars that were synced became local calendars with their events. |
 
 ### Background jobs
 | Feature | Status | Notes |
@@ -83,7 +102,7 @@ Last updated: 2026-12-07.
 ### Weather
 | Feature | Status | Notes |
 |---|---|---|
-| Open-Meteo forecast + geocoding, cache, stale/unavailable states, health records | Implemented | **Live verification Blocked:** sandbox network. The UI shows honest "unavailable" states. |
+| Current conditions and daily forecast from a Home Assistant `weather.*` entity; cache; stale/unavailable states; health records | Tested (test double) | DB `smart-home.test.ts`; unit `weather-ha.test.ts`. Open-Meteo and the location lookup were removed (internet). |
 
 ### Intercom (rooms = paired displays; no external services)
 | Feature | Status | Notes |
@@ -166,15 +185,6 @@ Last updated: 2026-12-07.
 | Seasonal decorations: off, automatic (flipped south of the equator) or a fixed season; on Home and wall displays; still with reduced motion | Tested | Unit `seasons.test.ts`; e2e. |
 | Night mode for displays: dimmer, warm screen on a schedule (real brightness in the Android app; dim warm overlay in browsers) | Tested | See Device management. Dark mode on a schedule for the whole app exists in Household & look. |
 
-### Amazon Echo (Alexa skill)
-| Feature | Status | Notes |
-|---|---|---|
-| Account linking (OAuth authorization-code grant; Family Hub as authorization server): consent page, single-use 5-min codes bound to the redirect URI, hashed tokens, 1-hour access tokens, rotating refresh tokens, unlink from Settings | Tested | DB `alexa.test.ts`; e2e `alexa.spec.ts` (consent → code → token exchange → unlink). |
-| Request verification (certificate URL, chain to trusted root, echo-api.amazon.com SAN, SHA-256 signature, 150 s timestamp, skill id) | Tested | Unit `alexa-verify.test.ts` with an openssl-made CA; e2e confirms unsigned requests are refused. |
-| Intents: agenda (shared calendars only, never private events), meals, read/add list items, my chores, mark a chore done (approval rules apply), announce to all displays or a room | Tested | DB, as the linked member with that member's permissions (guest refusals tested). |
-| Live use with real Echo devices | **Blocked** | Needs the owner's Amazon developer account and a public HTTPS deployment (owner approval). |
-| Echo volume control, Echo as an announcement target, proactive speech | Not possible | Amazon doesn't allow it for third-party skills (documented). |
-
 ### Install on phones and computers (PWA)
 | Feature | Status | Notes |
 |---|---|---|
@@ -229,7 +239,7 @@ Last updated: 2026-12-07.
 |---|---|---|
 | Recurring or one-off house jobs (where, how often, who, notes), due badges, pause/resume, delete | Tested | DB `maintenance.test.ts`; e2e `house.spec.ts`. |
 | Mark done with date, cost and notes; history; next due date moves on; one-off jobs finish | Tested | DB + e2e. |
-| Reminders from the worker (days before, then overdue at high priority), to the assignee or adults who can edit; push-delivered | Tested | DB (handler run, dedupe, overdue). |
+| Reminders from the worker (days before, then overdue at high priority), to the assignee or adults who can edit; in-app | Tested | DB (handler run, dedupe, overdue). |
 | Shown in the morning briefing and a House care dashboard widget | Tested | e2e (briefing). |
 | New permission modules `home`, `photos`, `smarthome`, `assistant` with defaults | Tested | Parity test. |
 
@@ -239,15 +249,6 @@ Last updated: 2026-12-07.
 | Birthday takeover on displays (full screen, age, confetti) once per day per display, then an all-day banner | Tested | e2e `celebrations.spec.ts`. Pets get the greeting without an age. |
 | Chore streaks (days in a row with every assigned chore done; empty days don't break it; today can't break it) with best streak | Tested | DB `streaks.test.ts`. Shown as 🔥 on the chores board and points list. |
 | Confetti when every chore of the day is done and when a routine is finished (once per day per screen; off with reduced motion) | Tested | e2e (chores). |
-
-### Push notifications
-| Feature | Status | Notes |
-|---|---|---|
-| Every notification (reminders, person-addressed intercom messages, chore and reward approvals, tests) is queued for Web Push by a database trigger and delivered by the worker | Tested | DB `push.test.ts` with a fake push service: right people and devices, categories, adults-only for sensitive, honest "skipped" reasons, 404/410 disables a device. |
-| Real encryption and VAPID signing | Tested | Unit `push.test.ts` builds a real aes128gcm request with generated keys. |
-| Settings → Notifications: turn on per device, per-device categories, send a test, remove a device; iPhone "Add to Home Screen" guidance | Tested | e2e `push.spec.ts` (a subscription saved through the same database function; headless Chromium can't register with a push service). |
-| Delivery to a real phone or browser | **Live verification Blocked** | Needs a normal browser and outbound access to the browser vendor's push service (blocked in this sandbox). Generate keys with `pnpm push:keys`. |
-| Lock-screen privacy: sensitive notifications show only "Private reminder" | Tested | Unit. |
 
 ### Routines
 | Feature | Status | Notes |
@@ -263,13 +264,12 @@ Last updated: 2026-12-07.
 | On a display: opens by itself at the set time once per day (within 10 minutes, so a display that was reloading still shows it), optional read-aloud, Briefing button, closes after 3 minutes | Tested | e2e (scheduled open, once-per-day, button). Read-aloud uses the device's speech voices. |
 | Briefing page for members (`/briefing`, linked from Home) | Tested | e2e. |
 
-## Phase 2 — AI assistant & family management (In progress)
+## Phase 2 — Family management
 - Claude-powered assistant (natural-language event creation, summaries, Q&A over household data with permission filtering): **Not started**. Needs `ANTHROPIC_API_KEY` from the owner, which may incur cost and needs approval.
 - Intercom: see the section above.
 - Lists: see the section above.
 - Chores: see the section above.
 - Meals: see the section above.
-- Push notifications (Web Push): **Not started**. Permission modules `lists`, `chores` and `meals` exist already (defaults in SQL and TS).
 
 ## Phase 3 — Home maintenance & inventory
 ### Documents and warranties
@@ -292,21 +292,10 @@ Last updated: 2026-12-07.
 | Photos in the owner export (JSON details + ZIP files) | Tested | e2e. |
 | Albums, videos, shared phone albums (Google Photos/iCloud) | Not started | Would need provider APIs/credentials. |
 
-## AI assistant
-| Feature | Status | Notes |
-|---|---|---|
-| Chat page with recent chats; transcript kept per person (private) | Tested (test double) | e2e `assistant.spec.ts` against `tests/fixtures/fake-anthropic.ts`; DB `assistant.test.ts`. **No real model has been called** (no API key); live answer quality is unverified. |
-| Tools over household data as the signed-in person (calendar, meals, lists, chores, documents, house jobs) | Tested (double) | Runs under RLS; private events of others never visible. |
-| Changes need a yes: add list items, create events, mark chores done, announcements; decline tells the model; confirmed actions audited | Tested | Unit `assistant-loop.test.ts`; e2e (No, then Yes). Double-confirm guarded. |
-| Request settings: configurable model (default `claude-opus-5-5`) and effort, prompt caching, server-side refusal fallback, history replayed unchanged (thinking blocks kept) | Tested | Unit + e2e inspect the requests. |
-| Daily per-household request cap and token totals | Tested | DB test (atomic under concurrency). |
-| Off until the owner adds `ANTHROPIC_API_KEY`; page explains | Tested | Page shows the setup note without a key. |
-| Natural-language event entry from the calendar page, daily AI briefings | Not started | The assistant's `create_event` tool covers event entry from chat. |
-
 ## Voice control (wall display)
 | Feature | Status | Notes |
 |---|---|---|
-| Voice button on displays: push-to-talk via the browser's speech recognition, or Android's SpeechRecognizer in the app (microphone permission asked at first use); typed commands as a fallback | Tested (typed path) | e2e `voice.spec.ts` on a paired display. Speech recognition itself is **not verified** here (no microphone in CI); the Android `listen()` method compiles in the APK. |
+| Voice panel on displays: typed commands everywhere; push-to-talk only in the Family Hub Android app, with Android's recognizer forced to on-device mode (browser speech recognition removed: it sends audio to an online service) | Tested (typed path) | e2e `voice.spec.ts` on a paired display. Speech recognition itself is **not verified** here (no microphone in CI); the Android `listen()` method compiles in the APK. |
 | Commands: today's/tomorrow's events (never private ones), dinner, read/add to lists, chores per person, "Riley finished …", announcements (everyone or a room), smart-home on/off/lock/scenes/thermostat, timers, open a page, time, help | Tested | Unit `voice-intents.test.ts` (30 phrasings + no guessing); e2e. Runs as the display or profile with the usual permissions. |
 | Unlock/open by voice refused (screen only) | Tested | Executor rule. |
 | Timers kept on the device (survive reloads), chime and speak when done | Tested | e2e. Timers are device-local by design; reminders still use the server's job queue. |
@@ -335,4 +324,3 @@ Penetration-test checklist, rate limiting with a shared store (the current limit
 - Per-member permission overrides have no UI.
 - Intercom calls ring only on displays (rooms), not on phones; phones can place calls and receive announcements.
 - An announcement shows on screens open at the time it is sent; screens opened later see it on the Intercom page, and addressed people also get a notification.
-- The weather location shows "unavailable" until the server can reach `api.open-meteo.com`.

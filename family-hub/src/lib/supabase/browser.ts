@@ -1,11 +1,17 @@
 "use client";
 import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
+import { authCookieName } from "./config";
 
 /** Browser client — used for Realtime change notifications only (data loads on the server). */
 let client: ReturnType<typeof createBrowserClient<Database>> | null = null;
 export function getBrowserClient() {
-  client ??= createBrowserClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+  if (!client) {
+    // Rendered by the root layout from the server's runtime environment.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="fh-config"]');
+    const cfg = meta ? (JSON.parse(meta.content) as { url: string; key: string }) : { url: process.env.NEXT_PUBLIC_SUPABASE_URL!, key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! };
+    client = createBrowserClient<Database>(cfg.url, cfg.key, { cookieOptions: { name: authCookieName(cfg.url) } });
+  }
   return client;
 }
 

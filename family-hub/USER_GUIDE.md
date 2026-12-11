@@ -10,7 +10,7 @@
 - **Repeating events:** when you edit or delete one occurrence, choose *This event*, *This and following* or *All events*.
 - **Drag** an event in Day or Week view to move it.
 - **Private:** mark an event private so only you see its details. Private calendars are visible only to their owner. *Adults only* calendars are hidden from teens, children and guests.
-- **Synced calendars** (Google or feeds) show a badge. Feeds are read-only. Google calendars are two-way if they were set up that way. For repeating Google events, edit single occurrences in Google.
+- **Imported calendars**: an admin can import an `.ics` file (for example a school calendar saved from its website) in Settings → Integrations. Importing an updated file again updates the same events. For repeating Google events, edit single occurrences in Google.
 
 ## Reminders
 Add a reminder to any event (for example, 10 minutes before). Reminders appear under **Reminders** and on dashboards for the people attending, or for the household if no one is attached. Mark them read when you've seen them. Delivery to your phone is coming later.
@@ -18,7 +18,7 @@ Add a reminder to any event (for example, 10 minutes before). Reminders appear u
 ## Family
 See everyone's profile, birthdays and allergies. You can edit your own profile and set your PIN. Administrators add people and pets, invite adults and teens to log in, and set roles.
 
-## When the internet is down
+## When a tablet loses the Wi-Fi
 Wall displays keep a copy of the next week's calendar, today's chores and routines, meals, house jobs, reminders and scheduled announcements. If the connection drops for more than about 45 seconds, the display switches to an offline screen showing that copy, with when it was saved. You can still tick chores, routine steps and list items, and scheduled announcements still play. When the connection comes back, the changes are sent once and the normal screen returns.
 
 ## Shared displays
@@ -30,14 +30,14 @@ In **Settings → Guests & babysitters**, fill in the house info once: who to ca
 ## Documents and warranties
 **House care → Documents & warranties** keeps manuals, receipts, warranties and important papers in one place. Add a title, what it's for, the dates and, if you like, a PDF or a photo (up to 20 MB). Adults can mark a document *adults only*. Family Hub reminds adults before a warranty or document runs out (30 days by default). Deleting a document also deletes its file.
 
-## Assistant
-If your household has turned it on, **Assistant** answers questions about your family's week (*What's on this weekend? When does the dishwasher warranty end? What's left on the grocery list?*) and can make changes for you. Before it changes anything it shows **Should I go ahead?**; nothing happens until you tap **Yes, do it**. Your chats are private to you. What you type, and the household details it looks up to answer, are sent to Anthropic, the company that makes the AI model. Check important answers, especially dates and times.
-
 ## Voice on the wall display
-Tap **Voice** on a display, then **Tap and speak** (or type). Try: *what's on today*, *what's for dinner*, *add milk and eggs to the grocery list*, *what chores does Riley have*, *Riley finished feed the dog*, *announce dinner is ready*, *turn on the kitchen light*, *set a pasta timer for 12 minutes*, *show the calendar*. Family Hub answers out loud. Private events are never read out, and doors can't be unlocked by voice. Speech is turned into text by the tablet's browser or Android speech service, which may send the audio to its provider (for example Google); typing avoids that. Timers stay on that display.
+Tap **Voice** on a display and type a command (on tablets running the Family Hub Android app you can also tap **Tap and speak**; recognition happens on the tablet itself). Try: *what's on today*, *what's for dinner*, *add milk and eggs to the grocery list*, *what chores does Riley have*, *Riley finished feed the dog*, *announce dinner is ready*, *turn on the kitchen light*, *set a pasta timer for 12 minutes*, *show the calendar*. Family Hub answers out loud. Private events are never read out, and doors can't be unlocked by voice. Timers stay on that display.
 
 ## Photos and the photo frame
 **Photos** holds family pictures. Add several at once (JPEG, PNG or WebP). Family Hub removes the location and camera details before saving. Untick **On the photo frame** to keep a picture out of the slideshow. To turn a display into a photo frame when nobody is using it, open **Settings → Device management → Display settings** and tick **Photo frame**; choose how long each photo stays up.
+
+## Notifications
+Family Hub runs on your home network without the internet, so there are no phone push notifications. Reminders and approvals appear in the bell straight away on every open Family Hub screen, and wall tablets read announcements and reminders aloud. Forgot your password? Ask a household admin: Family → Reset password.
 
 ## Smart home
 If your household uses Home Assistant, **Smart home** shows the lights, locks, thermostats and scenes an admin has chosen, grouped by room. Tap to turn things on or off, run a scene or nudge the thermostat. Children don't see devices marked adults only, and only adults can unlock a door or open a garage. If Home Assistant can't be reached, you'll see the last known state and the buttons are turned off.

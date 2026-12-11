@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
+import { serverSupabaseConfig } from "./config";
 
 export const PROFILE_COOKIE = "fh_profile";
 
@@ -14,7 +15,9 @@ export const PROFILE_COOKIE = "fh_profile";
 export async function createUserClient() {
   const cookieStore = await cookies();
   const profile = cookieStore.get(PROFILE_COOKIE)?.value;
-  return createServerClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+  const cfg = serverSupabaseConfig();
+  return createServerClient<Database>(cfg.url, cfg.anonKey, {
+    cookieOptions: { name: cfg.cookieName },
     global: { headers: profile && /^[0-9a-f]{64}$/.test(profile) ? { "x-fh-profile": profile } : {} },
     cookies: {
       getAll: () => cookieStore.getAll(),

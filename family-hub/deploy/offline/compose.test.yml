@@ -1,0 +1,35 @@
+# ACCEPTANCE TEST OVERRIDE (tests/offline): proves Family Hub works with no internet at all.
+#  - both networks are Docker "internal" networks: no container can reach anything outside them;
+#  - no ports are published; the test runner talks to fixed container addresses on the sealed LAN network;
+#  - DNS and time servers run as containers on that network instead of on the host's LAN interface.
+services:
+  gateway:
+    ports: !reset []
+    networks:
+      internal: {}
+      lan: { ipv4_address: 10.77.0.10 }
+  app:
+    environment:
+      DNS_SERVER: 10.77.0.53
+      NTP_SERVER: 10.77.0.123
+  dns:
+    network_mode: !reset null
+    profiles: !reset []
+    environment:
+      LISTEN_IP: 10.77.0.53
+    networks:
+      lan: { ipv4_address: 10.77.0.53 }
+  ntp:
+    network_mode: !reset null
+    profiles: !reset []
+    environment:
+      ALLOW_SUBNET: 10.77.0.0/24
+    networks:
+      lan: { ipv4_address: 10.77.0.123 }
+networks:
+  lan:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.77.0.0/24

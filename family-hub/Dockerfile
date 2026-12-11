@@ -1,8 +1,8 @@
-# syntax=docker/dockerfile:1.7
 # Family Hub — two targets from one build:
 #   docker build --target app    -t family-hub-app .     (Next.js standalone server)
 #   docker build --target worker -t family-hub-worker .  (background job worker)
-# NEXT_PUBLIC_* values are compiled into the browser bundle, so pass them as build args.
+# The image holds no installation-specific values: the API address and keys are read at runtime
+# (SUPABASE_PUBLIC_URL, SUPABASE_INTERNAL_URL, SUPABASE_ANON_KEY, ...), so one image works offline anywhere.
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
@@ -16,15 +16,8 @@ RUN --mount=type=secret,id=extra_ca,required=false --mount=type=cache,id=pnpm,ta
     sh -c 'if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; pnpm install --frozen-lockfile'
 
 FROM deps AS build
-ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-ARG NEXT_PUBLIC_APP_URL
-ARG NEXT_PUBLIC_APP_VERSION=docker
-ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
-    NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
-    NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION \
-    NEXT_OUTPUT=standalone
+ARG NEXT_PUBLIC_APP_VERSION=offline
+ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION NEXT_OUTPUT=standalone
 COPY . .
 RUN pnpm build
 
@@ -41,7 +34,7 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD node -e "fetch('http://1
 CMD ["node", "server.js"]
 
 FROM deps AS worker
-ENV NODE_ENV=production
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY tsconfig.json ./
 COPY src ./src
 COPY scripts ./scripts

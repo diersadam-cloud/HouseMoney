@@ -1,5 +1,8 @@
 # Kiosk setup
 
+## Recommended: Fully Kiosk Browser on the offline network
+On the isolated home network, wall tablets run **Fully Kiosk Browser** (PLUS) pointed at `https://familyhub.home.arpa/pair`. The settings to use, the CA certificate installation, Remote Admin and tablet time are in **OFFLINE_INSTALL.md §6–7**. With Fully's JavaScript Interface on, Device management controls volume, brightness, screen on/off, restarts and reads battery, screen state and the tablet's address. With Remote Admin set up, the server can also wake, reload, restart or reboot a tablet whose page is frozen. The Family Hub Android app described below remains an alternative (it trusts the household CA and has Device Owner kiosk mode).
+
 ## 1. Pair the display
 1. On a phone or computer: Settings → Displays & devices → **Pair a display**. Name it and pick a layout. An 8-character code appears and is valid for 15 minutes.
 2. On the display, open `<your Family Hub URL>/pair` and enter the code. The display signs in with its own credentials and opens the full-screen dashboard (`/display`).
@@ -8,7 +11,7 @@
 ## 2. Configure it (Settings → Device management)
 - **Layout:** pick any dashboard layout.
 - **Profiles:** allow family members to switch to their own profile, and set the highest role allowed on this screen. Adults need a PIN (set under Family → Set PIN). The display returns to the shared view after 3 minutes idle.
-- **Voice:** the **Voice** button takes push-to-talk or typed commands. In the Android app it uses Android's speech recognizer and asks for the microphone the first time; in Chrome it uses the browser's speech recognition. For offline recognition, install the offline speech language pack in Android settings.
+- **Voice:** the **Voice** button takes typed commands; in the Family Hub Android app also push-to-talk, with Android's recognizer forced to on-device mode (install the offline speech pack for your language). Browser speech recognition is not used because it sends audio to an online service.
 - **Screensaver (clock or photo frame):** a clock appears after N idle minutes. It can optionally list today's events. Private events never show because the display has no profile. With **Photo frame** ticked, it shows family photos marked *On the photo frame* instead (shuffled per display and day, with a small clock and captions); if no photo loads, for example offline, it falls back to the clock.
 - **Dim / screen-off windows**, dim level, keep awake (Screen Wake Lock API), burn-in drift.
 - **Reload screen:** forces the display to reload within a minute (via heartbeat).

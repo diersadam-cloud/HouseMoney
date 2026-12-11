@@ -46,6 +46,10 @@ Source of truth: `supabase/migrations/*.sql`. Generated types: `src/lib/supabase
 | photos | Stored photo (private bucket key, type, size), caption, on_frame, uploader | read `photos:view`; rows inserted only by the server; caption/on_frame by the uploader or `photos:delete`; delete likewise |
 | assistant_conversations / assistant_messages | Per-person chats; messages hold the exact API content (append-only), `pending` holds proposed actions awaiting a yes/no | read own only; written by the server |
 | assistant_usage | Per-household daily request count and token totals | read `settings:manage`; `assistant_take_request` / `assistant_add_tokens` (service role) |
+| app_errors | Server, browser/tablet and worker errors, de-duplicated by fingerprint (count, first/last seen) | read: owners/admins (`app.is_server_admin()`); written by the server (`record_app_error`) |
+| system_heartbeats | Last run of the worker and the backup job | read: owners/admins |
+| system_backups | Each backup: status, kind, file, size, SHA-256, verified, error | read: owners/admins; written by the backup container |
+| device_remote_admin | Fully Kiosk Remote Admin per display: base URL, auth kind, encrypted credential, last status/info | read `devices:manage` (without the credential column); written by the server |
 | reward_redemptions | Requested/approved/rejected, cost snapshot | read `chores:view`; writes only through RPCs |
 | recipes / recipe_ingredients | Recipe title, notes, servings, link (http/https only); ingredients with amount, aisle and order (household set from the recipe) | read `meals:view`; create `meals:create`; edit `meals:edit`; delete `meals:delete` |
 | meal_plan_entries | Date, slot, recipe or free-text title, notes | read `meals:view`; add `meals:create`; change `meals:edit`; remove `meals:delete` or your own with `meals:edit` |
@@ -104,3 +108,8 @@ Alexa functions (service role only, each checks the linked member's permissions)
 
 ## Realtime publication
 calendar_events, calendars, event_members, event_exceptions, members, dashboard_layouts, dashboard_widgets, devices, notifications, households, weather_cache, intercom_messages, intercom_replies, intercom_calls, lists, list_items, chores, chore_completions, rewards, reward_redemptions, recipes, meal_plan_entries. RLS applies to Realtime too. Call visibility uses `auth.uid()` directly because Realtime carries only the JWT, not the profile header.
+
+## Offline-only changes (migrations 20261211…)
+- `20261211000100_offline_only`: synced calendars became local calendars (events kept); Google/ICS integrations, `oauth_states`, Web Push (`push_subscriptions`, trigger), Alexa tables and functions removed; `integrations.provider` limited to `home_assistant`; `weather_cache` coordinates optional (Home Assistant readings). The assistant chat tables are left untouched (data kept, feature removed).
+- `20261211000200_tablets_fully`: `devices.clock_skew_ms`, `ip_address`, `browser`, `screen_on` (reported by `device_report`); commands `sleep`, `restart_app`, `reboot`; `device_remote_admin`; job `devices.fully_poll` (5 min).
+- `20261211000300_system_monitoring`: `app_errors`, `system_heartbeats`, `system_backups`, `system_storage_stats()`, job `system.prune`.

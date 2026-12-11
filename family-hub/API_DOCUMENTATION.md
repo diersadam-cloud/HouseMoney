@@ -80,6 +80,3 @@ Server actions in `src/modules/smarthome/actions.ts`: `connectHomeAssistant`, `l
 ## Voice
 - Server action `runVoiceCommand(text)` (`src/modules/voice/actions.ts`) → `{ say, heard, navigate?, timer? }`. Parsing is `parseVoice` in `src/lib/voice/intents.ts`.
 - Android plugin: `FamilyHubDevice.listen({ lang })` → `{ text }`.
-
-## Assistant
-Server actions in `src/modules/assistant/actions.ts`: `sendToAssistant(conversationId | null, text)` → `{ conversationId, reply, pending }`; `answerAssistant(conversationId, approve)` → the continued reply. Tool definitions: `src/lib/assistant/tools.ts`.

@@ -6,6 +6,7 @@ import { getContext } from "@/lib/session";
 import { appearance, parseHouseholdSettings } from "@/lib/settings";
 import { ServiceWorkerRegister } from "@/components/shell/sw-register";
 import { startupImages } from "@/lib/pwa/splash";
+import { serverSupabaseConfig } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: { default: "Family Hub", template: "%s · Family Hub" },
@@ -27,9 +28,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext().catch(() => null);
+  const pub = serverSupabaseConfig();
   const look = ctx ? appearance(parseHouseholdSettings(ctx.household.settings), new Date(), ctx.household.timezone) : { mode: "light" as const, style: {} };
   return (
     <html lang="en" data-mode={look.mode === "auto" ? undefined : look.mode} data-auto-mode={look.mode === "auto" ? "1" : undefined} style={look.style as React.CSSProperties} suppressHydrationWarning>
+      <head>
+        {/* Public API location and key for the browser, from the server's runtime settings (not secret). */}
+        <meta name="fh-config" content={JSON.stringify({ url: pub.publicUrl, key: pub.anonKey })} />
+      </head>
       <body className="min-h-dvh">{children}<ServiceWorkerRegister /></body>
     </html>
   );

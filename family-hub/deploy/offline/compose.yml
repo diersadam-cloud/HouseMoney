@@ -1,0 +1,251 @@
+# Family Hub — offline home server (Intel N150 mini PC, Ubuntu Server LTS).
+# Everything runs on this machine; nothing contacts the internet. See OFFLINE_INSTALL.md.
+#   docker compose --env-file .env up -d
+# Values come from .env (created by scripts/setup.sh). Images are loaded from the signed offline bundle.
+name: familyhub
+
+x-restart: &restart
+  restart: unless-stopped   # containers come back by themselves after a power cut (Docker starts at boot)
+
+services:
+  db:
+    <<: *restart
+    image: ${IMG_POSTGRES}
+    volumes:
+      - ./db/init/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./db/init/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./db/init/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ${DATA_DIR}/db:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: ${JWT_EXPIRY}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  auth:
+    <<: *restart
+    image: ${IMG_GOTRUE}
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${PUBLIC_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: ${PUBLIC_URL}
+      GOTRUE_URI_ALLOW_LIST: ${PUBLIC_URL}/**
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # No mail server on the home network: accounts are confirmed at creation; admins reset passwords in the app.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: "10"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  rest:
+    <<: *restart
+    image: ${IMG_POSTGREST}
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY}
+    networks: [internal]
+
+  realtime:
+    <<: *restart
+    image: ${IMG_REALTIME}
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      DB_ENC_KEY: ${REALTIME_DB_ENC_KEY}
+      API_JWT_SECRET: ${JWT_SECRET}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      METRICS_JWT_SECRET: ${JWT_SECRET}
+      RELEASE_COOKIE: ${RELEASE_COOKIE}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DNS_NODES: "''"
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sSf -o /dev/null -H \"Authorization: Bearer ${ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [internal]
+
+  storage:
+    <<: *restart
+    image: ${IMG_STORAGE}
+    depends_on: { db: { condition: service_healthy }, rest: { condition: service_started } }
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: local
+      GLOBAL_S3_BUCKET: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - ${DATA_DIR}/storage:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  # Applies supabase/migrations once the services above have created their own schemas.
+  migrate:
+    image: ${IMG_POSTGRES}
+    depends_on: { db: { condition: service_healthy }, auth: { condition: service_healthy }, storage: { condition: service_healthy }, realtime: { condition: service_healthy } }
+    entrypoint: ["bash", "/scripts/migrate.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+    volumes:
+      - ./scripts/migrate.sh:/scripts/migrate.sh:ro
+      - ./migrations:/migrations:ro
+    restart: "no"
+    networks: [internal]
+
+  app:
+    <<: *restart
+    image: ${IMG_APP}
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    env_file: .env.app
+    environment:
+      SYSTEM_DISKS: "Server data=/host-data,Backup drive=/backup-target"
+      SYSTEM_CHECK_URLS: "Sign-in service=http://auth:9999/health,Data API=http://rest:3000/,Live updates=http://realtime:4000/,File storage=http://storage:5000/status,Web gateway=http://gateway:8000/healthz"
+      DNS_SERVER: ${LAN_IP}
+      NTP_SERVER: ${LAN_IP}
+      APP_HOSTNAME: ${HOSTNAME_FQDN}
+      EXPECTED_LAN_IP: ${LAN_IP}
+    volumes:
+      - ${DATA_DIR}:/host-data:ro
+      - ${BACKUP_DIR}:/backup-target:ro
+    networks: [internal, lan]   # lan: to reach Home Assistant and tablets' Fully Remote Admin
+
+  worker:
+    <<: *restart
+    image: ${IMG_WORKER}
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    env_file: .env.app
+    networks: [internal, lan]
+
+  # HTTPS for browsers and tablets (private certificate authority), plain HTTP only inside Docker.
+  gateway:
+    <<: *restart
+    image: ${IMG_GATEWAY}
+    depends_on: [app, auth, rest, realtime, storage]
+    ports:
+      - "${LAN_IP}:443:443"
+      - "${LAN_IP}:80:80"
+    environment:
+      HOSTNAME_FQDN: ${HOSTNAME_FQDN}
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs/server.crt:/certs/server.crt:ro
+      - ./certs/server.key:/certs/server.key:ro
+      - ./certs/ca.crt:/srv/ca/familyhub-ca.crt:ro
+      - gateway-data:/data
+    networks: [internal, lan]
+
+  # Local DNS: familyhub.home.arpa → this server. No upstream resolvers (offline).
+  dns:
+    <<: *restart
+    image: ${IMG_DNS}
+    network_mode: host
+    environment:
+      LAN_IP: ${LAN_IP}
+      HOSTNAME_FQDN: ${HOSTNAME_FQDN}
+      EXTRA_HOSTS: ${DNS_EXTRA_HOSTS:-}
+    cap_add: [NET_ADMIN]
+    profiles: ["lan"]
+
+  # Local time server for the tablets and router. Serves this machine's clock (battery-backed RTC).
+  ntp:
+    <<: *restart
+    image: ${IMG_NTP}
+    network_mode: host
+    environment:
+      ALLOW_SUBNET: ${LAN_SUBNET}
+    profiles: ["lan"]
+
+  # Nightly encrypted backup to the external drive mounted at BACKUP_DIR.
+  backup:
+    <<: *restart
+    image: ${IMG_BACKUP}
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      BACKUP_RECIPIENT: ${BACKUP_RECIPIENT}
+      BACKUP_TIME: ${BACKUP_TIME:-02:30}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${DATA_DIR}/storage:/data/storage:ro
+      - ${BACKUP_DIR}:/backup
+    networks: [internal]
+
+networks:
+  internal:
+    # Database and API services: no route anywhere outside this machine.
+    internal: true
+  lan:
+    # Gateway, app and worker: reach the home LAN (tablets, Home Assistant). The router has no WAN
+    # connection, so there is no internet path. Acceptance tests seal this network too (compose.test.yml).
+    driver: bridge
+
+volumes:
+  db-config:
+  gateway-data:

@@ -2,8 +2,12 @@ import "server-only";
 import { z } from "zod";
 
 const schema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10),
+  // Either the runtime pair (offline deployment) or the NEXT_PUBLIC pair (development) must be set.
+  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10).optional(),
+  SUPABASE_PUBLIC_URL: z.url().optional(),
+  SUPABASE_INTERNAL_URL: z.url().optional(),
+  SUPABASE_ANON_KEY: z.string().min(10).optional(),
   SUPABASE_SECRET_KEY: z.string().min(10),
   NEXT_PUBLIC_APP_URL: z.url().default("http://127.0.0.1:3000"),
   APP_ENV: z.enum(["local", "test", "staging", "production"]).default("local"),
