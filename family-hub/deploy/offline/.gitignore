@@ -1,0 +1,9 @@
+# Created by scripts/setup.sh and make-certs.sh: secrets and keys, never commit.
+.env
+.env.app
+.env.before-*
+ca/
+certs/
+images.env
+migrations/
+allowed_signers
